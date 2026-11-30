@@ -1,17 +1,20 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
 import { isStandaloneMode } from "@/lib/pwa.js";
 import { canManageSongs } from "@/lib/songs.js";
 import AppInfoPage from "@/pages/AppInfoPage.jsx";
+import AdminPage from "@/pages/AdminPage.jsx";
+import AdminPlaceholderPage from "@/pages/AdminPlaceholderPage.jsx";
+import CifradorPage from "@/pages/CifradorPage.jsx";
 import CatalogPage from "@/pages/CatalogPage.jsx";
 import CategoriesPage from "@/pages/CategoriesPage.jsx";
 import FavoritesPage from "@/pages/FavoritesPage.jsx";
-import InstallAppPage from "@/pages/InstallAppPage.jsx";
 import LandingPage from "@/pages/LandingPage.jsx";
 import MissingPreviewsPage from "@/pages/MissingPreviewsPage.jsx";
 import PreviewsPage from "@/pages/PreviewsPage.jsx";
+import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
 import SettingsPage from "@/pages/SettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
 import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
@@ -20,6 +23,7 @@ import SongThemesPage from "@/pages/SongThemesPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 
 const WEB_MODE_KEY = "coletanea-web-mode";
+const DownloadPage = lazy(() => import("@/pages/DownloadPage.jsx"));
 
 function readEnteredWeb() {
   if (isStandaloneMode()) return true;
@@ -73,15 +77,76 @@ export default function App() {
           <Route path="/favoritos" element={<FavoritesPage />} />
           <Route path="/previsualizacao" element={<PreviewsPage />} />
           <Route
+            path="/admin"
+            element={canManage ? <AdminPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
             path="/admin/previews"
             element={canManage ? <MissingPreviewsPage /> : <Navigate to="/mais" replace />}
           />
-          <Route path="/instalar" element={<InstallAppPage />} />
+          <Route
+            path="/admin/configuracoes"
+            element={canManage ? <AdminSettingsPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/cifrador"
+            element={
+              canManage ? <CifradorPage /> : <Navigate to="/mais" replace />
+            }
+          />
+          <Route
+            path="/admin/cifrador/cifraclub"
+            element={
+              canManage ? (
+                <AdminPlaceholderPage
+                  title="Cifraclub para Cifras"
+                  backTo="/admin/cifrador"
+                />
+              ) : (
+                <Navigate to="/mais" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin/cifrador/letramus"
+            element={
+              canManage ? (
+                <AdminPlaceholderPage
+                  title="Letramus para Cifras"
+                  backTo="/admin/cifrador"
+                />
+              ) : (
+                <Navigate to="/mais" replace />
+              )
+            }
+          />
+          <Route
+            path="/admin/download"
+            element={
+              canManage ? (
+                <Suspense fallback={<p className="p-4 text-sm text-ink-soft">Carregando downloads…</p>}>
+                  <DownloadPage />
+                </Suspense>
+              ) : (
+                <Navigate to="/mais" replace />
+              )
+            }
+          />
+          <Route path="/instalar" element={<Navigate to="/configuracoes" replace />} />
           <Route path="/sobre" element={<AppInfoPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
-          <Route path="/temas" element={<SongThemesPage />} />
-          <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
-          <Route path="/temas/:themeId" element={<SongThemePage />} />
+          <Route
+            path="/temas"
+            element={canManage ? <SongThemesPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/temas/:themeId/adicionar"
+            element={canManage ? <SongThemeAddPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/temas/:themeId"
+            element={canManage ? <SongThemePage /> : <Navigate to="/mais" replace />}
+          />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route

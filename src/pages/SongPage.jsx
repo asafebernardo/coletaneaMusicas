@@ -19,7 +19,6 @@ import {
   readFontSize,
   readShowChronological,
   writeFontSize,
-  writeShowChronological,
 } from "@/lib/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
@@ -40,7 +39,7 @@ export default function SongPage() {
   const [status, setStatus] = useState(idOk ? "loading" : "missing");
   const [error, setError] = useState("");
   const [fontSize, setFontSize] = useState(readFontSize);
-  const [showChronological, setShowChronological] = useState(readShowChronological);
+  const [showChronological] = useState(readShowChronological);
   const [showVoices, setShowVoices] = useState(false);
   const [showChords, setShowChords] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
@@ -68,9 +67,6 @@ export default function SongPage() {
   const lockLyricsToVoices = hasVoices && Boolean(song?.somenteVozes);
   const activeVoices = (showVoices || lockLyricsToVoices) && !showChords;
   const hasChords = songHasChords(song);
-  const currentView =
-    showChords && hasChords ? "Cifra" : activeVoices ? "Vozes" : "Letra";
-  const hasChronology = Boolean(song?.cronologica) && Boolean(String(song?.refrao || "").trim());
   const baseKey = detectSongKey(song?.cifraLetra, song?.cifraRefrao);
   const currentKey =
     transpose === 0
@@ -457,64 +453,6 @@ export default function SongPage() {
           aria-label="Menu de configuração"
           className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-[70dvh] space-y-3 overflow-y-auto border border-line bg-card px-4 py-3 shadow-lg landscape-mobile:max-h-[48dvh] landscape-mobile:space-y-2 landscape-mobile:py-2"
         >
-          <div className="space-y-1.5">
-            <span className="block text-xs font-medium text-ink-soft">Visualização da música</span>
-            <div
-              className="grid grid-cols-3 rounded-xl border border-line bg-paper p-0.5"
-              role="group"
-              aria-label="Visualização da música"
-            >
-              <button
-                type="button"
-                disabled={lockLyricsToVoices}
-                aria-pressed={!showChords && !activeVoices}
-                onClick={() => {
-                  setShowChords(false);
-                  setShowVoices(false);
-                  setTranspose(0);
-                  setSelectedKey("");
-                }}
-                className={`h-9 rounded-lg px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${
-                  !showChords && !activeVoices
-                    ? "bg-card text-ink shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Letra
-              </button>
-              <button
-                type="button"
-                disabled={!hasVoices}
-                aria-pressed={activeVoices}
-                onClick={() => {
-                  setShowChords(false);
-                  setTranspose(0);
-                  setSelectedKey("");
-                  setShowVoices(true);
-                }}
-                className={`h-9 rounded-lg px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${
-                  activeVoices ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Vozes
-              </button>
-              <button
-                type="button"
-                disabled={!hasChords}
-                aria-pressed={showChords}
-                onClick={() => {
-                  setShowChords(true);
-                  setShowVoices(false);
-                }}
-                className={`h-9 rounded-lg px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${
-                  showChords ? "bg-card text-ink shadow-sm" : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Cifra
-              </button>
-            </div>
-          </div>
-
           {/* Tamanho da letra */}
           <div className="flex items-center justify-between gap-3">
             <span className="text-xs font-medium text-ink-soft">Tamanho da letra</span>
@@ -547,55 +485,6 @@ export default function SongPage() {
             </div>
           </div>
 
-          {/* Cronologia */}
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <span className="block text-xs font-medium text-ink-soft">Cronologia</span>
-              <span className="block truncate text-[11px] text-ink-soft/75">
-                {hasChronology
-                  ? "Repetir refrão depois de cada estrofe"
-                  : "Esta música não possui refrão cronológico"}
-              </span>
-            </div>
-            <div
-              className="inline-flex h-8 shrink-0 items-center rounded-full border border-line bg-paper p-0.5"
-              role="group"
-              aria-label="Ordem cronológica"
-            >
-              <button
-                type="button"
-                disabled={!hasChronology}
-                aria-pressed={hasChronology && showChronological}
-                onClick={() => {
-                  setShowChronological(true);
-                  writeShowChronological(true);
-                }}
-                className={`inline-flex h-7 items-center rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${
-                  hasChronology && showChronological
-                    ? "bg-pine text-white shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Ativada
-              </button>
-              <button
-                type="button"
-                disabled={!hasChronology}
-                aria-pressed={!hasChronology || !showChronological}
-                onClick={() => {
-                  setShowChronological(false);
-                  writeShowChronological(false);
-                }}
-                className={`inline-flex h-7 items-center rounded-full px-3 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${
-                  hasChronology && !showChronological
-                    ? "bg-pine text-white shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Desativada
-              </button>
-            </div>
-          </div>
         </div>
       ) : null}
 
@@ -603,25 +492,47 @@ export default function SongPage() {
         <nav
           aria-label="Controles da música"
           data-accent={accent}
-          className="grid shrink-0 grid-cols-2 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+          className={`grid shrink-0 ${
+            hasVoices ? "grid-cols-3" : "grid-cols-2"
+          } border-t border-line bg-card pb-[env(safe-area-inset-bottom)]`}
         >
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            aria-label={`Visualização atual: ${currentView}`}
-            className={`${barItem} text-pine`}
-            style={{ color: activeColor }}
+          <button
+            type="button"
+            disabled={lockLyricsToVoices}
+            className={`${barItem} ${
+              !activeVoices && !showChords ? barOn : barOff
+            } disabled:cursor-not-allowed disabled:opacity-40`}
+            style={!activeVoices && !showChords ? { color: activeColor } : undefined}
+            aria-pressed={!activeVoices && !showChords}
+            aria-label="Letra"
+            onClick={() => {
+              setShowChords(false);
+              setShowVoices(false);
+              setTranspose(0);
+              setSelectedKey("");
+            }}
           >
-            {currentView === "Cifra" ? (
-              <ChordIcon />
-            ) : currentView === "Vozes" ? (
+            <LyricIcon />
+            Letra
+          </button>
+          {hasVoices ? (
+            <button
+              type="button"
+              className={`${barItem} ${activeVoices ? barOn : barOff}`}
+              style={activeVoices ? { color: activeColor } : undefined}
+              aria-pressed={activeVoices}
+              aria-label="Vozes"
+              onClick={() => {
+                setShowChords(false);
+                setTranspose(0);
+                setSelectedKey("");
+                setShowVoices(true);
+              }}
+            >
               <VoicesPartsIcon />
-            ) : (
-              <LyricIcon />
-            )}
-            {currentView}
-          </div>
+              Vozes
+            </button>
+          ) : null}
           <button
             type="button"
             className={`${barItem} ${showSettings ? barOn : barOff}`}
@@ -669,27 +580,6 @@ function VoicesPartsIcon() {
       <path className="fill-voice-men" d="M2.2 18.2v-.4c0-2.4 1.85-4.1 4.2-4.1s4.2 1.7 4.2 4.1v.4z" />
       <circle cx="17.6" cy="6.4" r="2.5" className="fill-voice-women" />
       <path className="fill-voice-women" d="M13.4 18.2v-.4c0-2.4 1.85-4.1 4.2-4.1s4.2 1.7 4.2 4.1v.4z" />
-    </svg>
-  );
-}
-
-function ChordIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />
-      <path d="M8 7.5h8" />
-      <path d="M8 12h8" />
-      <path d="M8 16.5h5" />
-      <circle cx="15.5" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
     </svg>
   );
 }

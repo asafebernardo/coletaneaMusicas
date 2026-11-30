@@ -12,12 +12,12 @@ const MORE_PATHS = new Set([
   "/categorias",
   "/favoritos",
   "/previsualizacao",
-  "/instalar",
   "/sobre",
   "/configuracoes",
   "/temas",
   "/admin",
   "/admin/previews",
+  "/admin/configuracoes",
   "/inicio",
 ]);
 

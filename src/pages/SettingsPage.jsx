@@ -1,30 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  fontLimits,
-  readDefaultSongView,
-  readFontSize,
-  readShowChronological,
-  writeDefaultSongView,
-  writeFontSize,
-  writeShowChronological,
-} from "@/lib/songs.js";
+import InstallAppSettings from "@/components/InstallAppSettings.jsx";
 import { ACCENT_OPTIONS, setAccent, setTheme, useAccent, useTheme } from "@/lib/theme.js";
 
 export default function SettingsPage() {
-  const [fontSize, setFontSize] = useState(readFontSize);
-  const [defaultSongView, setDefaultSongView] = useState(readDefaultSongView);
-  const [showChronological, setShowChronological] = useState(readShowChronological);
   const theme = useTheme();
   const accent = useAccent();
-
-  const changeFont = (delta) => {
-    setFontSize((current) => {
-      const next = Math.min(fontLimits.max, Math.max(fontLimits.min, current + delta));
-      writeFontSize(next);
-      return next;
-    });
-  };
 
   return (
     <>
@@ -97,94 +78,6 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Visualização padrão da música */}
-        <section className="rounded-2xl border border-line bg-paper/60 p-4">
-          <div className="space-y-3">
-            <div>
-              <h2 className="text-sm font-semibold text-ink">Visualização padrão da música</h2>
-              <p className="mt-0.5 text-xs text-ink-soft">
-                Usada ao abrir uma música; opções indisponíveis usam a visualização compatível.
-              </p>
-            </div>
-            <div
-              className="grid grid-cols-3 rounded-xl border border-line bg-card p-0.5"
-              role="group"
-              aria-label="Visualização padrão da música"
-            >
-              {[
-                { value: "letra", label: "Letra" },
-                { value: "vozes", label: "Vozes" },
-                { value: "cifra", label: "Cifra" },
-              ].map(({ value, label }) => (
-                <button
-                  key={value}
-                  type="button"
-                  aria-pressed={defaultSongView === value}
-                  onClick={() => {
-                    setDefaultSongView(value);
-                    writeDefaultSongView(value);
-                  }}
-                  className={`h-9 rounded-lg px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                    defaultSongView === value
-                      ? "bg-paper text-ink shadow-sm"
-                      : "text-ink-soft hover:text-ink"
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Tamanho da letra */}
-        <section className="rounded-2xl border border-line bg-paper/60 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-ink">Tamanho da letra</h2>
-              <p className="mt-0.5 text-xs text-ink-soft">
-                Ajuste o tamanho do texto na leitura das músicas
-              </p>
-            </div>
-            <div
-              className="inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-card p-0.5"
-              role="group"
-              aria-label="Tamanho da letra"
-            >
-              <button
-                type="button"
-                className="inline-flex h-8 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-semibold text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
-                aria-label="Diminuir letra"
-                disabled={fontSize <= fontLimits.min}
-                onClick={() => changeFont(-2)}
-              >
-                A−
-              </button>
-              <span className="min-w-[3rem] text-center font-mono text-xs font-medium text-ink-soft tabular-nums">
-                {fontSize}px
-              </span>
-              <button
-                type="button"
-                className="inline-flex h-8 min-w-10 items-center justify-center rounded-full px-2.5 text-xs font-semibold text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
-                aria-label="Aumentar letra"
-                disabled={fontSize >= fontLimits.max}
-                onClick={() => changeFont(2)}
-              >
-                A+
-              </button>
-            </div>
-          </div>
-          <div
-            aria-label="Prévia do tamanho da letra"
-            className="mt-4 rounded-xl border border-line bg-card p-3"
-          >
-            <p className="text-[11px] font-medium text-ink-soft">Prévia da letra</p>
-            <p className="mt-2 whitespace-pre-line leading-relaxed text-ink" style={{ fontSize }}>
-              {"Esta é uma prévia da letra.\n\nO texto acompanha o tamanho selecionado."}
-            </p>
-          </div>
-        </section>
-
         {/* Alterar tema */}
         <section className="rounded-2xl border border-line bg-paper/60 p-4">
           <div className="flex items-center justify-between gap-3">
@@ -229,54 +122,7 @@ export default function SettingsPage() {
           </div>
         </section>
 
-        {/* Habilitar e desabilitar cronologia */}
-        <section className="rounded-2xl border border-line bg-paper/60 p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold text-ink">Cronologia</h2>
-              <p className="mt-0.5 text-xs text-ink-soft">
-                Repetir refrão depois de cada estrofe
-              </p>
-            </div>
-            <div
-              className="inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-card p-0.5"
-              role="group"
-              aria-label="Ordem cronológica"
-            >
-              <button
-                type="button"
-                aria-pressed={showChronological}
-                onClick={() => {
-                  setShowChronological(true);
-                  writeShowChronological(true);
-                }}
-                className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                  showChronological
-                    ? "bg-pine text-white shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Ativada
-              </button>
-              <button
-                type="button"
-                aria-pressed={!showChronological}
-                onClick={() => {
-                  setShowChronological(false);
-                  writeShowChronological(false);
-                }}
-                className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                  !showChronological
-                    ? "bg-pine text-white shadow-sm"
-                    : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                Desativada
-              </button>
-            </div>
-          </div>
-        </section>
-
+        <InstallAppSettings />
       </div>
     </>
   );

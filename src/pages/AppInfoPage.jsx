@@ -52,7 +52,7 @@ export default function AppInfoPage() {
 
         {/* Espaço entre cabeçalho de identidade e seção Sobre */}
         <div className="mt-8 w-full max-w-sm space-y-4">
-          <section className="space-y-4 rounded-2xl border border-line bg-paper/60 p-5 text-center shadow-sm">
+          <section className="space-y-4 text-center">
             {subtitulo ? (
               <h3 className="text-xs font-semibold uppercase tracking-wider text-pine">
                 {subtitulo}

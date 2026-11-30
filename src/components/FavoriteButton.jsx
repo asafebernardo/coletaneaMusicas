@@ -27,7 +27,7 @@ export default function FavoriteButton({ favorite, onToggle, variant = "list" })
         strokeLinecap="round"
         strokeLinejoin="round"
       >
-        <path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z" />
+        <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
       </svg>
     </button>
   );

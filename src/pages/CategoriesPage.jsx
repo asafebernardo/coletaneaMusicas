@@ -1,20 +1,21 @@
 import { Link } from "react-router-dom";
 import { canManageSongs } from "@/lib/songs.js";
 
+const ADMIN_OPTION = {
+  id: "admin",
+  label: "Admin",
+  description: "Ferramentas temporárias de administração",
+  to: "/admin",
+  icon: AdminIcon,
+};
+
 const MORE_OPTIONS = [
   {
     id: "favoritos",
     label: "Favoritos",
     description: "Músicas que você marcou como favoritas",
     to: "/favoritos",
-    icon: HeartIcon,
-  },
-  {
-    id: "temas",
-    label: "Temas",
-    description: "Organizar músicas em listas próprias",
-    to: "/temas",
-    icon: CollectionIcon,
+    icon: StarIcon,
   },
   {
     id: "previsualizacao",
@@ -22,21 +23,6 @@ const MORE_OPTIONS = [
     description: "Ouvir as músicas que têm demonstração",
     to: "/previsualizacao",
     icon: MusicIcon,
-  },
-  {
-    id: "previsualizacoes-pendentes",
-    label: "Pré-visualizações pendentes (temporário)",
-    description: "Adicionar áudio às músicas sem prévia",
-    to: "/admin/previews",
-    icon: PendingAudioIcon,
-    adminOnly: true,
-  },
-  {
-    id: "instalar",
-    label: "Aplicativo e versão web",
-    description: "Instalar o app ou abrir a página estática",
-    to: "/instalar",
-    icon: InstallIcon,
   },
   {
     id: "informacoes",
@@ -48,7 +34,7 @@ const MORE_OPTIONS = [
   {
     id: "configuracoes",
     label: "Configurações",
-    description: "Tamanho da letra, tema e cores",
+    description: "Tema e cores do aplicativo",
     to: "/configuracoes",
     icon: SettingsIcon,
   },
@@ -56,7 +42,9 @@ const MORE_OPTIONS = [
 
 export default function CategoriesPage() {
   const canManage = canManageSongs();
-  const options = MORE_OPTIONS.filter((option) => !option.adminOnly || canManage);
+  const options = canManage
+    ? [...MORE_OPTIONS.slice(0, 2), ADMIN_OPTION, ...MORE_OPTIONS.slice(2)]
+    : MORE_OPTIONS;
 
   return (
     <>
@@ -129,7 +117,7 @@ function InfoIcon() {
   );
 }
 
-function HeartIcon() {
+function StarIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -141,7 +129,7 @@ function HeartIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M20.8 8.7c0 5.2-8.8 10.1-8.8 10.1S3.2 13.9 3.2 8.7A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.6Z" />
+      <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
     </svg>
   );
 }
@@ -165,7 +153,7 @@ function MusicIcon() {
   );
 }
 
-function CollectionIcon() {
+function AdminIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -177,49 +165,8 @@ function CollectionIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
-      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
-      <circle cx="7" cy="12" r="1" fill="currentColor" />
-      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-function PendingAudioIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
-      <path d="M12 8v4m-2-2h4" />
-    </svg>
-  );
-}
-
-function InstallIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3v12" />
-      <path d="m7 10 5 5 5-5" />
-      <path d="M5 19h14" />
+      <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5 7.5-9.5V6L12 3Z" />
+      <path d="m9 12 2 2 4-4" />
     </svg>
   );
 }
