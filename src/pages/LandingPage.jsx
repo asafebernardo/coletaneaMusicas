@@ -62,6 +62,7 @@ export default function LandingPage({ onEnterWeb }) {
         <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-soft">
           Escolha como deseja utilizar a coletânea de músicas no seu dispositivo.
         </p>
+                  <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
 
         <div className="mt-7 w-full max-w-xs space-y-3 landscape-mobile:mt-4">
           {canShowInstall ? (
