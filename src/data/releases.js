@@ -11,6 +11,17 @@
  */
 export const RELEASES = [
   {
+    versao: "1.7.1",
+    data: "2026-12-01",
+    titulo: "Tela inicial mais limpa",
+    commit: "d6d25d4",
+    notas: [
+      "O botão de baixar o app na tela inicial só aparece no celular ou tablet.",
+      "O botão de baixar também fica oculto quando o app já está instalado.",
+      "A versão do app agora aparece na tela inicial.",
+    ],
+  },
+  {
     versao: "1.7.0",
     data: "2026-12-01",
     titulo: "Prévias offline, notificações e mais personalização",

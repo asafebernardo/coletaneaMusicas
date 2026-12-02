@@ -2,6 +2,14 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.7.1 — 01/12/2026
+
+**Tela inicial mais limpa**
+
+- O botão de baixar o app na tela inicial só aparece no celular ou tablet.
+- O botão de baixar também fica oculto quando o app já está instalado.
+- A versão do app agora aparece na tela inicial.
+
 ## 1.7.0 — 01/12/2026
 
 **Prévias offline, notificações e mais personalização**
