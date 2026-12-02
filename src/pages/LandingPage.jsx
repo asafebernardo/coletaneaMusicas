@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { APP_DESCRIPTION } from "@/data/appDescription.js";
 import {
   isMobileDevice,
   isIosDevice,
@@ -16,6 +17,7 @@ export default function LandingPage({ onEnterWeb }) {
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
   const isMobile = isMobileDevice();
   const isIos = isIosDevice();
+  const canShowInstall = isMobile && !isInstalled;
 
   const handleInstallClick = async () => {
     setInstallError("");
@@ -62,27 +64,16 @@ export default function LandingPage({ onEnterWeb }) {
         </p>
 
         <div className="mt-7 w-full max-w-xs space-y-3 landscape-mobile:mt-4">
-          <button
-            type="button"
-            onClick={handleInstallClick}
-            disabled={!isMobile}
-            aria-describedby={!isMobile ? "install-unavailable" : undefined}
-            className={`flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3.5 text-sm font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-              isMobile
-                ? "bg-pine text-white transition-colors hover:bg-pine-dark"
-                : "cursor-not-allowed bg-line text-ink-soft"
-            }`}
-          >
-            <DownloadIcon />
-            <span>Baixar Coletânea de Louvor</span>
-          </button>
-          {!isMobile ? (
-            <p id="install-unavailable" role="note" className="px-2 text-xs leading-relaxed text-ink-soft">
-              A instalação do aplicativo está disponível apenas em celulares e tablets. Neste
-              dispositivo, continue pela versão web.
-            </p>
+          {canShowInstall ? (
+            <button
+              type="button"
+              onClick={handleInstallClick}
+              className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-pine px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+            >
+              <DownloadIcon />
+              <span>Baixar Coletânea de Louvor</span>
+            </button>
           ) : null}
-
           <button
             type="button"
             onClick={() => onEnterWeb?.()}
