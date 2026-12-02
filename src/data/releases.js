@@ -14,7 +14,7 @@ export const RELEASES = [
     versao: "1.7.0",
     data: "2026-12-01",
     titulo: "Prévias offline, notificações e mais personalização",
-    commit: "",
+    commit: "9e3c7f6",
     notas: [
       "Notificações do app: avisam o andamento do download das prévias e quando o app é atualizado, com as novidades da versão.",
       "Novo menu Versões em Mais+, com o histórico de todas as atualizações.",
@@ -35,7 +35,7 @@ export const RELEASES = [
     versao: "1.6.0",
     data: "2026-11-30",
     titulo: "Ferramentas de administração e downloads de documentos",
-    commit: "e50b4aa",
+    commit: "28a00e9",
     notas: [
       "Menu Admin com ferramentas de administração, cifrador e configurações.",
       "Geração de documentos das músicas para download em PDF e DOCX.",
@@ -47,21 +47,21 @@ export const RELEASES = [
     versao: "1.5.3",
     data: "2026-11-26",
     titulo: "Correção na publicação",
-    commit: "007d164",
+    commit: "9e48e67",
     notas: ["Correção do nome do artefato na publicação automática no GitHub Pages."],
   },
   {
     versao: "1.5.2",
     data: "2026-11-24",
     titulo: "Publicação automática",
-    commit: "668edbb",
+    commit: "eb6140a",
     notas: ["Ajuste da publicação automática no GitHub Pages com nome de artefato definido."],
   },
   {
     versao: "1.5.1",
     data: "2026-11-24",
     titulo: "Nova logo",
-    commit: "f128c5b",
+    commit: "ad003e1",
     notas: [
       "Logo do aplicativo atualizada nos ícones, na tela inicial e em Informações.",
     ],
@@ -70,7 +70,7 @@ export const RELEASES = [
     versao: "1.5.0",
     data: "2026-11-13",
     titulo: "Acesso e instalação do app",
-    commit: "1133110",
+    commit: "78a7511",
     notas: [
       "Fluxo de acesso (web ou aplicativo) e de instalação do PWA melhorado.",
       "Ajustes na tela inicial e nas cores do tema.",
@@ -80,7 +80,7 @@ export const RELEASES = [
     versao: "1.4.0",
     data: "2026-11-13",
     titulo: "Favoritos, temas e prévias",
-    commit: "1d3b477",
+    commit: "fb3f8a1",
     notas: [
       "Favoritos: marque músicas com a estrela e veja todas em uma lista.",
       "Temas de músicas: criar, ver e adicionar músicas a cada tema.",
@@ -93,7 +93,7 @@ export const RELEASES = [
     versao: "1.3.3",
     data: "2026-11-11",
     titulo: "Correções gerais e app mais enxuto",
-    commit: "5a8a21d",
+    commit: "837a383",
     notas: [
       "Novas logo e ícones do aplicativo.",
       "Ajustes nas telas Informações, Categorias, Configurações, Música e tela inicial.",
@@ -104,21 +104,21 @@ export const RELEASES = [
     versao: "1.3.2",
     data: "2026-11-11",
     titulo: "Cor de destaque no celular",
-    commit: "b0bcf05",
+    commit: "0439837",
     notas: ["A cor de destaque passou a valer também nos menus inferiores no celular."],
   },
   {
     versao: "1.3.1",
     data: "2026-11-11",
     titulo: "Gerenciamento só no local",
-    commit: "0a427d6",
+    commit: "c5fb6a7",
     notas: ["As opções de criar, editar e apagar músicas ficam ocultas fora do localhost."],
   },
   {
     versao: "1.3.0",
     data: "2026-11-11",
     titulo: "Tela inicial, player e Sobre o app",
-    commit: "97de832",
+    commit: "a9a6acf",
     notas: [
       "Tela inicial para escolher entre usar na web ou instalar o aplicativo.",
       "Player das prévias com barra de progresso.",
@@ -132,7 +132,7 @@ export const RELEASES = [
     versao: "1.2.0",
     data: "2026-11-11",
     titulo: "Categorias, configurações e PWA",
-    commit: "dc461b2",
+    commit: "58969aa",
     notas: [
       "Menu inferior com Louvor, Categorias e Configurações.",
       "Categorias: Temas, Autores, Data de Lançamento e Álbum.",
@@ -147,7 +147,7 @@ export const RELEASES = [
     versao: "1.1.0",
     data: "2026-11-10",
     titulo: "Vozes e melhorias no editor",
-    commit: "fefd829",
+    commit: "67083d8",
     notas: [
       "Editor de arranjo vocal (vozes) para as músicas.",
       "Melhorias nos editores de letra e de cifras.",
@@ -158,7 +158,7 @@ export const RELEASES = [
     versao: "1.0.1",
     data: "2026-11-10",
     titulo: "Cifras e transposição",
-    commit: "3d4774e",
+    commit: "75c671f",
     notas: [
       "Editor de cifras.",
       "Barra de transposição para mudar o tom da música.",
