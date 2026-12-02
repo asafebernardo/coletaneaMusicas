@@ -11,6 +11,15 @@
  */
 export const RELEASES = [
   {
+    versao: "1.7.2",
+    data: "2026-12-01",
+    titulo: "Ajuste na publicação",
+    commit: "",
+    notas: [
+      "A publicação automática foi dividida em etapas de compilação e implantação.",
+    ],
+  },
+  {
     versao: "1.7.1",
     data: "2026-12-01",
     titulo: "Tela inicial mais limpa",

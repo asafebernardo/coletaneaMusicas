@@ -2,6 +2,12 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.7.2 — 01/12/2026
+
+**Ajuste na publicação**
+
+- A publicação automática foi dividida em etapas de compilação e implantação.
+
 ## 1.7.1 — 01/12/2026
 
 **Tela inicial mais limpa**
