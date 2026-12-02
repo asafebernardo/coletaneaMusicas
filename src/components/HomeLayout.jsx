@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { canManageSongs } from "@/lib/songs.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
@@ -13,6 +14,7 @@ const MORE_PATHS = new Set([
   "/favoritos",
   "/previsualizacao",
   "/sobre",
+  "/versoes",
   "/configuracoes",
   "/temas",
   "/admin",
@@ -21,9 +23,27 @@ const MORE_PATHS = new Set([
   "/inicio",
 ]);
 
+function pageRank(pathname) {
+  if (pathname === "/") return 0;
+  if (pathname === "/mais" || pathname === "/categorias") return 1;
+  return 1 + pathname.split("/").filter(Boolean).length;
+}
+
 export default function HomeLayout() {
   const canManage = canManageSongs();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
+  const rank = pageRank(pathname);
+  const previousRank = useRef(rank);
+  const direction = state?.fromSong
+    ? "list-back"
+    : rank > previousRank.current
+      ? "page-forward"
+      : rank < previousRank.current
+        ? "page-back"
+        : "page-enter";
+  useEffect(() => {
+    previousRank.current = rank;
+  }, [rank]);
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
@@ -32,8 +52,10 @@ export default function HomeLayout() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <Outlet />
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        <div key={pathname} className={direction}>
+          <Outlet />
+        </div>
       </div>
 
       <div className="relative shrink-0">

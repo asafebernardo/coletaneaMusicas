@@ -3,7 +3,7 @@
  *
  * Estrutura:
  * - titulo: Nome principal do aplicativo exibido abaixo da logo.
- * - versao: Data da última compilação/alteração no formato DD.MM.AA.
+ * - versao: Versão atual do aplicativo (vem de releases.js).
  * - subtitulo: Título do card principal de apresentação.
  * - boasVindas: Saudação inicial em destaque.
  * - introducao: Parágrafo de apresentação do propósito do aplicativo.
@@ -11,9 +11,11 @@
  * - mensagem: Parágrafos sobre o propósito ministerial e teocêntrico do louvor.
  * - direitosAutorais: Nota de reconhecimento e respeito aos direitos autorais.
  */
+import { APP_VERSION } from "./releases.js";
+
 export const APP_DESCRIPTION = {
   titulo: "Coletânea de Louvor",
-  versao: typeof __APP_VERSION_DATE__ !== "undefined" ? __APP_VERSION_DATE__ : "11.11.26",
+  versao: APP_VERSION,
   subtitulo: "Sobre o aplicativo",
   boasVindas: "Seja muito bem-vindo(a)!",
   introducao:

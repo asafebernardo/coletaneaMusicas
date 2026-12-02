@@ -2,6 +2,9 @@ import { useSyncExternalStore } from "react";
 
 export const THEME_KEY = "coletanea-theme";
 export const ACCENT_KEY = "coletanea-accent";
+export const CONTRAST_KEY = "coletanea-contrast";
+export const READING_KEY = "coletanea-reading";
+export const MONO_KEY = "coletanea-mono";
 
 export const ACCENT_OPTIONS = [
   {
@@ -114,6 +117,86 @@ export const ACCENT_OPTIONS = [
     darkPine: "151 100 50",
     darkPineDark: "117 74 37",
   },
+  {
+    id: "esmeralda",
+    label: "Esmeralda",
+    swatch: "#047857",
+    darkSwatch: "#10a37a",
+    pine: "4 120 87",
+    pineDark: "6 95 70",
+    darkPine: "16 163 122",
+    darkPineDark: "5 125 92",
+  },
+  {
+    id: "ciano",
+    label: "Ciano",
+    swatch: "#0e7490",
+    darkSwatch: "#1a93b3",
+    pine: "14 116 144",
+    pineDark: "21 94 117",
+    darkPine: "26 147 179",
+    darkPineDark: "17 118 145",
+  },
+  {
+    id: "vinho",
+    label: "Vinho",
+    swatch: "#7f1d3a",
+    darkSwatch: "#a8304f",
+    pine: "127 29 58",
+    pineDark: "97 20 44",
+    darkPine: "168 48 79",
+    darkPineDark: "135 36 62",
+  },
+  {
+    id: "magenta",
+    label: "Magenta",
+    swatch: "#a21caf",
+    darkSwatch: "#c03dcc",
+    pine: "162 28 175",
+    pineDark: "126 22 137",
+    darkPine: "192 61 204",
+    darkPineDark: "155 40 166",
+  },
+  {
+    id: "coral",
+    label: "Coral",
+    swatch: "#c2410c",
+    darkSwatch: "#e2582a",
+    pine: "194 65 12",
+    pineDark: "154 52 18",
+    darkPine: "226 88 42",
+    darkPineDark: "190 68 25",
+  },
+  {
+    id: "oliva",
+    label: "Oliva",
+    swatch: "#4d6b1f",
+    darkSwatch: "#6b8f2c",
+    pine: "77 107 31",
+    pineDark: "59 82 24",
+    darkPine: "107 143 44",
+    darkPineDark: "83 112 33",
+  },
+  {
+    id: "lavanda",
+    label: "Lavanda",
+    swatch: "#6d5bd0",
+    darkSwatch: "#8878e0",
+    pine: "109 91 208",
+    pineDark: "84 69 168",
+    darkPine: "136 120 224",
+    darkPineDark: "108 92 190",
+  },
+  {
+    id: "grafite",
+    label: "Grafite",
+    swatch: "#27272a",
+    darkSwatch: "#52525b",
+    pine: "39 39 42",
+    pineDark: "24 24 27",
+    darkPine: "82 82 91",
+    darkPineDark: "63 63 70",
+  },
 ];
 
 const ACCENT_MAP = new Map(ACCENT_OPTIONS.map((item) => [item.id, item]));
@@ -126,6 +209,9 @@ const THEME_COLOR = {
 
 let current = "light";
 let currentAccent = "azul";
+let highContrast = false;
+let readingMode = false;
+let monochrome = false;
 let followsSystemTheme = false;
 let systemThemeMedia = null;
 const listeners = new Set();
@@ -169,10 +255,87 @@ function applyCssVariables(themeValue, accentValue) {
   root.dataset.accent = accentValue;
   const option = ACCENT_MAP.get(accentValue) || ACCENT_MAP.get("azul");
   const isDark = themeValue === "dark";
-  root.style.setProperty("--pine", isDark ? option.darkPine : option.pine);
-  root.style.setProperty("--pine-dark", isDark ? option.darkPineDark : option.pineDark);
+  root.style.setProperty("--pine", isDark ? option.darkPine : highContrast ? option.pineDark : option.pine);
+  root.style.setProperty(
+    "--pine-dark",
+    isDark ? option.darkPineDark : highContrast ? darken(option.pineDark) : option.pineDark,
+  );
+  if (highContrast) root.dataset.contrast = "high";
+  else delete root.dataset.contrast;
+  if (readingMode) root.dataset.reading = "on";
+  else delete root.dataset.reading;
+  if (monochrome) root.dataset.mono = "on";
+  else delete root.dataset.mono;
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", THEME_COLOR[themeValue] || THEME_COLOR.light);
+}
+
+function darken(rgb) {
+  return rgb
+    .split(" ")
+    .map((value) => Math.round(Number(value) * 0.75))
+    .join(" ");
+}
+
+function readStoredFlag(key) {
+  try {
+    return localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key, value) {
+  try {
+    localStorage.setItem(key, value ? "1" : "0");
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getHighContrast() {
+  return highContrast;
+}
+
+export function getReadingMode() {
+  return readingMode;
+}
+
+export function setHighContrast(next) {
+  highContrast = Boolean(next);
+  writeFlag(CONTRAST_KEY, highContrast);
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function setReadingMode(next) {
+  readingMode = Boolean(next);
+  writeFlag(READING_KEY, readingMode);
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function getMonochrome() {
+  return monochrome;
+}
+
+export function setMonochrome(next) {
+  monochrome = Boolean(next);
+  writeFlag(MONO_KEY, monochrome);
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function useMonochrome() {
+  return useSyncExternalStore(subscribeTheme, getMonochrome, () => false);
+}
+
+export function useHighContrast() {
+  return useSyncExternalStore(subscribeTheme, getHighContrast, () => false);
+}
+
+export function useReadingMode() {
+  return useSyncExternalStore(subscribeTheme, getReadingMode, () => false);
 }
 
 export function getAccentHex(themeValue = current, accentValue = currentAccent) {
@@ -228,6 +391,9 @@ export function initTheme() {
   followsSystemTheme = storedTheme === null;
   current = storedTheme || readSystemTheme();
   currentAccent = readStoredAccent();
+  highContrast = readStoredFlag(CONTRAST_KEY);
+  readingMode = readStoredFlag(READING_KEY);
+  monochrome = readStoredFlag(MONO_KEY);
   applyCssVariables(current, currentAccent);
 
   if (systemThemeMedia) {

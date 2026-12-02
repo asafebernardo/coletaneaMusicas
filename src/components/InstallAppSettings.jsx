@@ -48,14 +48,7 @@ export default function InstallAppSettings() {
   return (
     <>
       <div className="space-y-3">
-        {isMobile && isInstalled ? (
-          <section className="rounded-2xl border border-line bg-paper/60 p-4">
-            <h2 className="text-sm font-semibold text-ink">Aplicativo já instalado</h2>
-            <p className="mt-1 text-xs text-ink-soft">
-              A Coletânea já está disponível na tela inicial do dispositivo.
-            </p>
-          </section>
-        ) : (
+        {isInstalled ? null : (
           <section className="rounded-2xl border border-line bg-paper/60 p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">

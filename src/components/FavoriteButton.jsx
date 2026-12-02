@@ -3,11 +3,11 @@ export default function FavoriteButton({ favorite, onToggle, variant = "list" })
   const colorClass =
     variant === "header"
       ? favorite
-        ? "text-rose-200 hover:bg-white/15"
+        ? "text-amber-300 hover:bg-white/15"
         : "text-white/90 hover:bg-white/15 hover:text-white"
       : favorite
-        ? "text-rose-600 hover:bg-paper"
-        : "text-ink-soft hover:bg-paper hover:text-rose-600";
+        ? "text-amber-400 hover:bg-paper"
+        : "text-ink-soft hover:bg-paper hover:text-amber-400";
 
   return (
     <button

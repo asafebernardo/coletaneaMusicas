@@ -1,11 +1,32 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import InstallAppSettings from "@/components/InstallAppSettings.jsx";
-import { ACCENT_OPTIONS, setAccent, setTheme, useAccent, useTheme } from "@/lib/theme.js";
+import {
+  disableNotifications,
+  enableNotifications,
+  useNotificationState,
+} from "@/lib/notifications.js";
+import {
+  ACCENT_OPTIONS,
+  setAccent,
+  setHighContrast,
+  setMonochrome,
+  setReadingMode,
+  setTheme,
+  useAccent,
+  useHighContrast,
+  useMonochrome,
+  useReadingMode,
+  useTheme,
+} from "@/lib/theme.js";
 
 export default function SettingsPage() {
   const theme = useTheme();
   const accent = useAccent();
+  const monochrome = useMonochrome();
+  const notifications = useNotificationState();
+  const highContrast = useHighContrast();
+  const readingMode = useReadingMode();
 
   return (
     <>
@@ -122,9 +143,77 @@ export default function SettingsPage() {
           </div>
         </section>
 
+        <section className="rounded-2xl border border-line bg-paper/60 p-4">
+          <h2 className="text-sm font-semibold text-ink">Acessibilidade</h2>
+          <div className="mt-3 space-y-3">
+            <SwitchRow
+              label="Alto contraste"
+              description="Texto e bordas mais fortes para facilitar a leitura"
+              checked={highContrast}
+              onChange={setHighContrast}
+            />
+            <SwitchRow
+              label="Modo de leitura"
+              description="Tom âmbar que reduz a luz azul da tela"
+              checked={readingMode}
+              onChange={setReadingMode}
+            />
+            <SwitchRow
+              label="Modo monocromático"
+              description="Exibe todo o aplicativo em tons de cinza"
+              checked={monochrome}
+              onChange={setMonochrome}
+            />
+          </div>
+        </section>
+
+        {notifications.supported ? (
+          <section className="rounded-2xl border border-line bg-paper/60 p-4">
+            <SwitchRow
+              label="Notificações"
+              description={
+                notifications.permission === "denied"
+                  ? "Bloqueadas no navegador. Libere nas configurações do site para ativar."
+                  : "Avisa o download das prévias e as atualizações do aplicativo"
+              }
+              checked={notifications.enabled}
+              disabled={notifications.permission === "denied"}
+              onChange={(next) => (next ? enableNotifications() : disableNotifications())}
+            />
+          </section>
+        ) : null}
+
         <InstallAppSettings />
       </div>
     </>
+  );
+}
+
+function SwitchRow({ label, description, checked, onChange, disabled = false }) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-ink">{label}</p>
+        <p className="mt-0.5 text-xs text-ink-soft">{description}</p>
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={checked}
+        aria-label={label}
+        disabled={disabled}
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-50 ${
+          checked ? "bg-pine" : "bg-card"
+        }`}
+      >
+        <span
+          className={`inline-block h-5 w-5 rounded-full shadow transition-transform ${
+            checked ? "translate-x-[1.5rem] bg-white" : "translate-x-1 bg-ink-soft"
+          }`}
+        />
+      </button>
+    </div>
   );
 }
 

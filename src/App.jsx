@@ -21,6 +21,7 @@ import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
 import SongThemesPage from "@/pages/SongThemesPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
+import VersionsPage from "@/pages/VersionsPage.jsx";
 
 const WEB_MODE_KEY = "coletanea-web-mode";
 const DownloadPage = lazy(() => import("@/pages/DownloadPage.jsx"));
@@ -76,6 +77,7 @@ export default function App() {
           <Route path="/categorias" element={<CategoriesPage />} />
           <Route path="/favoritos" element={<FavoritesPage />} />
           <Route path="/previsualizacao" element={<PreviewsPage />} />
+          <Route path="/versoes" element={<VersionsPage />} />
           <Route
             path="/admin"
             element={canManage ? <AdminPage /> : <Navigate to="/mais" replace />}

@@ -2,16 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
-import { listSongs, messageForSongError } from "@/api/songs.js";
+import { useSongCatalog } from "@/api/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { filterSongs } from "@/lib/songs.js";
 
 export default function FavoritesPage() {
-  const [songs, setSongs] = useState([]);
+  const { songs, status, error } = useSongCatalog();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
   const searchInputRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const allFavoriteSongs = useMemo(() => {
@@ -22,24 +20,6 @@ export default function FavoritesPage() {
     const ids = new Set(favoriteIds);
     return filterSongs(songs, query).filter((song) => ids.has(Number(song.id)));
   }, [favoriteIds, query, songs]);
-
-  useEffect(() => {
-    let active = true;
-    listSongs()
-      .then((data) => {
-        if (!active) return;
-        setSongs(Array.isArray(data) ? data : []);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(messageForSongError(err));
-        setStatus("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
@@ -84,7 +64,7 @@ export default function FavoritesPage() {
       </header>
 
       {showSearch ? (
-        <div className="sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
+        <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
           <input
             ref={searchInputRef}
             className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm text-ink placeholder:text-ink-soft outline-none ring-pine focus:ring-2 landscape-mobile:h-9"

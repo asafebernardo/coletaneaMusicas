@@ -24,6 +24,12 @@
           document.documentElement.dataset.theme = theme;
           var accent = localStorage.getItem("coletanea-accent") || "azul";
           document.documentElement.dataset.accent = accent;
+          if (localStorage.getItem("coletanea-contrast") === "1")
+            document.documentElement.dataset.contrast = "high";
+          if (localStorage.getItem("coletanea-reading") === "1")
+            document.documentElement.dataset.reading = "on";
+          if (localStorage.getItem("coletanea-mono") === "1")
+            document.documentElement.dataset.mono = "on";
           var meta = document.querySelector('meta[name="theme-color"]');
           if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#f3efe6");
         } catch (e) {}

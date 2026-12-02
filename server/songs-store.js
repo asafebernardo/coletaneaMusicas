@@ -133,6 +133,8 @@ export async function streamAudioFile(filename, req, res) {
 
   res.setHeader("Content-Type", contentType);
   res.setHeader("Accept-Ranges", "bytes");
+  res.setHeader("Last-Modified", info.mtime.toUTCString());
+  res.setHeader("ETag", `"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`);
 
   if (range) {
     const parts = range.replace(/bytes=/, "").split("-");
@@ -204,6 +206,15 @@ function presentSongs(songs) {
   return withNumbers(songs);
 }
 
+export const META_FIELDS = {
+  compositor: 200,
+  autor: 200,
+  interprete: 200,
+  album: 200,
+  ano: 4,
+  observacoes: 1000,
+};
+
 export function validateSong(input) {
   const titulo = String(input?.titulo ?? "").trim();
   const vozesPack = packLyrics(input?.letraVozes ?? "", input?.vozesArranjo);
@@ -228,9 +239,18 @@ export function validateSong(input) {
   const somenteVozes =
     Boolean(input?.somenteVozes) &&
     (hasArranjoVoices || letraPack.marks.length > 0 || refraoPack.marks.length > 0);
+  const meta = {};
+  for (const [key, max] of Object.entries(META_FIELDS)) {
+    const text = String(input?.[key] ?? "")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (text.length > max) return { error: "dados_invalidos" };
+    meta[key] = text;
+  }
   return {
     value: {
       titulo,
+      ...meta,
       letra,
       refrao,
       cronologica,

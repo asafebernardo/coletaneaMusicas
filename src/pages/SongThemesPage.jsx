@@ -53,7 +53,7 @@ export default function SongThemesPage() {
       {showCreate ? (
         <form
           onSubmit={submitTheme}
-          className="space-y-3 border-b border-line bg-card p-4"
+          className="drop-in space-y-3 border-b border-line bg-card p-4"
         >
           <label htmlFor="song-theme-name" className="block text-sm font-medium text-ink">
             Nome do tema

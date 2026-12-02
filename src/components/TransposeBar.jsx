@@ -85,7 +85,7 @@ export default function TransposeBar({
             <div
               role="listbox"
               aria-labelledby="song-key-label"
-              className="absolute bottom-full right-0 z-30 mb-2 w-52 landscape-mobile:w-80 landscape-mobile:max-h-[55dvh] landscape-mobile:overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-lg"
+              className="menu-pop absolute bottom-full right-0 z-30 mb-2 w-52 landscape-mobile:w-80 landscape-mobile:max-h-[55dvh] landscape-mobile:overflow-y-auto rounded-2xl border border-line bg-card p-2 shadow-lg"
             >
               <div className="grid grid-cols-4 landscape-mobile:grid-cols-7 gap-1">
                 {keyOptions.map((key) => {

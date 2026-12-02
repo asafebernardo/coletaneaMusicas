@@ -1,0 +1,191 @@
+/**
+ * Histórico de versões exibido em Mais+ > Versões e usado nas notificações de atualização.
+ *
+ * Regras:
+ * - A lista fica da versão mais nova para a mais antiga.
+ * - A primeira entrada é a versão atual do aplicativo (APP_VERSION).
+ * - Ao publicar uma nova versão, acrescente uma entrada no topo com versão, data (AAAA-MM-DD),
+ *   título e as notas. O app avisa o usuário na próxima abertura após a atualização.
+ * - `commit` indica o commit do repositório que originou a versão (vazio na versão ainda
+ *   não commitada).
+ */
+export const RELEASES = [
+  {
+    versao: "1.7.0",
+    data: "2026-12-01",
+    titulo: "Prévias offline, notificações e mais personalização",
+    commit: "",
+    notas: [
+      "Notificações do app: avisam o andamento do download das prévias e quando o app é atualizado, com as novidades da versão.",
+      "Novo menu Versões em Mais+, com o histórico de todas as atualizações.",
+      "Prévias de áudio ficam salvas no aparelho e tocam sem internet, com sincronização automática.",
+      "Tela de abertura com logo, nome, versão e barra de progresso dos downloads.",
+      "Menus mais rápidos: o catálogo passou a ficar em memória.",
+      "A música abre pela letra e a prévia carrega em segundo plano.",
+      "Animações curtas entre telas, no sentido em que cada menu abre, com o cabeçalho fixo.",
+      "Configuração da música com Letra/Vozes e botão de favoritar, em amarelo.",
+      "Controle de tamanho da letra simplificado em − e +.",
+      "Oito novas cores de destaque.",
+      "Novas opções de acessibilidade: alto contraste, modo de leitura (anti luz azul) e modo monocromático.",
+      "A opção de instalar o app só aparece enquanto ele não estiver instalado.",
+      "Admin: dados da música (compositor, autor, intérprete, álbum, ano e observações) no cadastro e na edição.",
+    ],
+  },
+  {
+    versao: "1.6.0",
+    data: "2026-11-30",
+    titulo: "Ferramentas de administração e downloads de documentos",
+    commit: "e50b4aa",
+    notas: [
+      "Menu Admin com ferramentas de administração, cifrador e configurações.",
+      "Geração de documentos das músicas para download em PDF e DOCX.",
+      "Configuração para instalar o aplicativo direto em Configurações.",
+      "Ajustes em favoritos, informações e prévias faltantes.",
+    ],
+  },
+  {
+    versao: "1.5.3",
+    data: "2026-11-26",
+    titulo: "Correção na publicação",
+    commit: "007d164",
+    notas: ["Correção do nome do artefato na publicação automática no GitHub Pages."],
+  },
+  {
+    versao: "1.5.2",
+    data: "2026-11-24",
+    titulo: "Publicação automática",
+    commit: "668edbb",
+    notas: ["Ajuste da publicação automática no GitHub Pages com nome de artefato definido."],
+  },
+  {
+    versao: "1.5.1",
+    data: "2026-11-24",
+    titulo: "Nova logo",
+    commit: "f128c5b",
+    notas: [
+      "Logo do aplicativo atualizada nos ícones, na tela inicial e em Informações.",
+    ],
+  },
+  {
+    versao: "1.5.0",
+    data: "2026-11-13",
+    titulo: "Acesso e instalação do app",
+    commit: "1133110",
+    notas: [
+      "Fluxo de acesso (web ou aplicativo) e de instalação do PWA melhorado.",
+      "Ajustes na tela inicial e nas cores do tema.",
+    ],
+  },
+  {
+    versao: "1.4.0",
+    data: "2026-11-13",
+    titulo: "Favoritos, temas e prévias",
+    commit: "1d3b477",
+    notas: [
+      "Favoritos: marque músicas com a estrela e veja todas em uma lista.",
+      "Temas de músicas: criar, ver e adicionar músicas a cada tema.",
+      "Pré-visualização: lista das músicas que têm demonstração em áudio.",
+      "Página de prévias faltantes e melhorias no áudio.",
+      "Página de instalação do aplicativo.",
+    ],
+  },
+  {
+    versao: "1.3.3",
+    data: "2026-11-11",
+    titulo: "Correções gerais e app mais enxuto",
+    commit: "5a8a21d",
+    notas: [
+      "Novas logo e ícones do aplicativo.",
+      "Ajustes nas telas Informações, Categorias, Configurações, Música e tela inicial.",
+      "Correções gerais e redução do tamanho do app.",
+    ],
+  },
+  {
+    versao: "1.3.2",
+    data: "2026-11-11",
+    titulo: "Cor de destaque no celular",
+    commit: "b0bcf05",
+    notas: ["A cor de destaque passou a valer também nos menus inferiores no celular."],
+  },
+  {
+    versao: "1.3.1",
+    data: "2026-11-11",
+    titulo: "Gerenciamento só no local",
+    commit: "0a427d6",
+    notas: ["As opções de criar, editar e apagar músicas ficam ocultas fora do localhost."],
+  },
+  {
+    versao: "1.3.0",
+    data: "2026-11-11",
+    titulo: "Tela inicial, player e Sobre o app",
+    commit: "97de832",
+    notas: [
+      "Tela inicial para escolher entre usar na web ou instalar o aplicativo.",
+      "Player das prévias com barra de progresso.",
+      "Temas padrão de cores.",
+      "Página Informações com a descrição do aplicativo.",
+      "Cabeçalhos padronizados em todas as telas.",
+      "Publicação automática no GitHub Pages.",
+    ],
+  },
+  {
+    versao: "1.2.0",
+    data: "2026-11-11",
+    titulo: "Categorias, configurações e PWA",
+    commit: "dc461b2",
+    notas: [
+      "Menu inferior com Louvor, Categorias e Configurações.",
+      "Categorias: Temas, Autores, Data de Lançamento e Álbum.",
+      "Informações da música: título, compositor, álbum, ano e adicionais.",
+      "Demonstração em áudio com botão de tocar e barra de tempo.",
+      "Configurações: tamanho da letra, tema claro/escuro, botão de cifras e cor de destaque.",
+      "Suporte a PWA: instalação como aplicativo e funcionamento offline.",
+      "Aba Arranjo Vocal renomeada para Vozes; botões Cancelar e Salvar fixos na edição.",
+    ],
+  },
+  {
+    versao: "1.1.0",
+    data: "2026-11-10",
+    titulo: "Vozes e melhorias no editor",
+    commit: "fefd829",
+    notas: [
+      "Editor de arranjo vocal (vozes) para as músicas.",
+      "Melhorias nos editores de letra e de cifras.",
+      "Ajustes na transposição de tom e correções gerais.",
+    ],
+  },
+  {
+    versao: "1.0.1",
+    data: "2026-11-10",
+    titulo: "Cifras e transposição",
+    commit: "3d4774e",
+    notas: [
+      "Editor de cifras.",
+      "Barra de transposição para mudar o tom da música.",
+      "Pequenas correções em letras e vozes.",
+    ],
+  },
+  {
+    versao: "1.0.0",
+    data: "2026-11-06",
+    titulo: "Primeira versão",
+    commit: "5ed6f1c",
+    notas: [
+      "Publicação da coletânea com o catálogo completo de músicas.",
+      "Busca, leitura de letras e rolagem automática.",
+      "Tema claro e escuro.",
+      "Cadastro e edição de músicas com editor de letras.",
+    ],
+  },
+];
+
+export const APP_VERSION = RELEASES[0].versao;
+
+export function getRelease(versao) {
+  return RELEASES.find((release) => release.versao === versao) || null;
+}
+
+export function formatReleaseDate(isoDate) {
+  const [year, month, day] = String(isoDate).split("-");
+  return year && month && day ? `${day}/${month}/${year}` : String(isoDate);
+}

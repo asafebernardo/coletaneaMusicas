@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import {
   createSong,
@@ -16,6 +16,12 @@ import { buildFullSongLyrics, hasMarkedVoices, packLyrics } from "@/lib/voices.j
 
 const emptyForm = {
   titulo: "",
+  compositor: "",
+  autor: "",
+  interprete: "",
+  album: "",
+  ano: "",
+  observacoes: "",
   audioArquivo: "",
   audioNome: "",
   audioDataUrl: "",
@@ -64,6 +70,12 @@ function fieldsFromSong(song) {
 
   return {
     titulo: song.titulo || "",
+    compositor: song.compositor || "",
+    autor: song.autor || "",
+    interprete: song.interprete || "",
+    album: song.album || "",
+    ano: song.ano || "",
+    observacoes: song.observacoes || "",
     audioArquivo: song.audioArquivo || "",
     audioNome: song.audioNome || "",
     audioDataUrl: "",
@@ -83,6 +95,27 @@ function fieldsFromSong(song) {
 }
 
 const VALID_TABS = new Set(["letra", "arranjo", "cifra", "info"]);
+
+function WrapField({ value, onChange, multiline = false, className = "", ...props }) {
+  const ref = useRef(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      value={value}
+      onChange={onChange}
+      onKeyDown={multiline ? undefined : (event) => event.key === "Enter" && event.preventDefault()}
+      className={`block w-full resize-none overflow-hidden rounded-xl border border-line bg-paper px-3 py-2.5 leading-snug outline-none ring-pine focus:ring-2 ${className}`}
+      {...props}
+    />
+  );
+}
 
 export default function SongFormPage() {
   const { id } = useParams();
@@ -179,6 +212,12 @@ export default function SongFormPage() {
 
     const payload = {
       titulo: form.titulo.trim(),
+      compositor: form.compositor,
+      autor: form.autor,
+      interprete: form.interprete,
+      album: form.album,
+      ano: form.ano,
+      observacoes: form.observacoes,
       audioDataUrl: form.audioDataUrl || undefined,
       audioNome: form.audioNome || undefined,
       removeAudio: Boolean(form.removeAudio),
@@ -206,7 +245,7 @@ export default function SongFormPage() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col">
+    <div className="song-enter flex h-full min-h-0 flex-1 flex-col overflow-x-clip">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <Link
           to={returnTo || (editing ? `/musicas/${id}` : "/")}
@@ -395,6 +434,55 @@ export default function SongFormPage() {
                     O número segue a ordem alfabética do título e muda quando a coletânea muda.
                   </p>
                 </div>
+
+                <fieldset className="space-y-3 rounded-xl border border-line p-3">
+                  <legend className="px-1 text-xs font-medium text-ink-soft">
+                    Dados da música
+                  </legend>
+                  {[
+                    ["compositor", "Compositor", "Quem compôs a música"],
+                    ["autor", "Autor da letra", "Quem escreveu a letra"],
+                    ["interprete", "Intérprete", "Quem canta na gravação"],
+                    ["album", "Álbum", "Álbum ou CD de origem"],
+                  ].map(([field, label, placeholder]) => (
+                    <label key={field} className="block space-y-1.5">
+                      <span className="text-xs font-medium text-ink-soft">{label}</span>
+                      <WrapField
+                        placeholder={placeholder}
+                        value={form[field]}
+                        onChange={setField(field)}
+                        maxLength={200}
+                      />
+                    </label>
+                  ))}
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-ink-soft">Ano</span>
+                    <input
+                      className="h-11 w-full rounded-xl border border-line bg-paper px-3 outline-none ring-pine focus:ring-2"
+                      placeholder="Ex.: 2020"
+                      inputMode="numeric"
+                      value={form.ano}
+                      onChange={(event) =>
+                        setForm((current) => ({
+                          ...current,
+                          ano: event.target.value.replace(/\D/g, "").slice(0, 4),
+                        }))
+                      }
+                      maxLength={4}
+                    />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-ink-soft">Observações</span>
+                    <WrapField
+                      multiline
+                      className="min-h-20"
+                      placeholder="Anotações sobre a música"
+                      value={form.observacoes}
+                      onChange={setField("observacoes")}
+                      maxLength={1000}
+                    />
+                  </label>
+                </fieldset>
 
                 <div className="space-y-1.5">
                   <span className="block text-xs font-medium text-ink-soft">

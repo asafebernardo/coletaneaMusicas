@@ -121,7 +121,7 @@ export default function SongThemePage() {
       </header>
 
       {theme && showEdit ? (
-        <form onSubmit={saveThemeName} className="space-y-3 border-b border-line bg-card p-4">
+        <form onSubmit={saveThemeName} className="drop-in space-y-3 border-b border-line bg-card p-4">
           <label htmlFor="edit-theme-name" className="block text-sm font-medium text-ink">
             Nome do tema
           </label>
@@ -155,7 +155,7 @@ export default function SongThemePage() {
       {theme && confirmDelete ? (
         <section
           aria-label="Confirmar remoção do tema"
-          className="border-b border-line bg-card px-4 py-3"
+          className="drop-in border-b border-line bg-card px-4 py-3"
         >
           <p className="text-sm text-ink">
             Remover o tema <strong>{theme.name}</strong>? As músicas do catálogo não serão apagadas.

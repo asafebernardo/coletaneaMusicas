@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { listSongs, messageForSongError } from "@/api/songs.js";
+import { useSongCatalog } from "@/api/songs.js";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import { useFavorites } from "@/lib/favorites.js";
@@ -10,29 +10,9 @@ export default function CatalogPage() {
   const canManage = canManageSongs();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [songs, setSongs] = useState([]);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
+  const { songs, status, error } = useSongCatalog();
   const searchInputRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
-
-  useEffect(() => {
-    let active = true;
-    listSongs()
-      .then((data) => {
-        if (!active) return;
-        setSongs(Array.isArray(data) ? data : []);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(messageForSongError(err));
-        setStatus("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const filtered = useMemo(() => filterSongs(songs, query), [songs, query]);
 
@@ -74,7 +54,7 @@ export default function CatalogPage() {
       </header>
 
       {showSearch ? (
-        <div className="sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
+        <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
           <input
             ref={searchInputRef}
             className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm text-ink placeholder:text-ink-soft outline-none ring-pine focus:ring-2 landscape-mobile:h-9"

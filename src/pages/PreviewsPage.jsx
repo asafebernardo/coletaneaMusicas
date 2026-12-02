@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { listSongs, messageForSongError, getAudioUrl } from "@/api/songs.js";
+import { getAudioUrl, useSongCatalog } from "@/api/songs.js";
 import { filterSongs } from "@/lib/songs.js";
+import { syncOfflineAudio, useOfflineAudioStatus } from "@/lib/pwa.js";
 
 export default function PreviewsPage() {
-  const [songs, setSongs] = useState([]);
+  const offlineAudio = useOfflineAudioStatus();
+  const { songs, status, error } = useSongCatalog();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [status, setStatus] = useState("loading");
-  const [error, setError] = useState("");
   const [playbackError, setPlaybackError] = useState("");
   const [activeSongId, setActiveSongId] = useState(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -21,24 +21,6 @@ export default function PreviewsPage() {
     [songs, query],
   );
   const hasPreviews = songs.some((song) => song.audioArquivo);
-
-  useEffect(() => {
-    let active = true;
-    listSongs()
-      .then((data) => {
-        if (!active) return;
-        setSongs(Array.isArray(data) ? data : []);
-        setStatus("ready");
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(messageForSongError(err));
-        setStatus("error");
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
@@ -117,8 +99,26 @@ export default function PreviewsPage() {
         </button>
       </header>
 
+      <div className="border-b border-line bg-card px-4 py-2 text-sm text-ink-soft" role="status">
+        {offlineAudio.status === "starting" && "Preparando prévias para uso offline..."}
+        {offlineAudio.status === "downloading" &&
+          `Preparando prévias para uso offline: ${offlineAudio.completed} de ${offlineAudio.total}.`}
+        {offlineAudio.status === "ready" &&
+          `${offlineAudio.completed} prévia(s) disponível(is) offline neste dispositivo.`}
+        {offlineAudio.status === "unsupported" &&
+          "Este navegador não oferece suporte a prévias offline."}
+        {offlineAudio.status === "error" && (
+          <>
+            Não foi possível baixar todas as prévias. Verifique a conexão e o espaço disponível.{" "}
+            <button type="button" className="font-medium text-pine underline" onClick={syncOfflineAudio}>
+              Tentar novamente
+            </button>
+          </>
+        )}
+      </div>
+
       {showSearch ? (
-        <div className="sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
+        <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
           <input
             ref={searchInputRef}
             className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm text-ink placeholder:text-ink-soft outline-none ring-pine focus:ring-2 landscape-mobile:h-9"

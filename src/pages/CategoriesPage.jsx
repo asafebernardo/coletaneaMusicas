@@ -32,6 +32,13 @@ const MORE_OPTIONS = [
     icon: InfoIcon,
   },
   {
+    id: "versoes",
+    label: "Versões",
+    description: "Histórico de atualizações do aplicativo",
+    to: "/versoes",
+    icon: VersionIcon,
+  },
+  {
     id: "configuracoes",
     label: "Configurações",
     description: "Tema e cores do aplicativo",
@@ -72,7 +79,7 @@ export default function CategoriesPage() {
                 to={option.to}
                 className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
               >
-                <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">
+                <span className={`flex w-[3ch] shrink-0 items-center justify-center self-center ${option.id === "favoritos" ? "text-amber-400" : "text-pine"}`}>
                   <Icon />
                 </span>
                 <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
@@ -113,6 +120,24 @@ function InfoIcon() {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v5" />
       <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function VersionIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
     </svg>
   );
 }

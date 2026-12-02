@@ -1,4 +1,7 @@
-const CACHE_NAME = "coletanea-louvor-v5";
+const CACHE_NAME = "coletanea-louvor-v8";
+const AUDIO_CACHE = "coletanea-louvor-audios-v1";
+const BASE_URL = new URL("./", self.registration.scope);
+const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -9,87 +12,208 @@ const PRECACHE_URLS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
-      .then(() => self.skipWaiting()),
-  );
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.addAll(PRECACHE_URLS);
+    const index = await cache.match(new URL("index.html", BASE_URL).href);
+    const html = await index.text();
+    const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)]
+      .map((match) => new URL(match[1], BASE_URL))
+      .filter((url) => url.origin === self.location.origin)
+      .map((url) => url.href);
+    await cache.addAll(assets);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key !== CACHE_NAME)
-            .map((key) => caches.delete(key)),
-        ),
-      )
-      .then(() => self.clients.claim()),
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys
+      .filter((key) => key.startsWith("coletanea-louvor-") && key !== CACHE_NAME && key !== AUDIO_CACHE)
+      .map((key) => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const path = event.notification.data?.path;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const client = windows.find((item) => item.url.startsWith(BASE_URL.href));
+    if (client) {
+      await client.focus();
+      if (path) client.postMessage({ type: "OPEN_PATH", path });
+      return;
+    }
+    const target = new URL(BASE_URL.href);
+    if (path) target.searchParams.set("abrir", path);
+    await self.clients.openWindow(target.href);
+  })());
+});
+
+function isAudioUrl(url) {
+  return url.origin === BASE_URL.origin && url.pathname.startsWith(`${BASE_URL.pathname}data/audios/`);
+}
+
+async function syncAudio(port) {
+  const cache = await caches.open(AUDIO_CACHE);
+  const appCache = await caches.open(CACHE_NAME);
+  let catalog;
+  let online = true;
+  try {
+    const response = await fetch(CATALOG_URL, { cache: "no-cache" });
+    if (!response.ok) throw new Error(`Catálogo: HTTP ${response.status}`);
+    catalog = await response.clone().json();
+    if (!Array.isArray(catalog)) throw new Error("Catálogo inválido");
+    await appCache.put(CATALOG_URL, response);
+  } catch (error) {
+    online = false;
+    const response = await appCache.match(CATALOG_URL);
+    if (!response) throw error;
+    catalog = await response.json();
+    if (!Array.isArray(catalog)) throw new Error("Catálogo offline inválido");
+  }
+
+  const urls = [...new Set(catalog
+    .map((song) => String(song.audioArquivo ?? "").trim())
+    .filter(Boolean)
+    .map((name) => new URL(`data/audios/${encodeURIComponent(name)}`, BASE_URL).href))];
+  let completed = 0;
+  let failed = 0;
+  let processed = 0;
+  let downloadStarted = false;
+  port.postMessage({ status: "downloading", completed, processed, total: urls.length });
+
+  for (const url of urls) {
+    try {
+      const cached = await cache.match(url);
+      if (!online) {
+        if (!cached) throw new Error("Áudio não baixado");
+      } else {
+        let unchanged = false;
+        if (cached) {
+          const head = await fetch(url, { method: "HEAD", cache: "no-cache" });
+          if (!head.ok) throw new Error(`Áudio: HTTP ${head.status}`);
+          const etag = head.headers.get("etag");
+          const modified = head.headers.get("last-modified");
+          unchanged = Boolean(
+            (etag && etag === cached.headers.get("etag")) ||
+            (!etag && modified && modified === cached.headers.get("last-modified") &&
+              head.headers.get("content-length") === cached.headers.get("content-length")),
+          );
+        }
+        if (!unchanged) {
+          downloadStarted = true;
+          port.postMessage({
+            status: "downloading", completed, processed, total: urls.length, downloadStarted,
+          });
+          const response = await fetch(url, { cache: "no-cache" });
+          const contentType = response.headers.get("content-type") || "";
+          if (!response.ok || response.status !== 200 ||
+              !/^(audio\/|video\/mpeg|application\/octet-stream)/i.test(contentType)) {
+            throw new Error(`Áudio inválido: HTTP ${response.status}`);
+          }
+          await cache.put(url, response);
+        }
+      }
+      completed += 1;
+    } catch (error) {
+      failed += 1;
+      console.error("Falha ao salvar prévia offline:", url, error);
+    }
+    processed += 1;
+    port.postMessage({ status: "downloading", completed, processed, total: urls.length, downloadStarted });
+  }
+
+  if (online && !failed) {
+    const expected = new Set(urls);
+    for (const request of await cache.keys()) {
+      if (!expected.has(request.url)) await cache.delete(request);
+    }
+  }
+  port.postMessage({
+    status: failed ? "error" : "ready", completed, processed, total: urls.length, downloadStarted,
+  });
+}
+
+self.addEventListener("message", (event) => {
+  if (event.data?.type !== "SYNC_AUDIO" || !event.ports[0]) return;
+  const port = event.ports[0];
+  event.waitUntil(syncAudio(port).catch((error) => {
+    console.error("Falha ao sincronizar prévias:", error);
+    port.postMessage({ status: "error", completed: 0, total: 0 });
+  }).finally(() => port.close()));
+});
+
+async function audioResponse(request) {
+  const cache = await caches.open(AUDIO_CACHE);
+  const cached = await cache.match(request.url);
+  if (!cached) return fetch(request);
+
+  const range = request.headers.get("range");
+  if (!range) return cached;
+  const match = /^bytes=(\d*)-(\d*)$/.exec(range.trim());
+  if (!match || (!match[1] && !match[2])) return cached;
+
+  const blob = await cached.blob();
+  const size = blob.size;
+  let start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  let end = match[1] ? (match[2] ? Number(match[2]) : size - 1) : size - 1;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start >= size || start > end) {
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+  end = Math.min(end, size - 1);
+  const headers = new Headers(cached.headers);
+  headers.delete("Content-Encoding");
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  return new Response(blob.slice(start, end + 1), { status: 206, headers });
+}
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Bypass Vite dev server internals and audio range requests
-  if (
-    url.pathname.startsWith("/@") ||
-    url.pathname.startsWith("/src/") ||
-    url.pathname.startsWith("/node_modules/") ||
-    url.pathname.includes("/audios/") ||
-    request.headers.has("range")
-  ) {
+  if (isAudioUrl(url)) {
+    event.respondWith(audioResponse(request));
+    return;
+  }
+  if (url.pathname.startsWith("/@") || url.pathname.startsWith("/src/") ||
+      url.pathname.startsWith("/node_modules/") || request.headers.has("range")) return;
+
+  if (url.pathname.includes("/api/") || url.pathname.endsWith("/data/songs.json") || request.mode === "navigate") {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request);
+        if (cached) return cached;
+        if (request.mode === "navigate") {
+          const index = await caches.match(new URL("index.html", BASE_URL).href);
+          if (index) return index;
+        }
+        throw error;
+      }
+    })());
     return;
   }
 
-  // Network-first for API, static catalog json, and navigation requests (fallback to cache when offline)
-  if (
-    url.pathname.includes("/api/") ||
-    url.pathname.endsWith("/data/songs.json") ||
-    request.mode === "navigate"
-  ) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cached = await caches.match(request);
-          if (cached) return cached;
-          if (request.mode === "navigate") {
-            return caches.match("./index.html");
-          }
-          throw new Error("offline");
-        }),
-    );
-    return;
-  }
-
-  // Stale-while-revalidate for static assets
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((response) => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    }),
-  );
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request, { ignoreVary: true });
+    if (cached) return cached;
+    const response = await fetch(request);
+    if (response.ok) await cache.put(request, response.clone());
+    return response;
+  })());
 });

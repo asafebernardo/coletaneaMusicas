@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+﻿import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteSong, getAudioUrl, getSong, messageForSongError } from "@/api/songs.js";
-import FavoriteButton from "@/components/FavoriteButton.jsx";
 import Lyrics from "@/components/Lyrics.jsx";
+import SongDetailsFull from "@/components/SongDetails.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
 import TransposeBar from "@/components/TransposeBar.jsx";
@@ -43,6 +43,7 @@ export default function SongPage() {
   const [showVoices, setShowVoices] = useState(false);
   const [showChords, setShowChords] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   const [transpose, setTranspose] = useState(0);
   const [selectedKey, setSelectedKey] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -51,6 +52,8 @@ export default function SongPage() {
   const [showTimeline, setShowTimeline] = useState(false);
   const [audioTime, setAudioTime] = useState(0);
   const [audioDuration, setAudioDuration] = useState(0);
+  const [audioState, setAudioState] = useState("idle");
+  const [leaving, setLeaving] = useState(false);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const audioRef = useRef(null);
   const timelineRef = useRef(null);
@@ -61,6 +64,7 @@ export default function SongPage() {
   const hasAudio = Boolean(song?.audioArquivo);
   const isFavorite = favoriteIds.includes(Number(song?.id));
   const audioUrl = hasAudio ? getAudioUrl(song.audioArquivo) : "";
+  const audioReady = audioState === "ready";
   const progressPercent =
     audioDuration > 0 ? Math.min(100, Math.max(0, (audioTime / audioDuration) * 100)) : 0;
   const hasVoices = songHasVoices(song);
@@ -117,6 +121,42 @@ export default function SongPage() {
       active = false;
     };
   }, [idOk, numericId]);
+
+  // A letra aparece primeiro; o áudio só começa a carregar depois que ela foi exibida.
+  useEffect(() => {
+    setAudioState("idle");
+    if (status !== "ready" || !hasAudio) return undefined;
+    let fallback;
+    const start = window.setTimeout(() => {
+      setAudioState("loading");
+      // Alguns navegadores móveis só carregam o áudio ao tocar; não deixa o botão bloqueado.
+      fallback = window.setTimeout(
+        () => setAudioState((current) => (current === "loading" ? "ready" : current)),
+        4000,
+      );
+    }, 200);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(fallback);
+    };
+  }, [status, hasAudio, audioUrl]);
+
+  const goBack = (event) => {
+    if (
+      leaving ||
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    event.preventDefault();
+    setLeaving(true);
+    window.setTimeout(() => navigate("/", { state: { fromSong: true } }), 190);
+  };
 
   const changeFont = (delta) => {
     setFontSize((current) => {
@@ -199,11 +239,15 @@ export default function SongPage() {
   };
 
   return (
-    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <div
+      className={`${leaving ? "song-leave" : "song-enter"} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}
+    >
       <header className="relative z-20 flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <div className="flex w-full items-center gap-1">
           <Link
             to="/"
+            state={{ fromSong: true }}
+            onClick={goBack}
             className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             aria-label="Voltar à lista"
           >
@@ -226,14 +270,17 @@ export default function SongPage() {
               <p className="text-sm font-medium text-white">Coletânea</p>
             )}
           </div>
-          {song ? (
-            <FavoriteButton
-              favorite={isFavorite}
-              onToggle={() => toggleFavorite(song.id)}
-              variant="header"
-            />
-          ) : null}
-          {hasAudio ? (
+          {hasAudio && audioState !== "error" && !audioReady ? (
+            <button
+              type="button"
+              disabled
+              aria-busy="true"
+              aria-label="Carregando demonstração de áudio"
+              className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 cursor-wait animate-pulse items-center justify-center rounded-full text-white/50"
+            >
+              <MusicNoteIcon />
+            </button>
+          ) : hasAudio && audioReady ? (
             <button
               type="button"
               onClick={() => {
@@ -265,15 +312,36 @@ export default function SongPage() {
               <MusicNoteIcon />
             </button>
           )}
-          {hasAudio ? (
+          {canManage ? (
+            <button
+              type="button"
+              aria-pressed={showDetails}
+              aria-label="Dados da música"
+              onClick={() => {
+                setShowSettings(false);
+                setShowDetails((current) => !current);
+              }}
+              className={`inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                showDetails
+                  ? "bg-white text-pine shadow-sm"
+                  : "text-white/90 hover:bg-white/15 hover:text-white"
+              }`}
+            >
+              <InfoIcon />
+            </button>
+          ) : null}
+          {hasAudio && audioState !== "idle" ? (
             <audio
               ref={audioRef}
               src={audioUrl}
-              preload="metadata"
+              preload="auto"
               onLoadedMetadata={(event) => {
                 const dur = event.currentTarget.duration;
                 if (Number.isFinite(dur) && dur > 0) setAudioDuration(dur);
+                setAudioState("ready");
               }}
+              onCanPlay={() => setAudioState("ready")}
+              onError={() => setAudioState("error")}
               onDurationChange={(event) => {
                 const dur = event.currentTarget.duration;
                 if (Number.isFinite(dur) && dur > 0) setAudioDuration(dur);
@@ -296,7 +364,7 @@ export default function SongPage() {
       </header>
 
       {hasAudio && showTimeline ? (
-        <div className="flex shrink-0 items-center gap-3 border-b border-line bg-card px-3 py-2 landscape-mobile:py-1.5">
+        <div className="drop-in flex shrink-0 items-center gap-3 border-b border-line bg-card px-3 py-2 landscape-mobile:py-1.5">
           <button
             type="button"
             onClick={toggleAudio}
@@ -352,6 +420,8 @@ export default function SongPage() {
           </div>
         ) : status === "error" ? (
           <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
+        ) : canManage && showDetails ? (
+          <SongDetailsFull song={song} />
         ) : (
           <Lyrics
             letra={song.letra}
@@ -382,7 +452,7 @@ export default function SongPage() {
 
       <div className="relative shrink-0">
       {canManage && confirmDelete ? (
-        <div className="shrink-0 border-t border-line bg-card px-4 py-3">
+        <div className="menu-pop shrink-0 border-t border-line bg-card px-4 py-3">
           <p className="text-sm">Apagar esta música do catálogo local?</p>
           <div className="mt-3 flex justify-end gap-2">
             <button
@@ -406,7 +476,7 @@ export default function SongPage() {
       ) : null}
 
       {canManage && song ? (
-        <div className="pointer-events-none absolute bottom-full right-3 z-20 mb-3">
+        <div className="menu-pop pointer-events-none absolute bottom-full right-3 z-20 mb-3">
           <div className="pointer-events-auto inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5 shadow-lg">
             <Link
               to={`/musicas/${song.id}/editar`}
@@ -451,7 +521,7 @@ export default function SongPage() {
           id="song-settings-menu"
           role="region"
           aria-label="Menu de configuração"
-          className="absolute inset-x-0 bottom-full z-30 mb-2 max-h-[70dvh] space-y-3 overflow-y-auto border border-line bg-card px-4 py-3 shadow-lg landscape-mobile:max-h-[48dvh] landscape-mobile:space-y-2 landscape-mobile:py-2"
+          className="menu-pop absolute inset-x-0 bottom-full z-30 max-h-[70dvh] space-y-3 overflow-y-auto border border-b-0 border-line bg-card px-4 py-3 shadow-lg landscape-mobile:max-h-[48dvh] landscape-mobile:space-y-2 landscape-mobile:py-2"
         >
           {/* Tamanho da letra */}
           <div className="flex items-center justify-between gap-3">
@@ -463,28 +533,93 @@ export default function SongPage() {
             >
               <button
                 type="button"
-                className="inline-flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-base font-semibold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Diminuir letra"
                 disabled={fontSize <= fontLimits.min}
                 onClick={() => changeFont(-2)}
               >
-                A−
+                −
               </button>
-              <span className="min-w-[2.75rem] text-center font-mono text-xs font-medium text-ink-soft tabular-nums">
-                {fontSize}px
-              </span>
+              <span aria-hidden className="mx-0.5 h-4 w-px bg-line" />
               <button
                 type="button"
-                className="inline-flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-xs font-semibold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
+                className="inline-flex h-7 min-w-9 items-center justify-center rounded-full px-2 text-base font-semibold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-35"
                 aria-label="Aumentar letra"
                 disabled={fontSize >= fontLimits.max}
                 onClick={() => changeFont(2)}
               >
-                A+
+                +
               </button>
             </div>
           </div>
 
+          {/* Vozes */}
+          {hasVoices ? (
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-xs font-medium text-ink-soft">Vozes</span>
+              <div
+                className="inline-flex h-8 items-center rounded-full border border-line bg-paper p-0.5"
+                role="group"
+                aria-label="Vozes"
+              >
+                {[
+                  { label: "Letra", on: false },
+                  { label: "Vozes", on: true },
+                ].map((option) => {
+                  const selected = activeVoices === option.on;
+                  return (
+                    <button
+                      key={option.label}
+                      type="button"
+                      aria-pressed={selected}
+                      disabled={lockLyricsToVoices}
+                      onClick={() => {
+                        setShowChords(false);
+                        setTranspose(0);
+                        setSelectedKey("");
+                        setShowVoices(option.on);
+                      }}
+                      className={`inline-flex h-7 min-w-14 items-center justify-center rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-50 ${
+                        selected ? "bg-pine text-white shadow-sm" : "text-ink hover:bg-card"
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : null}
+
+          {/* Favorito */}
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-ink-soft">Favorito</span>
+            <button
+              type="button"
+              onClick={() => toggleFavorite(song.id)}
+              aria-pressed={isFavorite}
+              aria-label={isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+                isFavorite
+                  ? "border-amber-400 bg-amber-400 text-black shadow-sm"
+                  : "border-line bg-paper text-ink hover:bg-card"
+              }`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden
+                className="h-4 w-4"
+                fill={isFavorite ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
+              </svg>
+              {isFavorite ? "Favoritada" : "Favoritar"}
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -492,47 +627,25 @@ export default function SongPage() {
         <nav
           aria-label="Controles da música"
           data-accent={accent}
-          className={`grid shrink-0 ${
-            hasVoices ? "grid-cols-3" : "grid-cols-2"
-          } border-t border-line bg-card pb-[env(safe-area-inset-bottom)]`}
+          className={`grid shrink-0 grid-cols-2 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]`}
         >
           <button
             type="button"
-            disabled={lockLyricsToVoices}
-            className={`${barItem} ${
-              !activeVoices && !showChords ? barOn : barOff
-            } disabled:cursor-not-allowed disabled:opacity-40`}
-            style={!activeVoices && !showChords ? { color: activeColor } : undefined}
-            aria-pressed={!activeVoices && !showChords}
-            aria-label="Letra"
+            className={`${barItem} ${!showChords && !showDetails ? barOn : barOff}`}
+            style={!showChords && !showDetails ? { color: activeColor } : undefined}
+            aria-pressed={!showChords && !showDetails}
+            aria-label={activeVoices ? "Vozes" : "Letra"}
             onClick={() => {
+              setShowDetails(false);
               setShowChords(false);
-              setShowVoices(false);
               setTranspose(0);
               setSelectedKey("");
             }}
           >
-            <LyricIcon />
-            Letra
+            {activeVoices ? <VoicesPartsIcon /> : <LyricIcon />}
+            {activeVoices ? "Vozes" : "Letra"}
           </button>
-          {hasVoices ? (
-            <button
-              type="button"
-              className={`${barItem} ${activeVoices ? barOn : barOff}`}
-              style={activeVoices ? { color: activeColor } : undefined}
-              aria-pressed={activeVoices}
-              aria-label="Vozes"
-              onClick={() => {
-                setShowChords(false);
-                setTranspose(0);
-                setSelectedKey("");
-                setShowVoices(true);
-              }}
-            >
-              <VoicesPartsIcon />
-              Vozes
-            </button>
-          ) : null}
+
           <button
             type="button"
             className={`${barItem} ${showSettings ? barOn : barOff}`}
@@ -580,6 +693,25 @@ function VoicesPartsIcon() {
       <path className="fill-voice-men" d="M2.2 18.2v-.4c0-2.4 1.85-4.1 4.2-4.1s4.2 1.7 4.2 4.1v.4z" />
       <circle cx="17.6" cy="6.4" r="2.5" className="fill-voice-women" />
       <path className="fill-voice-women" d="M13.4 18.2v-.4c0-2.4 1.85-4.1 4.2-4.1s4.2 1.7 4.2 4.1v.4z" />
+    </svg>
+  );
+}
+
+function InfoIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5" />
+      <path d="M12 8h.01" />
     </svg>
   );
 }
@@ -655,3 +787,4 @@ function StopIcon() {
     </svg>
   );
 }
+
