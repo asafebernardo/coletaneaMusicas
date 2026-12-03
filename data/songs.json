@@ -2,9 +2,38 @@
   {
     "id": 3,
     "titulo": "Cantai ao Senhor",
+    "interprete": "",
+    "ano": "1999",
+    "observacoes": "Letra adaptada",
+    "capaNome": "",
     "letra": "Cantai ao Senhor um cântico novo (3X)\nCantai ao Senhor, cantai ao Senhor.\n\nPor que ele fez, ele faz maravilhas (3X)\nCantai ao Senhor, cantai ao Senhor.\n\nÉ ele quem dá o Espírito Santo (3X)\nCantai ao Senhor, cantai ao Senhor.\n\nJesus é o Senhor, Amém, aleluia (3X)\nCantai ao Senhor, cantai ao Senhor!",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-3-cantai-ao-senhor.mp3",
+    "audioNome": "[www.ruvs.in] - Cantai ao Senhor um Cântico Novo.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 6,
@@ -219,6 +248,9 @@
   {
     "id": 20,
     "titulo": "A Alegria está no coração",
+    "interprete": "",
+    "ano": "",
+    "observacoes": "",
     "letra": "A alegria está no coração de quem já conhece a Jesus\nA verdadeira paz só tem aquele que já conhece a Jesus\nO sentimento mais precioso que vem do nosso Senhor\nÉ o amor, que só tem quem já conhece a Jesus.\n(Aleluia, amém)\n\nPosso pisar numa tropa e saltar as muralhas\nAleluia, aleluia!\nPosso pisar numa tropa e saltar as muralhas\nAleluia, aleluia!\n\nCristo é a rocha da minha salvação\nCom ele não há mais condenação\nPosso pisar numa tropa e saltar as muralhas\nAleluia, aleluia!\n\nAleluia, aleluia, aleluia, aleluia.\n\nO sentimento mais precioso\nQue vem do nosso Senhor\nÉ o amor que só tem\nQuem já conhece a Jesus\n(Aleluia, amém)",
     "refrao": "",
     "cronologica": false,
@@ -256,35 +288,112 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-20-a-alegria-esta-no-coracao.mp3",
+    "audioNome": "[www.ruvs.in] - Isadora Pompeo - A Alegria (Ao Vivo)_256kbps.mp3"
   },
   {
     "id": 21,
     "titulo": "De tudo",
+    "interprete": "",
+    "ano": "1982",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "De tudo quanto eu já conheço e já experimentei,\nDe tudo quanto reconheço que passei;\nDe tudo quanto já ouvi e até guardei,\nDe tudo quanto já senti e até sonhei\n\nNão me recordo de alegria tão maior,\nNem de um amigo que me seja bem melhor,\nNem de conselho tão sábio, nem de amor tão intenso\nDo que tenho em Jesus.",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-21-de-tudo.mp3",
+    "audioNome": "[www.ruvs.in] - Bem Maior (Sérgio Pimenta) Grupo Semente 1982_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 22,
     "titulo": "Cristo é meu",
+    "interprete": "",
+    "ano": "1973",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Cristo é meu, sim, Cristo é meu\nMinha vida se transformou\nDesde que eu o vi, crendo\nRecebi a eterna salvação.\n\nSeu perdão Jesus trouxe a mim\nNova luz minha vida ganhou\nDepois de buscar, tanto procurar, e achar só ilusão.\n\nVivi sem motivo, vivi sem razão;\nMas hoje a paz que eu sinto quero ver em cada coração.\n\nQuero amar como Cristo amou\nO seu sangue por mim derramou;\nQuero então cantar, ao seu lado estar,\nToda vida lhe entregar.",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-22-cristo-e-meu.mp3",
+    "audioNome": "[www.ruvs.in] - Cristo É Meu.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 23,
     "titulo": "Calmo, sereno e tranquilo",
+    "interprete": "",
+    "ano": "2008",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Calmo, sereno e tranquilo, sinto descanso neste viver. Isto devo a um amigo, e só por ele eu pude obter:\n\nTriste foi sua história, levado a cruz sem pecado algum. Só porque me amou, morreu por mim e não hesitou:",
     "refrao": "Ele é Jesus, meu amigo, meu Senhor, o Salvador.\nSó por ele ganhei a vida eterna com Deus.",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      ""
+    ],
+    "audioArquivo": "song-23-calmo-sereno-e-tranquilo.mp3",
+    "audioNome": "[www.ruvs.in] - Calmo, Sereno, Tranquilo.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 24,
@@ -590,12 +699,37 @@
   {
     "id": 33,
     "titulo": "Deus está presente",
+    "interprete": "",
+    "ano": "1975",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Deus está presente (bis)\nEntre pecadores como nós;\nDeus está presente (bis)\nDeus está presente, pronto a perdoar.\n\nDeus irá ouvir nossa oração,\nNosso fardo vai sobre si levar,\nPois Deus está presente,\nPronto para salvar, pronto para ajudar,\nDeus está presente.",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-33-deus-esta-presente.mp3",
+    "audioNome": "[www.ruvs.in] - Deus Está Presente_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 34,
@@ -627,6 +761,9 @@
   {
     "id": 37,
     "titulo": "A Vitória",
+    "interprete": "",
+    "ano": "1985",
+    "observacoes": "",
     "letra": "A vitória é daquele que contemplar\nAo Cordeiro, Cristo, Leão da tribo de Judá,\nQue foi morto e com seu sangue pôde então, comprar\nHomens que com ele sobre a terra irão reinar.\n\nA vitória é daquele que o adorar;\nAo seu lado no seu trono se assentará,\nSe a Jesus seguir e for por onde ele andar,\nNo seu monte santo um novo canto entoará.\n\nA vitória do Senhor é certa: aleluia!\nCom o sobro de sua boca, sim, destruirá\nO inimigo, o anti-cristo, que não resistirá!\nJesus Cristo, o Rei, dominará! (bis)",
     "refrao": "",
     "cronologica": false,
@@ -655,12 +792,15 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-37-a-vitoria.mp3",
+    "audioNome": "[www.ruvs.in] - A Vitória.mp3"
   },
   {
     "id": 38,
     "titulo": "A Paz do Céu",
+    "interprete": "",
+    "ano": "1969",
+    "observacoes": "",
     "letra": "Maravilhoso e sublime pra mim, sim, nunca me esquecerei:\nDia glorioso em que a Cristo eu vi, meu coração entreguei.\nOh! que precioso amigo ele é, salvou-me da perdição,\nTirou-me as culpas, das trevas livrando e\nTrazendo-me pleno perdão.\n\nGrande esperança Jesus já me deu, que não desvanecerá!\nHá uma gloriosa morada no céu, que breve minha será\nTudo porque neste dia feliz, o meu Senhor aceitei,\nGrandes riquezas e bênçãos celestes\nDas mãos divinais alcancei.",
     "refrao": "A paz do céu encheu meu coração\nQuando Jesus me deu a salvação;\nMinh’alma então lavou, a luz em mim raiou!\nA paz do céu encheu meu coração.",
     "cronologica": true,
@@ -689,8 +829,8 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-38-a-paz-do-ceu.mp3",
+    "audioNome": "[www.ruvs.in] - Vencedores por Cristo - A Paz do Céu_256kbps.mp3"
   },
   {
     "id": 39,
@@ -705,6 +845,9 @@
   {
     "id": 42,
     "titulo": "A minh’alma está cheia de paz",
+    "interprete": "",
+    "ano": "1973",
+    "observacoes": "Letra adaptada, pode ser diferente do apresentado.",
     "letra": "A minh'alma está cheia de paz (bis)\nTenho gozo celeste e prazer em dizer:\nA minh'alma está cheia de paz. (2X)\n\nEu caminhando vou, (bis)\nTenho gozo celeste e prazer em dizer:\nPara a cidade santa eu caminhando vou. (2X)\n\nEu vou cantar no céu, (bis)\nTenho gozo celeste e prazer em dizer:\nUm hino de vitória eu vou cantar no céu. (2X)\n\nEu vou me consagrar, (bis)\nTenho gozo celeste e prazer em dizer:\nA Cristo, o meu bom Mestre, eu vou me consagrar. (2X)",
     "refrao": "",
     "cronologica": false,
@@ -734,12 +877,15 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-42-a-minh-alma-esta-cheia-de-paz.mp3",
+    "audioNome": "[www.ruvs.in] - Antonio Martins - A Minha Alma está cheia de Paz - 1973_256kbps.mp3"
   },
   {
     "id": 43,
     "titulo": "Apocalipse 5:13",
+    "interprete": "",
+    "ano": "1975",
+    "observacoes": "Título Original: Ao Que Está Sentado",
     "letra": "Ao que está sentado no trono, e ao Cordeiro\nSeja o louvor, e a honra, e a glória,\nE o domínio, pelos séculos dos séculos, amém.",
     "refrao": "",
     "cronologica": false,
@@ -757,8 +903,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-43-apocalipse-5-13.mp3",
+    "audioNome": "[www.ruvs.in] - Ao Que Está Sentado.mp3"
   },
   {
     "id": 44,
@@ -797,12 +943,44 @@
   {
     "id": 48,
     "titulo": "De todas as tribos",
+    "interprete": "",
+    "ano": "1985",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "De todas as tribos, povos e raças\nMuitos virão Te louvar\nDe tantas culturas, línguas e nações\nNo tempo e no espaço, virão Te adorar\n\nRemidos, comprados, grande multidão\nMuitos virão Te louvar\nPovo escolhido, Teu reino e nação\nNo tempo e no espaço, virão Te adorar\n\nE a nós só nos cabe tudo dedicar\nOferta suave ao Senhor\nDons e talentos queremos consagrar\nE a vida no Teu altar pra Teu louvor.",
     "refrao": "Bendito seja sempre o cordeiro\nFilho de Deus, raiz de Davi\nBendito seja o Teu santo nome\nCristo Jesus presente aqui.",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-48-de-todas-as-tribos.mp3",
+    "audioNome": "[www.ruvs.in] - Muitos Virão Te Louvar.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 49,
@@ -837,6 +1015,9 @@
   {
     "id": 50,
     "titulo": "Aqui viemos te adorar",
+    "interprete": "",
+    "ano": "",
+    "observacoes": "Autor e ano de lançamento desconhecido.",
     "letra": "Aqui viemos te adorar, ó Cristo,\nE proclamar o teu poder;\nNos levantamos para o teu louvor,\nJesus, Senhor, Rei, Salvador;\n\nAqui viemos por amor, ó Cristo,\nAceita a nossa adoração\nE as nossas vidas no altar de Deus!\nConfirma a nossa oração. (bis)",
     "refrao": "",
     "cronologica": false,
@@ -860,8 +1041,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-50-aqui-viemos-te-adorar.mp3",
+    "audioNome": "[www.ruvs.in] - Aqui viemos te adorar_256kbps.mp3"
   },
   {
     "id": 51,
@@ -914,6 +1095,10 @@
   {
     "id": 55,
     "titulo": "Canto a Ti, Senhor, Esta Canção",
+    "interprete": "Asaph Borba & Ministério Life",
+    "ano": "1984",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Porque me deste vida, quando havia morte em mim\nMe deste alegria, quando havia pranto em mim\nPor isso o meu cantar, por isso o meu louvor\nPor isso é que te dou o meu amor\n\nPorque Teu Santo Espírito, está sendo derramado\nE todo o Teu povo está sendo renovado\nPor isso o meu cantar, por isso o meu louvor\nPor isso é que te dou o meu amor",
     "refrao": "Aleluia, Aleluia, Aleluia\nCanto a Ti Senhor esta canção\nAleluia, Aleluia, Aleluia\nCanto a Ti Senhor com meu coração (bis)",
     "cronologica": true,
@@ -940,8 +1125,9 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-55-canto-a-ti-senhor-esta-cancao.mp3",
+    "audioNome": "[www.ruvs.in] - Canto a Ti Senhor com legenda_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 56,
@@ -960,6 +1146,9 @@
   {
     "id": 58,
     "titulo": "Adoramos",
+    "interprete": "Asaph Borba",
+    "ano": "2002",
+    "observacoes": "",
     "letra": "Pois não há pecado ou culpa\nMaior que o seu amor\nNão há nada que façamos\nQue não possa perdoar\n\nNão há força nesta terra\nQue o possa derrotar\nNem cadeias ou prisões\nQue não possa rebentar",
     "refrao": "Adoramos, adoramos\nAquele que venceu\nAdoramos, adoramos\nA Cristo que venceu",
     "cronologica": true,
@@ -986,12 +1175,15 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-58-adoramos.mp3",
+    "audioNome": "[www.ruvs.in] - 014 Adoramos, ADORAMOS AQUELE QUE VENCEU_256kbps.mp3"
   },
   {
     "id": 59,
     "titulo": "A vida que Cristo oferece",
+    "interprete": "",
+    "ano": "",
+    "observacoes": "",
     "letra": "A vida que Cristo oferece\nO mundo não pode lhe dar\n\nÉ vida pro seu coração\nÉ vida perfeita em amor\nÉ vida aos pés do senhor\nÉ vida de Deus em você\n\nÉ vida que nasce da morte\nÉ vida que traz o perdão\nÉ muito mais que uma religião\nÉ Cristo vivendo em você (bis)",
     "refrao": "",
     "cronologica": false,
@@ -1018,15 +1210,47 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-59-a-vida-que-cristo-oferece.mp3",
+    "audioNome": "[www.ruvs.in] - A Vida que Cristo Oferece - ICM_256kbps.mp3"
   },
   {
     "id": 60,
     "titulo": "Deus é tão bom",
+    "interprete": "Luiz de Carvalho",
+    "ano": "",
+    "observacoes": "Música adaptada, sem data de lançamento e autor definido.",
+    "capaNome": "",
     "letra": "Deus é tão bom (aleluia) (2X)\nDeus é tão bom, é tão bom pra mim.\n\nCristo é real (aleluia) (2X)\nCristo é real, é real pra mim.\n\nEle voltará (aleluia) (2X)\nEle voltará, voltará pra mim.\n\nEle reinará (aleluia) (2X)\nEle reinará, reinará pra mim.\n\nDeus é tão bom (aleluia), Cristo é real (aleluia)\nEle voltará, reinará pra mim.",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-60-deus-e-tao-bom.mp3",
+    "audioNome": "[www.ruvs.in] - Deus É Tão Bom_MP3.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 61,
@@ -1116,9 +1340,31 @@
   {
     "id": 69,
     "titulo": "Deus está aqui",
+    "interprete": "Desconhecido",
+    "ano": "1970",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Deus está aqui (aleluia)\nTão certo como o ar que eu respiro\nTão certo como o amanhã que se levanta\nTão certo como eu te falo e podes me ouvir",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-69-deus-esta-aqui.mp3",
+    "audioNome": "[www.ruvs.in] - Deus está aqui _ Com Letra _ Aleluia.Tão certo como o ar que eu respiro.Tão certo como o amanhã que.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 70,
@@ -1130,19 +1376,76 @@
   {
     "id": 71,
     "titulo": "Deus enviou seu Filho ao mundo",
+    "interprete": "Levi",
+    "ano": "1971",
+    "observacoes": "Letra adaptada.",
+    "capaNome": "",
     "letra": "Deus enviou seu filho ao mundo\nPara morrer em meu lugar\nNa cruz sofreu por meus pecados\nMas o sepulcro vazio está, porque ele vive!\n\nAo contemplar, uma criança\nVejo a pureza em seu olhar\nPodemos ver a confiança\nEm enfrentar o amanhã, porque ele vive!\n\nE quando, enfim, chegar a hora\nEm que a morte enfrentarei\nSem medo, então, terei vitória\nVerei na glória, o meu Jesus, porque ele vive!",
     "refrao": "Porque ele vive, posso crer no amanhã\nPorque ele vive, temor não há\nMas eu bem sei, eu sei, que o meu futuro\nEstá nas mãos do meu Senhor, porque ele vive!",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-71-deus-enviou-seu-filho-ao-mundo.mp3",
+    "audioNome": "[www.ruvs.in] - Harpa Cristã - 545 - Porque Ele Vive - Levi - (com letra).mp3",
+    "capaArquivo": ""
   },
   {
     "id": 72,
     "titulo": "Damos graças ao Senhor",
+    "interprete": "Desconhecido",
+    "ano": "",
+    "observacoes": "Domínio público",
+    "capaNome": "",
     "letra": "Damos graças ao Senhor, damos graças\nGraças pelo seu amor (bis)\n\nDe manhã cedo os passarinhos\nEstão cantando, louvando ao Criador\nE tu amigo, por que não cantas\nLouvor a Cristo Jesus, teu Salvador? (bis)",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-72-damos-gracas-ao-senhor.mp3",
+    "audioNome": "[www.ruvs.in] - 88 - Damos graças ao Senhor_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 73,
@@ -1200,6 +1503,9 @@
   {
     "id": 76,
     "titulo": "Andam procurando a razão de viver",
+    "interprete": "Heitor Joerci Meurer",
+    "ano": "1950",
+    "observacoes": "Áudio de um autor recente e letra adptada. Já que o autor original não produziu album. Melodia pertencente a \"Tonny Sabetta\" do album \"Conselho do Pai\"",
     "letra": "Andam procurando a razão de viver\nNeste mundo mal querem a paz conhecer.\nFazem seus caminhos tentando achar\nAlgo que na vida valor possa dar.\n\nComo todo mundo também procurei\nE agora digo que a paz encontrei.\nCristo me salvou e eu quero falar\nQue uma vida nova Ele pode te dar.",
     "refrao": "Mas só Jesus pode dar a razão de viver\nGozo, paz e amor, só Jesus pode dar.\nE assim você será bem feliz, em Jesus.",
     "cronologica": true,
@@ -1225,12 +1531,15 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-76-andam-procurando-a-razao-de-viver.mp3",
+    "audioNome": "[www.ruvs.in] - Andam Procurando - Tonny Sabetta.mp3"
   },
   {
     "id": 77,
     "titulo": "Algo Mais",
+    "interprete": "",
+    "ano": "1973",
+    "observacoes": "",
     "letra": "Antes mesmo que eu fosse alguém\nTu me amaste me disseste vem\nMesmo sendo tão rebelde e vão\nTu me amaste me estendeste a mão\n\nJá me deste tanto amor e paz\nQue eu só te peço uma coisinha a mais\nPra que eu possa cumprir a minha parte\nEnsina-me senhor a amar-te",
     "refrao": "",
     "cronologica": false,
@@ -1254,8 +1563,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-77-algo-mais.mp3",
+    "audioNome": "[www.ruvs.in] - Algo Mais.mp3"
   },
   {
     "id": 78,
@@ -1280,6 +1589,9 @@
   {
     "id": 80,
     "titulo": "Ao orarmos Senhor",
+    "interprete": "",
+    "ano": "1975",
+    "observacoes": "Título original: Enquanto oramos",
     "letra": "Ao orarmos, Senhor\nVem encher-nos com teu amor\nPara o mundo agitado esquecer\nCada dia tua vida viver\n\nNossas vidas vem pois transformar\nRefrigério pra alma nos dar\nE agora com outros irmãos\nNos unimos aqui em oração.",
     "refrao": "",
     "cronologica": false,
@@ -1303,18 +1615,45 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-80-ao-orarmos-senhor.mp3",
+    "audioNome": "[www.ruvs.in] - Enquanto Oramos.mp3"
   },
   {
     "id": 81,
     "titulo": "Conforme a tua infinita graça",
+    "interprete": "",
+    "ano": "1968",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Conforme a Tua infinita Graça\nÓ Pai perdoa a minha transgressão\nFaz-me sentir mais uma vez a Graça\nE dá-me a Tua paz no coração\n\nMeu coração a Ti eu ofereço\nPerdão imploro, Meu Senhor e Rei\nFaz-me sentir mais uma vez a Graça\nMisericórdia assim alcançarei",
     "refrao": "Mais uma vez eu sinto o meu pecado\nQue é contra Ti ó Pai, ó Pai de amor\nMinh'alma pede a Tua alegria\nRenova em mim o Teu amor, ó Meu Senhor",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-81-conforme-a-tua-infinita-graca.mp3",
+    "audioNome": "[www.ruvs.in] - Luiz de Carvalho - Infinita Graça.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 82,
@@ -1357,6 +1696,9 @@
   {
     "id": 85,
     "titulo": "Alto preço",
+    "interprete": "Asaph Borba",
+    "ano": "1989",
+    "observacoes": "",
     "letra": "Eu sei que foi pago um alto preço\nPara que contigo eu fosse um meu irmão\nQuando Jesus derramou Sua vida\nEle pensava em ti, Ele pensava em mim\nPensava em nós (2X)\n\nE nos via redimidos por Seu sangue\nLutando o bom combate do Senhor\nLado a lado trabalhando, sua Igreja edificando\nE rompendo as barreiras pelo amor\n\nE na força do Espírito Santo nós proclamamos aqui\nQue pagaremos o preço de sermos um só coração no Senhor\nE por mais que as trevas militem e nos tentem separar\nCom os nossos olhos em Cristo, unidos iremos andar (2X)",
     "refrao": "",
     "cronologica": false,
@@ -1386,8 +1728,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-85-alto-preco.mp3",
+    "audioNome": "[www.ruvs.in] - Alto Preço.mp3"
   },
   {
     "id": 86,
@@ -1461,23 +1803,83 @@
   {
     "id": 90,
     "titulo": "Céu, lindo céu",
+    "interprete": "",
+    "ano": "1978",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Este mundo jamais pode me separar\nDos valores celestiais que eu vou receber\nMeu tesouro e esperança estão no meu novo lar\nSou herdeiro com Cristo, vou com ele morar\n\nCéu lindo céu, céu lindo céu\nHá mansões celestiais todas feitas por Deus\nCéu lindo céu, céu lindo céu\nEu vou pro céu, Lindo céu\nCom cristo eu vou morar num lindo céu\n\nJá estando além rio, minha luta findou\nEu não tenho mais pecado, pois Jesus me lavou\nÓ que glória na subida, nas alturas dos céus\nCantarei a linda história do cordeiro de Deus",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-90-ceu-lindo-ceu.mp3",
+    "audioNome": "[www.ruvs.in] - Céu Lindo Céu-Grupo Elo.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 91,
     "titulo": "Cristo vem me buscar",
+    "interprete": "",
+    "ano": "2000",
+    "observacoes": "",
     "letra": "Cristo vem me buscar para o céu me levará\nO Cordeiro prometido voltará (bis)\n\nEle manda atento estar, vigiar e sempre orar\nPara o toque da trombeta escutar (bis)\n\nÓh! Que gozo vou sentir! Com os anjos a cantar\nPois com Cristo para sempre vou morar (bis)",
     "refrao": "Óh! Glória! Aleluia! Maranata! Vem Jesus!\nSou liberto pelo sangue dessa cruz\nTenho o Consolador Sua glória e esplendor\nSou liberto pelo Poder do Senhor",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-91-cristo-vem-me-buscar.mp3",
+    "audioNome": "[www.ruvs.in] - Cristo Vem Me Buscar_256kbps.mp3"
   },
   {
     "id": 92,
     "titulo": "Autor da minha fé",
+    "interprete": "",
+    "ano": "1978",
+    "observacoes": "",
     "letra": "Oh Pai, eu queria tanto ver\nO meu Senhor descer vindo me encontrar\nEu posso até imaginar a refulgente glória\nDo Senhor Jesus\n\nTranspondo as brancas nuvens no mais puro azul\nOnde nem sul, nem norte existirá\nE em meio a lágrimas, sorrisos de alegria e de prazer\nEu que era cego, agora posso ver\n\nContemplar, contemplar enfim\nPor isso eu canto glória\nGlória, glória ao autor da minha fé (2X)\n\nOh Pai, eu queria tanto, tanto ouvir\nO som que vai abrir o encontro triunfal\nRever amigos que um dia em Cristo foram\nFeitos meus irmãos\n\nE agora sim podemos dar as mãos\nPois temos todos um\nSomente um, um só Senhor\n\nE eis o consolo que envolve a minha vida\nO meu Senhor Jesus\nQue foi morto sim, naquela cruz\n\nVoltará, voltará enfim\nPor isso eu canto glória\nGlória, glória ao autor da minha fé (2X)",
     "refrao": "",
     "cronologica": false,
@@ -1522,12 +1924,15 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-92-autor-da-minha-fe.mp3",
+    "audioNome": "[www.ruvs.in] - Autor da Minha Fé - Grupo Elo.mp3"
   },
   {
     "id": 94,
     "titulo": "A começar em mim",
+    "interprete": "",
+    "ano": "1982",
+    "observacoes": "",
     "letra": "A começar em mim, quebra corações\nPra que sejamos todos um, como tu és em nós\n\nOnde há frieza, que haja amor\nOnde há ódio o perdão\nPara que o teu corpo cresça assim\nRumo a perfeição",
     "refrao": "",
     "cronologica": false,
@@ -1549,8 +1954,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-94-a-comecar-em-mim.mp3",
+    "audioNome": "[www.ruvs.in] - A Começar em Mim.mp3"
   },
   {
     "id": 95,
@@ -1595,12 +2000,39 @@
   {
     "id": 99,
     "titulo": "Da montanha",
+    "interprete": "",
+    "ano": "2012",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Da montanha vimos o campo, da montanha vimos o mar. Da montanha vimos tudo que criou.\nLá de cima vimos as bênçãos, vimos bênçãos do Senhor. Mas tudo isso o homem rejeitou.\n\nTudo planejou tão bem, os céus, a terra, e tudo além.\nTodas as coisas ele assim as fez.\nMas tudo o homem rejeitou, tudo quanto Deus criou.\nDe Deus o homem se alienou.\n\nMas Cristo um dia voltará e para o céu vai me levar.\nCom Ele para sempre eu vou viver.",
     "refrao": "Por isso Cristo veio ao mundo.\nCristo veio ao mundo,\nMorreu naquela cruz em seu lugar",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-99-da-montanha.mp3",
+    "audioNome": "[www.ruvs.in] - Da Montanha_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 100,
@@ -1652,6 +2084,9 @@
   {
     "id": 105,
     "titulo": "Ao Único",
+    "interprete": "Bené Gomes",
+    "ano": "1988",
+    "observacoes": "",
     "letra": "Ao único que é digno de receber\nA honra e a glória, a força e o poder\nAo Rei eterno imortal, invisível mas real\nA Ele, ministramos o louvor\n\nCoroado esta, ó rei Jesus\nCoroado esta, ó rei Jesus\nAdoramos o Teu nome\nNos rendemos aos Teus pés\nConsagramos todo nosso ser a ti",
     "refrao": "",
     "cronologica": false,
@@ -1676,8 +2111,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-105-ao-unico.mp3",
+    "audioNome": "[www.ruvs.in] - Ao Único (feat. Bené Gomes).mp3"
   },
   {
     "id": 106,
@@ -1854,6 +2289,9 @@
   {
     "id": 114,
     "titulo": "Antífona",
+    "interprete": "Henry Maxwell Wright",
+    "ano": "1891",
+    "observacoes": "Melodia composta por outro autor: Tocando e ouvindo no Youtube. Curiosidade: é a primeira música da Coletânea Cantor Cristão",
     "letra": "A Ti, ó Deus, fiel e bom Senhor\nEterno Pai, supremo Benfeitor\nNós os Teus servos, vimos dar louvor\nAleluia! Aleluia!\n\nA Ti, Deus Filho, Salvador Jesus\nDa graça a fonte, da verdade a Luz\nPor Teu amor, medido pela cruz\nAleluia! Aleluia!\n\nA Ti, ó Deus, real Consolador\nDivino fogo santificador\nQue nos anima e nos acende o amor\nAleluia! Aleluia!\n\nA Ti, Deus Trino, poderoso Deus\nQue estás presente sempre junto aos teus\nA ministrar as bênçãos lá dos céus\nAleluia! Aleluia!",
     "refrao": "",
     "cronologica": false,
@@ -1887,28 +2325,94 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-114-antifona.mp3",
+    "audioNome": "[www.ruvs.in] - ANTÍFONA – Hino 1  Cantor Cristão – Versão Canto Lírico Solene  Um Louvor que Ecoa pelos Séculos!_256kbps.mp3"
   },
   {
     "id": 115,
     "titulo": "Brancos estão os campos",
+    "interprete": "Cânticos Missionários da MNTB",
+    "ano": "",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Brancos estão os campos, todos em redor;\nTem que ser ceifados, eis a ordem do Senhor;\nCrentes dedicados, têm que trabalhar;\nAntes que a noite nos parar.\n\nCristo, o exemplo, como Bom Pastor,\nVeio a procura dos errantes por amor;\nNão considerando ser demais morrer\nPara as ovelhas socorrer.\n\nQuem está disposto, pronto a pagar\nO que for preciso para almas ir salvar?\nQuem irá comigo, custe o que custar?\nVamos outras tribos alcançar!",
     "refrao": "Estão morrendo, estão sofrendo;\nAlmas que não tem porvir\nNão impata, rio ou mata\nPra as ovelhas conduzir\nAo Bom Pastor, ao Salvador\nEstamos no fim, sim, é pra mim\nProcurá-las, avisá-las\nCuste, sim, o que custar.",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-115-brancos-estao-os-campos.mp3",
+    "audioNome": "[www.ruvs.in] - Custe Sim o Que Custar  Cânticos Missionários  Pr. Rafael Mapa_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 116,
     "titulo": "Cada estrada em que eu andei",
+    "interprete": "",
+    "ano": "1989",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Cada estrada em que eu andei\nEu pensei: daria certo\nToda a terra em que habitei\nTerminou em um deserto\n\nQuando Deus achou-me em trevas,disse:\nHaja luz!\nQuando Deus achou-me em guerras,disse:\nHaja paz!\nQuando Deus achou-me em negras\nnuvens de tribulações\n\nFez nascer um arco no céu, no meu coração\nToda vez que eu tive sede, Ele deu-me de beber\nÁgua viva, deu-me de beber (bis)",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-116-cada-estrada-em-que-eu-andei.mp3",
+    "audioNome": "[www.ruvs.in] - Milad Água Viva   1989   Milad 2   Água Viva   Água Viva_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 117,
@@ -1933,12 +2437,47 @@
   {
     "id": 119,
     "titulo": "Brilha Jesus",
+    "interprete": "",
+    "ano": "1991",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Vejo a luz do Senhor que brilha\nBem no meio das trevas brilha\nJesus Cristo é a luz deste mundo\nNos acorda do sono profundo\nBrilha em mim, brilha em mim\n\nEis que chego ao Teu trono incrível\nMais finito ao intangível\nNo Teu sangue precioso eu ouso entrar\nMinhas sombras da alma vem dissipar\nBrilha em mim, brilha em mim\n\nContemplando Tua majestade\nTeu reflexo em nossas faces\nCada dia de glória em glória\nMostrem sempre a Tua história\nBrilha em mim, brilha em mim",
     "refrao": "Brilha Jesus, mostra ao mundo a luz de Deus Pai\nEspírito de Deus, vem refulge em nós\nFaz transbordar sobre os povos Tua Graça e Perdão\nVem ordenar que haja luz oh Senhor",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-119-brilha-jesus.mp3",
+    "audioNome": "[www.ruvs.in] - Brilha, Jesus (Shine, Jesus, Shine).mp3",
+    "capaArquivo": ""
   },
   {
     "id": 120,
@@ -1970,9 +2509,41 @@
   {
     "id": 124,
     "titulo": "Cântico da colheita",
+    "interprete": "",
+    "ano": "1998",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Lembra que o Senhor uma vez nos falou\nSobre a promessa de um dia colher?\nO fruto que hoje temos nas mãos\nÉ o que nos fazia sonhar\n\nCom muito trabalho e guardando a visão\nÀs vezes chorando, mas sempre com fé\nValeu a pena esperar no Senhor\nQue mais uma vez foi fiel\n\nA nossa boca se encheu de alegria\nE a nossa língua de júbilo\nEm toda terra um canto se ouvia\nGrandes coisas fez o Senhor (bis)",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-124-cantico-da-colheita.mp3",
+    "audioNome": "[www.ruvs.in] - Cântico de Colheita.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 125,
@@ -2042,19 +2613,94 @@
   {
     "id": 126,
     "titulo": "Deus forte",
+    "interprete": "Kleber Lucas",
+    "ano": "1994",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Oh, Deus Tu És o meu Deus forte\nO Grande El-Shaddai\nTodo Poderoso, Adonai\nTeu nome é Maravilhoso\nConselheiro, Príncipe da Paz\nYeshua Ramashia, Deus Emanuel\n\nO Pastor de Israel, o Guarda de Sião\nA Brilhante Estrela da Manhã\nJesus Teu nome é precioso\nMeu Senhor e Cristo\nO nome sobre todos pelo qual existo\n\nJirêh, o Deus da minha provisão\nShalom, o Senhor é a minha paz\nShamar, Deus presente sempre está\nEl-Elyon, outro igual não há, não há\n\nJeovah Rafa meu Senhor\nQue cura toda dor\nTsekenu Yaveh minha justiça é\nElohim, Elohim, Deus\nNo controle está meu Deus\nTudo governa (2x)\nO pastor...",
     "refrao": "",
-    "cronologica": false
+    "cronologica": false,
+    "refraoPrimeiro": false,
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-126-deus-forte.mp3",
+    "audioNome": "[www.ruvs.in] - Kleber Lucas - Deus Forte (Clipe Oficial MK Music).mp3",
+    "capaArquivo": ""
   },
   {
     "id": 127,
     "titulo": "Dia da vitória",
+    "interprete": "Vencedores por Cristo",
+    "ano": "1993",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Assim como a noite aguarda o sol\nComo a brisa sonha um dia soprar\nComo a terra seca espera a chuva\nComo o rio anseia pelo mar\nEu desejo tanto ver o dia chegar\n\nBraços levantados, livres do mal\nIgualdade e justiça haverá\nJá não mais terá morte ou guerra\nNovo céu e uma nova terra\nEu desejo tanto ver o dia chegar.",
     "refrao": "O Dia da Vitória em que virá meu Salvador\nSim, Jesus Cristo, o Senhor\nVirá nas nuvens para me levar\nSe tornará verdade tudo o que sempre sonhei\nTristezas eu não mais terei\nE toda a lágrima do meu olhar\nele enxugará",
     "cronologica": true,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "audioArquivo": "song-127-dia-da-vitoria.mp3",
+    "audioNome": "[www.ruvs.in] - O Dia da Vitória_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 130,
@@ -2310,11 +2956,19 @@
   {
     "id": 131,
     "titulo": "Da Vida O Melhor",
+    "interprete": "",
+    "ano": "2016",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Nova vida para sempre\nUma família, alegria, ôôô\nCaminhar, o amor buscar\nAprender, a luz brilhar\nSaber que a gente pode crescer\nViver, chorar, dançar e se alegrar\nÔôô ôôô\n\nPara nós Ele é da vida o melhor\nNosso mover e existir, paraíso aqui\nSó a Ele entregar o princípio e o fim\nDo Universo o Rei, do mundo a luz\n\nVida, verdade, caminho e paz\nLuz sobre as trevas, redentor\n\n(ao mesmo tempo)\n\nNosso refúgio, fortaleza\nVida, verdade,\nNossa força nas batalhas\ncaminho e paz\nO perfeito sacrifício\nLuz sobre as trevas\nVerbo em carne, Rei dos reis\nredentor\n\nNosso refúgio, fortaleza\nNossa força nas batalhas\nO perfeito sacrifício\nVerbo em carne, Rei\n\nPara nós Ele é da vida o melhor\nNosso mover e existir, paraíso aqui\nSó a Ele entregar o princípio e o fim\nDo Universo o Rei, do mundo a luz",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
-    "vozesLetra": [
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "Nova vida para sempre\nUma família, alegria, ôôô\nCaminhar, o amor buscar\nAprender, a luz brilhar\nSaber que a gente pode crescer\nViver, chorar, dançar e se alegrar\nÔôô ôôô\n\nPara nós Ele é da vida o melhor\nNosso mover e existir, paraíso aqui\nSó a Ele entregar o princípio e o fim\nDo Universo o Rei, do mundo a luz\n\nVida, verdade, caminho e paz\nLuz sobre as trevas, redentor\n\n(ao mesmo tempo)\n\nNosso refúgio, fortaleza\nVida, verdade,\nNossa força nas batalhas\ncaminho e paz\nO perfeito sacrifício\nLuz sobre as trevas\nVerbo em carne, Rei dos reis\nredentor\n\nNosso refúgio, fortaleza\nNossa força nas batalhas\nO perfeito sacrifício\nVerbo em carne, Rei\n\nPara nós Ele é da vida o melhor\nNosso mover e existir, paraíso aqui\nSó a Ele entregar o princípio e o fim\nDo Universo o Rei, do mundo a luz",
+    "vozesArranjo": [
       {
         "start": 312,
         "end": 370,
@@ -2361,7 +3015,50 @@
         "voice": "mulheres"
       }
     ],
-    "vozesRefrao": []
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-131-da-vida-o-melhor.mp3",
+    "audioNome": "[www.ruvs.in] - Da Vida, O Melhor - Single _ Projeto Sola.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 132,
@@ -2420,6 +3117,9 @@
   {
     "id": 133,
     "titulo": "Até Outra Vez",
+    "interprete": "",
+    "ano": "2020",
+    "observacoes": "",
     "letra": "Que a estrada se abra à tua frente\nQue o vento sopre em teu rosto\nQue o Sol resplandeça em tua face\nE que a chuva caia suave em teus campos\nE mesmo ao se levantar sozinho\n\nQue as gotas da chuva em teu rosto\nCom a brisa lhe tragam alívio\nQue as tarefas comuns e diárias\nNão sejam um peso ao teu coração\nE mesmo ao se levantar sozinho",
     "refrao": "Que Deus lhe envolva em Seu amor\nE a paz encharque o coração\nE até nos vermos outra vez\nQue Deus lhe guarde em sua mão",
     "cronologica": true,
@@ -2448,8 +3148,8 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-133-ate-outra-vez.mp3",
+    "audioNome": "[www.ruvs.in] - Até Outra Vez (Bênção) - Projeto Sola.mp3"
   },
   {
     "id": 134,
@@ -2515,16 +3215,68 @@
   {
     "id": 136,
     "titulo": "Jesus o Rei da Glória!",
+    "interprete": "",
+    "ano": "1999",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Todo poder te foi dado, no céu e na terra\nTodo poder te foi dado\nDeus o pai te exaltou, sobre todas as coisas\nDeus o pai te exaltou.\nManifestado em carne, justificado em espírito\nVisto dos anjos, pregado aos gentios\nCrido no mundo e recebido na glória\n\nLevantai ó portas, as vossas cabeças\nLevantai-vos ó entradas eternas\nE entrará o rei da glória\nQuem é este rei da glória?\nO Senhor forte e poderoso\nO Senhor poderoso na guerra\n\nTodo poder te foi dado, no céu e na terra\nTodo poder te foi dado\nDeus o pai te exaltou, sobre todas as coisas\nDeus o pai te exaltou.\nManifestado em carne, justificado em espírito\nVisto dos anjos, pregado aos gentios\nCrido no mundo e recebido na glória\n\nLevantai ó portas as vossas cabeças\nLevantai-vos, ó entradas eternas\nE entrará o rei da glória\nQuem é este rei da glória?\nO Senhor dos exércitos\nEle é o rei da glória\n\nTodo poder te foi dado…\n\nJesus, Jesus, Ele é o rei, ele é o rei\nEle é o rei da glória (bis)",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-136-jesus-o-rei-da-gloria.mp3",
+    "audioNome": "[www.ruvs.in] - Jesus É o Rei da Glória.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 137,
     "titulo": "Amigo de Deus",
+    "interprete": "",
+    "ano": "1995",
+    "observacoes": "",
     "letra": "Não existe nada melhor,\nDo que ser amigo de Deus,\nCaminhar seguro na luz,\nDesfrutar do seu amor,\n\nTer a paz no coração,\nViver sempre em comunhão.\nE assim perceber a grandeza do poder\nDe Jesus, meu bom pastor. (bis)",
     "refrao": "",
     "cronologica": false,
@@ -2548,12 +3300,15 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-137-amigo-de-deus.mp3",
+    "audioNome": "[www.ruvs.in] - AMIGO DE DEUS - ADHEMAR DE CAMPOS  1995_MP3.mp3"
   },
   {
     "id": 138,
     "titulo": "A Ele a Glória",
+    "interprete": "",
+    "ano": "",
+    "observacoes": "",
     "letra": "Porque Dele e por Ele,\npara Ele são todas as coisas\nPorque Dele e por Ele,\npara Ele são todas as coisas\n\nQuão profundas riquezas\nO saber e o conhecer de Deus\nQuão insondáveis\nSeus juízos e os Seus caminhos",
     "refrao": "A Ele a glória (3X)\nPra sempre, amém",
     "cronologica": true,
@@ -2578,8 +3333,8 @@
       "",
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-138-a-ele-a-gloria.mp3",
+    "audioNome": "[www.ruvs.in] - A Ele a Glória -- Diante do Trono LEGENDADO.mp3"
   },
   {
     "id": 139,
@@ -2714,12 +3469,45 @@
   {
     "id": 152,
     "titulo": "Deus É Fiel",
+    "interprete": "",
+    "ano": "1978",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Em meio aos muitos problemas\nEm meio as lutas sem fim\nPor entre os muitos dilemas\nQue se apresentam para mim\n\nAs vezes eu posso passar\nUma noite inteira a chorar\nMas sei que meu Deus logo pela manha\nFará novamente o Sol brilhar\n\nE encherá de alegria os meus lábios\nE o meu coração de louvor\nAssim vou descansar, sim eu vou confiar\nNo Seu grande e imenso amor\n\nDeus é fiel, é fiel\nAcima de todas as coisas, eu sei\nEu sei que meu Deus é fiel",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-152-deus-e-fiel.mp3",
+    "audioNome": "[www.ruvs.in] - Deus É Fiel_256kbps.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 153,
@@ -2734,12 +3522,66 @@
   {
     "id": 154,
     "titulo": "Bondade de Deus",
+    "interprete": "Rafael Ortega, Ana Luiza Tristão",
+    "ano": "2022",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Te amo, Deus\nTua graça nunca falha\nTodos os dias\nEu estou em Tuas mãos\nDesde quando me levanto\nAté eu me deitar\nEu cantarei da bondade de Deus\n\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus\n\nTua doce voz\nQue me guia em meio ao fogo\nNa escuridão\nTua presença me conforta\nSei que és meu Pai\nQue amigo és\nEu vivo na bondade de Deus\n\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus (2X)\n\nTua bondade me seguirá\nMe seguirá, Senhor\nTua bondade me seguirá\nMe seguirá, Senhor\nEu me rendo a Ti, Te dou o meu ser\nEntrego tudo a Ti\nTua bondade me seguirá\nMe seguirá, Senhor (2X)\n\nÉs fiel em todo tempo\nEm todo tempo Tu és tão, tão bom\nCom todo fôlego que tenho\nEu cantarei da bondade de Deus(4X)",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-154-bondade-de-deus.mp3",
+    "audioNome": "[www.ruvs.in] - ISAIAS SAAD - BONDADE DE DEUS (AO VIVO).mp3",
+    "capaArquivo": ""
   },
   {
     "id": 155,
@@ -2764,12 +3606,46 @@
   {
     "id": 157,
     "titulo": "Deus Pensou em Ti",
+    "interprete": "Cláudio Martinowski e Roseli Martinowski",
+    "ano": "2007",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Deus pensou em ti,  no início da vida e ao crescer.\nSua mão ali o cercava oh que glória hoje saber.\nNem a noite, ou as trevas podem me esconder de Ti oh Deus\nNem a noite, ou as trevas podem me esconder de Ti oh Deus\nE no Teu livro escreveu.\n\nPara onde irei? como posso então fugir se sempre estás.\nOh que bom saber, quando estou em triste abismo me refaz.\nMe conheces e me cercas, Posso descansar em Ti SENHOR,\nMe conheces e me cercas, Posso descansar em Ti SENHOR,\nContigo quero sempre andar.\n\nDeus não fez nada sem pensar em ti,\n\nAgradece ao Senhor, agradece ao Senhor,\nPor tudo o que tens, por tudo o que fez.\nAgradece ao Senhor, agradece ao Senhor,\nAgradece ao Senhor, agradece ao Senhor,\nAgradece ao Senhor, agradece ao Senhor.",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
+    "somenteVozes": false,
     "vozesLetra": [],
-    "vozesRefrao": []
+    "vozesRefrao": [],
+    "letraVozes": "",
+    "vozesArranjo": [],
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-157-deus-pensou-em-ti.mp3",
+    "audioNome": "[www.ruvs.in] - 04 - Deus Pensou em Ti_MP3.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 158,
@@ -2835,11 +3711,19 @@
   {
     "id": 163,
     "titulo": "Deus Supremo és",
+    "interprete": "Ministério Koinonya de Louvor",
+    "ano": "1994",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Deus supremo és,\nSoberano em glória.\nÉs incomparável(maravilhoso), em Tua formosura.\nÉs incomparável(maravilhoso), em Tua majestade\n\nNão há outro Deus, como Jeová;\nNão há outro Deus, além do Senhor.\nNão há no céu, não há na terra,\nNão há no mar, Deus como o Senhor",
     "refrao": "",
     "cronologica": false,
     "refraoPrimeiro": false,
-    "vozesLetra": [
+    "somenteVozes": false,
+    "vozesLetra": [],
+    "vozesRefrao": [],
+    "letraVozes": "Deus supremo és,\nSoberano em glória.\nÉs incomparável(maravilhoso), em Tua formosura.\nÉs incomparável(maravilhoso), em Tua majestade\n\nNão há outro Deus, como Jeová;\nNão há outro Deus, além do Senhor.\nNão há no céu, não há na terra,\nNão há no mar, Deus como o Senhor",
+    "vozesArranjo": [
       {
         "start": 37,
         "end": 52,
@@ -2861,7 +3745,23 @@
         "voice": "mulheres"
       }
     ],
-    "vozesRefrao": []
+    "cifraLetra": [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    "cifraRefrao": [
+      ""
+    ],
+    "audioArquivo": "song-163-deus-supremo-es.mp3",
+    "audioNome": "[www.ruvs.in] - Deus Supremos és  Bené Gomes  Ministério Koinonya_MP3.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 164,
@@ -2967,6 +3867,10 @@
   {
     "id": 170,
     "titulo": "Colossenses 1",
+    "interprete": "",
+    "ano": "2017",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Ele é a imagem do Deus invisível\nEle é Senhor sobre a criação\n\nPois, Nele foram criadas\nTodas as coisas nos céus e na terra\nSejam tronos, soberanias\nPoderes ou autoridades\nEle é antes de tudo\nE a todos sustenta pela Palavra\nPois, foi do agrado de Deus\nQue em tudo Ele tenha\nSupremacia\n\nEle é o resplendor da glória do Pai\nEle é a exata expressão do seu ser\n\nPois, Nele foram criadas\nTodas as coisas nos céus e na terra\nSejam tronos, soberanias\nPoderes ou autoridades\nEle é antes de tudo\nE a todos sustenta pela Palavra\nPois, foi do agrado de Deus\nQue em tudo Ele tenha\nSupremacia\n\nJá não há mais nada\nQue a Ele não pertença\nEm tudo existe graça\nCantemos, sim\n\nJá não há mais nada\nQue a Ele não pertença\nEm tudo existe graça\nCantemos, sim",
     "refrao": "",
     "cronologica": false,
@@ -3016,8 +3920,9 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-170-colossenses-1.mp3",
+    "audioNome": "[www.ruvs.in] - Colossenses 1 - Single _ Projeto Sola.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 171,
@@ -3393,6 +4298,10 @@
   {
     "id": 177,
     "titulo": "Confiança",
+    "interprete": "",
+    "ano": "2024",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "Pai, Deus poderoso, tem compaixão de mim\nPreciso da tua graça abundante aqui\nQuebra o meu coração e salva-me de mim\nFaz-me bem-aventurado em Ti\n\nPai, Deus de justiça, misericórdia e amor\nConfesso que me afastei, me esqueci de Ti\nEu não sou mais que os outros, me ensina a ver quem sou\nFaz-me doar ao invés de possuir\n\nEsvazia o meu ego, enche-me de Ti\nAjuda-me a confiar mesmo quando a confiança me faltar\nAjuda-me a enxergar mesmo\nQuando o meu olhar falhar\n\nPai, Deus poderoso, tem compaixão de mim\nPreciso da tua graça abundante aqui\nQuebra o meu coração e salva-me de mim\nFaz-me bem-aventurado em Ti\n\nPai, Deus de justiça, misericórdia e amor\nConfesso que me afastei, me esqueci de Ti\nEu não sou mais que os outros, me ensina a ver quem sou\nFaz-me doar ao invés de possuir\n\nEsvazia o meu ego, enche-me de Ti\nAjuda-me a confiar mesmo quando a confiança me faltar\nAjuda-me a enxergar mesmo\nQuando o meu olhar falhar\n\nAjuda-me a confiar mesmo quando a confiança me faltar\nAjuda-me a enxergar mesmo\nQuando o meu olhar falhar",
     "refrao": "",
     "cronologica": false,
@@ -3440,12 +4349,16 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-177-confianca.mp3",
+    "audioNome": "[www.ruvs.in] - Confiança.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 178,
     "titulo": "130",
+    "interprete": "",
+    "ano": "",
+    "observacoes": "",
     "letra": "Nas profundezas da dor\nElevo a Ti meu clamor\nEscuta minha voz\nOuve a minha oração, Senhor\n\nE se guardasse as transgressões\nO que seria de mim?\nMas me ofertas perdão\nE assim, aprendo a Te temer\nE assim, aprendo a Te temer\n\nEsperarei\nNo Deus, que em Sua palavra me guardou\nHei de ansiar\nPor Sua tão zelosa e forte mão\nSe a noite fria e escura\nNo caminho me alcançar\nDescansarei, confiante até chegar\n\nE se guardasse as transgressões\nO que seria de mim?\nMas me ofertas perdão\nE assim, aprendo a Te temer\nE assim, aprendo a Te temer\n\nEsperarei\nNo Deus, que em Sua palavra me guardou\nHei de ansiar\nPor Sua tão zelosa e forte mão\nSe a noite fria e escura\nNo caminho me alcançar\nDescansarei, confiante até chegar\n\nEm Cristo, firmada está\nMinha esperança até o fim\nNo amor, plena redenção\nConfiante então, descansarei\n\nEm Cristo, firmada está\nMinha esperança até o fim\nNo amor, plena redenção\nConfiante então, descansarei\nConfiante então, descansarei\n\nEsperarei\nNo Deus, que em Sua palavra me guardou\nHei de ansiar\nPor Sua tão zelosa e forte mão\nSe a noite fria e escura\nNo caminho me alcançar\nDescansarei, confiante até chegar\n\nDescansarei, confiante até chegar\n\nNas profundezas da dor\nElevo a Ti meu clamor\nEscuta a minha voz\nOuve a minha oração, Senhor\nOuve a minha oração",
     "refrao": "",
     "cronologica": false,
@@ -3519,8 +4432,8 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-178-130.mp3",
+    "audioNome": "[www.ruvs.in] - 130.mp3"
   },
   {
     "id": 179,
@@ -3599,6 +4512,10 @@
   {
     "id": 180,
     "titulo": "Das Trevas a Luz",
+    "interprete": "",
+    "ano": "2017",
+    "observacoes": "",
+    "capaNome": "",
     "letra": "O bom pastor, o pão da vida\nA porta pra entrar\nRessurreição, videira real\nCaminho, verdade\n\nA vida se manifestou\nComo um de nós se fez\nA Si Mesmo esvaziou\nO Seu sangue derramou\n\nServo sofredor\nA luz do mundo\nPromessa viva que se cumpriu\nPalavra que nos leva\nDas trevas à luz\nA escuridão não O venceu\n\nO Deus aqui\nO verbo que se encarnou\nA glória do Pai\nO começo, primeiro da criação\nE o sustento até o fim\n\nA vida se manifestou\nComo um de nós se fez\nA Si Mesmo esvaziou\nO Seu sangue derramou\n\nServo sofredor\nA luz do mundo\nPromessa viva que se cumpriu\nPalavra que nos leva\nDas trevas à luz\nA escuridão não O venceu",
     "refrao": "",
     "cronologica": false,
@@ -3647,8 +4564,9 @@
     "cifraRefrao": [
       ""
     ],
-    "audioArquivo": "",
-    "audioNome": ""
+    "audioArquivo": "song-180-das-trevas-a-luz.mp3",
+    "audioNome": "[www.ruvs.in] - Das Trevas à Luz - Single _ Projeto Sola.mp3",
+    "capaArquivo": ""
   },
   {
     "id": 181,

@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { getSong, messageForSongError } from "@/api/songs.js";
+import SongDetailsFull from "@/components/SongDetails.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
 
 export default function SongInfoPage() {
   const { id } = useParams();
+  const location = useLocation();
   const numericId = Number(id);
   const idOk = Number.isInteger(numericId);
+  const returnToPlaylist = location.state?.returnTo === "/previsualizacao";
   const [song, setSong] = useState(null);
   const [status, setStatus] = useState(idOk ? "loading" : "missing");
   const [error, setError] = useState("");
@@ -35,24 +38,14 @@ export default function SongInfoPage() {
     };
   }, [idOk, numericId]);
 
-  const infoItems = song
-    ? [
-        { label: "Título", value: song.titulo },
-        {
-          label: "Demonstração",
-          value: song.audioNome || (song.audioArquivo ? "Disponível" : ""),
-        },
-      ]
-    : [];
-
   return (
     <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       <header className="flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <div className="flex w-full items-center gap-1">
           <Link
-            to={idOk ? `/musicas/${numericId}` : "/"}
+            to={returnToPlaylist ? "/previsualizacao" : idOk ? `/musicas/${numericId}` : "/"}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-            aria-label="Voltar à música"
+            aria-label={returnToPlaylist ? "Voltar para Playlists" : "Voltar à música"}
           >
             <span aria-hidden className="text-xl leading-none">
               ‹
@@ -96,27 +89,7 @@ export default function SongInfoPage() {
         ) : status === "error" ? (
           <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
         ) : (
-          <div className="space-y-4 px-4 py-4">
-            <h2 className="text-sm font-semibold text-ink-soft">Informações da música</h2>
-
-            <dl className="divide-y divide-line rounded-2xl border border-line bg-paper/60">
-              {infoItems.map(({ label, value, multiline }) => {
-                const text = String(value ?? "").trim();
-                return (
-                  <div key={label} className="px-4 py-3.5">
-                    <dt className="text-xs font-medium text-ink-soft">{label}</dt>
-                    <dd
-                      className={`mt-1 text-sm ${
-                        text ? "text-ink" : "italic text-ink-soft/65"
-                      } ${multiline ? "whitespace-pre-wrap leading-relaxed" : "break-words"}`}
-                    >
-                      {text || "Não informado"}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          </div>
+          <SongDetailsFull song={song} />
         )}
       </SongScroll>
     </div>

@@ -2,7 +2,6 @@
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { deleteSong, getAudioUrl, getSong, messageForSongError } from "@/api/songs.js";
 import Lyrics from "@/components/Lyrics.jsx";
-import SongDetailsFull from "@/components/SongDetails.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
 import TransposeBar from "@/components/TransposeBar.jsx";
@@ -43,7 +42,6 @@ export default function SongPage() {
   const [showVoices, setShowVoices] = useState(false);
   const [showChords, setShowChords] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  const [showDetails, setShowDetails] = useState(false);
   const [transpose, setTranspose] = useState(0);
   const [selectedKey, setSelectedKey] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -140,6 +138,14 @@ export default function SongPage() {
       window.clearTimeout(fallback);
     };
   }, [status, hasAudio, audioUrl]);
+
+  useEffect(() => {
+    const pauseAudioWhenHidden = () => {
+      if (document.visibilityState === "hidden") audioRef.current?.pause();
+    };
+    document.addEventListener("visibilitychange", pauseAudioWhenHidden);
+    return () => document.removeEventListener("visibilitychange", pauseAudioWhenHidden);
+  }, []);
 
   const goBack = (event) => {
     if (
@@ -312,23 +318,14 @@ export default function SongPage() {
               <MusicNoteIcon />
             </button>
           )}
-          {canManage ? (
-            <button
-              type="button"
-              aria-pressed={showDetails}
+          {song ? (
+            <Link
+              to={`/musicas/${song.id}/info`}
               aria-label="Dados da música"
-              onClick={() => {
-                setShowSettings(false);
-                setShowDetails((current) => !current);
-              }}
-              className={`inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                showDetails
-                  ? "bg-white text-pine shadow-sm"
-                  : "text-white/90 hover:bg-white/15 hover:text-white"
-              }`}
+              className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <InfoIcon />
-            </button>
+            </Link>
           ) : null}
           {hasAudio && audioState !== "idle" ? (
             <audio
@@ -420,8 +417,6 @@ export default function SongPage() {
           </div>
         ) : status === "error" ? (
           <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
-        ) : canManage && showDetails ? (
-          <SongDetailsFull song={song} />
         ) : (
           <Lyrics
             letra={song.letra}
@@ -631,9 +626,9 @@ export default function SongPage() {
         >
           <button
             type="button"
-            className={`${barItem} ${!showChords && !showDetails ? barOn : barOff}`}
-            style={!showChords && !showDetails ? { color: activeColor } : undefined}
-            aria-pressed={!showChords && !showDetails}
+            className={`${barItem} ${!showChords ? barOn : barOff}`}
+            style={!showChords ? { color: activeColor } : undefined}
+            aria-pressed={!showChords}
             aria-label={activeVoices ? "Vozes" : "Letra"}
             onClick={() => {
               setShowDetails(false);

@@ -8,6 +8,7 @@ import {
   getSong,
   listSongs,
   streamAudioFile,
+  streamCoverFile,
   updateSong,
 } from "./songs-store.js";
 
@@ -48,6 +49,14 @@ app.get("/api/audios/:filename", async (req, res, next) => {
 app.get("/data/audios/:filename", async (req, res, next) => {
   try {
     await streamAudioFile(req.params.filename, req, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/data/capas/:filename", async (req, res, next) => {
+  try {
+    await streamCoverFile(req.params.filename, req, res);
   } catch (error) {
     next(error);
   }

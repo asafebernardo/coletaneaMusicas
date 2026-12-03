@@ -10,13 +10,15 @@ import AdminPlaceholderPage from "@/pages/AdminPlaceholderPage.jsx";
 import CifradorPage from "@/pages/CifradorPage.jsx";
 import CatalogPage from "@/pages/CatalogPage.jsx";
 import CategoriesPage from "@/pages/CategoriesPage.jsx";
+import SharingPage from "@/pages/SharingPage.jsx";
 import FavoritesPage from "@/pages/FavoritesPage.jsx";
 import LandingPage from "@/pages/LandingPage.jsx";
 import MissingPreviewsPage from "@/pages/MissingPreviewsPage.jsx";
 import PreviewsPage from "@/pages/PreviewsPage.jsx";
 import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
-import SettingsPage from "@/pages/SettingsPage.jsx";
+import SettingsPage, { SettingsDetailPage } from "@/pages/SettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
+import SongInfoPage from "@/pages/SongInfoPage.jsx";
 import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
 import SongThemesPage from "@/pages/SongThemesPage.jsx";
@@ -75,6 +77,7 @@ export default function App() {
           <Route path="/" element={<CatalogPage />} />
           <Route path="/mais" element={<CategoriesPage />} />
           <Route path="/categorias" element={<CategoriesPage />} />
+          <Route path="/compartilhamento" element={<SharingPage />} />
           <Route path="/favoritos" element={<FavoritesPage />} />
           <Route path="/previsualizacao" element={<PreviewsPage />} />
           <Route path="/versoes" element={<VersionsPage />} />
@@ -134,21 +137,13 @@ export default function App() {
               )
             }
           />
-          <Route path="/instalar" element={<Navigate to="/configuracoes" replace />} />
+          <Route path="/instalar" element={<Navigate to="/configuracoes/geral" replace />} />
           <Route path="/sobre" element={<AppInfoPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
-          <Route
-            path="/temas"
-            element={canManage ? <SongThemesPage /> : <Navigate to="/mais" replace />}
-          />
-          <Route
-            path="/temas/:themeId/adicionar"
-            element={canManage ? <SongThemeAddPage /> : <Navigate to="/mais" replace />}
-          />
-          <Route
-            path="/temas/:themeId"
-            element={canManage ? <SongThemePage /> : <Navigate to="/mais" replace />}
-          />
+          <Route path="/configuracoes/:section" element={<SettingsDetailPage />} />
+          <Route path="/temas" element={<SongThemesPage />} />
+          <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
+          <Route path="/temas/:themeId" element={<SongThemePage />} />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route
@@ -159,6 +154,7 @@ export default function App() {
           path="/musicas/:id/editar"
           element={canManage ? <SongFormPage /> : <Navigate to="/" replace />}
         />
+        <Route path="/musicas/:id/info" element={<SongInfoPage />} />
         <Route path="/musicas/:id" element={<SongPage />} />
       </Routes>
     </AppFrame>

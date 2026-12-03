@@ -9,6 +9,7 @@ import {
   getSong,
   listSongs,
   streamAudioFile,
+  streamCoverFile,
   updateSong,
 } from "./server/songs-store.js";
 
@@ -63,6 +64,11 @@ function localSongsApiPlugin() {
         const dataAudioMatch = url.pathname.match(/\/data\/audios\/([^/]+)$/);
         if (dataAudioMatch && (req.method === "GET" || req.method === "HEAD")) {
           await streamAudioFile(decodeURIComponent(dataAudioMatch[1]), req, res);
+          return;
+        }
+        const dataCoverMatch = url.pathname.match(/\/data\/capas\/([^/]+)$/);
+        if (dataCoverMatch && (req.method === "GET" || req.method === "HEAD")) {
+          await streamCoverFile(decodeURIComponent(dataCoverMatch[1]), req, res);
           return;
         }
         if (!url.pathname.startsWith("/api/")) {
@@ -137,6 +143,13 @@ function localSongsApiPlugin() {
         });
       } catch {
         /* data/audios may not exist yet */
+      }
+      try {
+        await cp(path.join(root, "data", "capas"), path.join(distDataDir, "capas"), {
+          recursive: true,
+        });
+      } catch {
+        /* data/capas may not exist yet */
       }
       try {
         await copyFile(path.join(distDir, "index.html"), path.join(distDir, "404.html"));

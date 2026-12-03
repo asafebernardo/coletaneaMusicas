@@ -2,6 +2,20 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.8.0 — 03/12/2026
+
+**Playlists, compartilhamento e configurações**
+
+- Playlists beta com player integrado, capas, reprodução automática e opção de áudio em segundo plano.
+- No menu de cada música da playlist, é possível favoritar e consultar informações; downloads estarão disponíveis em breve.
+- Compartilhamento beta do link e QR Code do app, com exportação e importação de favoritos e configurações.
+- Temas de músicas disponíveis em beta para organizar listas próprias no dispositivo.
+- Configurações organizadas em Geral, Temas, Reprodução e Funcionalidades Beta, com controles individuais para cada beta.
+- Acessibilidade reunida em Temas e opção para exibir ou ocultar o menu Versões em Geral.
+- Novos áudios e informações no catálogo de músicas.
+- Notificações estão desativadas; outras funcionalidades futuras aparecem como Em breve.
+- Na versão web, a abertura não exibe mais a tela de carregamento nem o aviso de prévias offline.
+
 ## 1.7.2 — 01/12/2026
 
 **Ajuste na publicação**
@@ -18,9 +32,8 @@ O que mudou em cada versão da Coletânea de Louvor. Também disponível no app 
 
 ## 1.7.0 — 01/12/2026
 
-**Prévias offline, notificações e mais personalização**
+**Prévias offline e mais personalização**
 
-- Notificações do app: avisam o andamento do download das prévias e quando o app é atualizado, com as novidades da versão.
 - Novo menu Versões em Mais+, com o histórico de todas as atualizações.
 - Prévias de áudio ficam salvas no aparelho e tocam sem internet, com sincronização automática.
 - Tela de abertura com logo, nome, versão e barra de progresso dos downloads.

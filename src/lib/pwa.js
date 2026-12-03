@@ -1,5 +1,4 @@
 import { useSyncExternalStore } from "react";
-import { announceVersionUpdate, handleSyncNotification } from "./notifications.js";
 
 let deferredPrompt = null;
 let isInstalled = false;
@@ -14,7 +13,6 @@ let serviceWorkerUrl = "";
 function setAudioStatus(next) {
   audioStatus = next;
   audioListeners.forEach((listener) => listener());
-  handleSyncNotification(next);
 }
 
 export function useOfflineAudioStatus() {
@@ -86,7 +84,6 @@ export async function registerOfflineSupport(swUrl) {
       });
     }
     audioRegistration = await navigator.serviceWorker.ready;
-    announceVersionUpdate();
     syncOfflineAudio();
     window.addEventListener("online", syncOfflineAudio);
   } catch (error) {

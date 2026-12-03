@@ -1,20 +1,37 @@
 /**
- * Histórico de versões exibido em Mais+ > Versões e usado nas notificações de atualização.
+ * Histórico de versões exibido em Mais+ > Versões.
  *
  * Regras:
  * - A lista fica da versão mais nova para a mais antiga.
  * - A primeira entrada é a versão atual do aplicativo (APP_VERSION).
  * - Ao publicar uma nova versão, acrescente uma entrada no topo com versão, data (AAAA-MM-DD),
- *   título e as notas. O app avisa o usuário na próxima abertura após a atualização.
+ *   título e as notas.
  * - `commit` indica o commit do repositório que originou a versão (vazio na versão ainda
  *   não commitada).
  */
 export const RELEASES = [
   {
+    versao: "1.8.0",
+    data: "2026-12-03",
+    titulo: "Playlists, compartilhamento e configurações",
+    commit: "",
+    notas: [
+      "Playlists beta com player integrado, capas, reprodução automática e opção de áudio em segundo plano.",
+      "No menu de cada música da playlist, é possível favoritar e consultar informações; downloads estarão disponíveis em breve.",
+      "Compartilhamento beta do link e QR Code do app, com exportação e importação de favoritos e configurações.",
+      "Temas de músicas disponíveis em beta para organizar listas próprias no dispositivo.",
+      "Configurações organizadas em Geral, Temas, Reprodução e Funcionalidades Beta, com controles individuais para cada beta.",
+      "Acessibilidade reunida em Temas e opção para exibir ou ocultar o menu Versões em Geral.",
+      "Novos áudios e informações no catálogo de músicas.",
+      "Notificações estão desativadas; outras funcionalidades futuras aparecem como Em breve.",
+      "Na versão web, a abertura não exibe mais a tela de carregamento nem o aviso de prévias offline.",
+    ],
+  },
+  {
     versao: "1.7.2",
     data: "2026-12-01",
     titulo: "Ajuste na publicação",
-    commit: "",
+    commit: "f38dd24",
     notas: [
       "A publicação automática foi dividida em etapas de compilação e implantação.",
     ],
@@ -33,10 +50,9 @@ export const RELEASES = [
   {
     versao: "1.7.0",
     data: "2026-12-01",
-    titulo: "Prévias offline, notificações e mais personalização",
+    titulo: "Prévias offline e mais personalização",
     commit: "9e3c7f6",
     notas: [
-      "Notificações do app: avisam o andamento do download das prévias e quando o app é atualizado, com as novidades da versão.",
       "Novo menu Versões em Mais+, com o histórico de todas as atualizações.",
       "Prévias de áudio ficam salvas no aparelho e tocam sem internet, com sincronização automática.",
       "Tela de abertura com logo, nome, versão e barra de progresso dos downloads.",

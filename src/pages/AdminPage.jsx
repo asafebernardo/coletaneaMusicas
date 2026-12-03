@@ -2,13 +2,6 @@ import { Link } from "react-router-dom";
 
 const ADMIN_OPTIONS = [
   {
-    id: "temas",
-    label: "Temas",
-    description: "Organizar músicas em listas próprias",
-    to: "/temas",
-    icon: CollectionIcon,
-  },
-  {
     id: "previews",
     label: "Pré-visualizações pendentes",
     description: "Adicionar áudio às músicas sem prévia",
@@ -89,26 +82,6 @@ export default function AdminPage() {
         })}
       </ul>
     </>
-  );
-}
-
-function CollectionIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
-      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
-      <circle cx="7" cy="12" r="1" fill="currentColor" />
-      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
-    </svg>
   );
 }
 

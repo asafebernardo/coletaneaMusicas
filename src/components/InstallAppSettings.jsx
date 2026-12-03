@@ -47,9 +47,9 @@ export default function InstallAppSettings() {
 
   return (
     <>
-      <div className="space-y-3">
+      <div className="space-y-5">
         {isInstalled ? null : (
-          <section className="rounded-2xl border border-line bg-paper/60 p-4">
+          <section className="border-b border-line/80 pb-5">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-ink">Aplicativo (PWA)</h2>
@@ -81,7 +81,7 @@ export default function InstallAppSettings() {
             ) : null}
 
             {showInstallHelp ? (
-              <div className="mt-3 rounded-xl border border-line bg-card p-3 text-xs leading-relaxed text-ink">
+              <div className="mt-3 text-xs leading-relaxed text-ink">
                 {isIos ? (
                   <div className="space-y-1">
                     <p className="font-semibold text-ink">Como instalar no iPhone / iPad:</p>
@@ -128,7 +128,7 @@ export default function InstallAppSettings() {
           </p>
         ) : null}
 
-        <section className="rounded-2xl border border-line bg-paper/60 p-4">
+        <section>
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 className="text-sm font-semibold text-ink">Escolher como acessar</h2>

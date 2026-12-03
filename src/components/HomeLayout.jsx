@@ -11,6 +11,7 @@ const barOff = "text-ink-soft hover:text-ink";
 const MORE_PATHS = new Set([
   "/mais",
   "/categorias",
+  "/compartilhamento",
   "/favoritos",
   "/previsualizacao",
   "/sobre",
@@ -47,7 +48,8 @@ export default function HomeLayout() {
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
-  const isMoreActive = MORE_PATHS.has(pathname) || pathname.startsWith("/temas/");
+  const isMoreActive = MORE_PATHS.has(pathname) ||
+    pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/");
   const isCatalog = !isMoreActive;
 
   return (

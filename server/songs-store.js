@@ -1,4 +1,5 @@
 import { createReadStream } from "node:fs";
+import { createHash } from "node:crypto";
 import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,6 +18,8 @@ import { packLyrics } from "../src/lib/voices.js";
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const filePath = path.resolve(serverDir, "../data/songs.json");
 const audiosDir = path.resolve(serverDir, "../data/audios");
+const coversDir = path.resolve(serverDir, "../data/capas");
+const MAX_COVER_BYTES = 5 * 1024 * 1024;
 
 const AUDIO_EXTENSIONS = {
   "audio/mpeg": ".mp3",
@@ -55,6 +58,16 @@ async function removeAudioFile(filename) {
   }
 }
 
+async function removeCoverFile(filename) {
+  const safe = path.basename(String(filename ?? "").trim());
+  if (!safe) return;
+  try {
+    await unlink(path.join(coversDir, safe));
+  } catch {
+    /* ignore missing file */
+  }
+}
+
 function audioFilename(songId, titulo, ext) {
   const slug = String(titulo ?? "")
     .normalize("NFD")
@@ -63,6 +76,17 @@ function audioFilename(songId, titulo, ext) {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "") || "musica";
   return `song-${songId}-${slug}${ext}`;
+}
+
+function coverFilename(songId, titulo, buffer) {
+  const slug = String(titulo ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "") || "musica";
+  const hash = createHash("sha256").update(buffer).digest("hex").slice(0, 12);
+  return `cover-${songId}-${slug}-${hash}.jpg`;
 }
 
 async function renameAudioFile(filename, songId, titulo) {
@@ -75,6 +99,18 @@ async function renameAudioFile(filename, songId, titulo) {
   const currentPath = path.join(audiosDir, safe);
   const nextPath = path.join(audiosDir, nextFilename);
   await stat(currentPath);
+  await rename(currentPath, nextPath);
+  return nextFilename;
+}
+
+async function renameCoverFile(filename, songId, titulo) {
+  const safe = path.basename(String(filename ?? "").trim());
+  if (!safe || safe !== filename) throw new Error("capa_invalida");
+  const currentPath = path.join(coversDir, safe);
+  const contents = await readFile(currentPath);
+  const nextFilename = coverFilename(songId, titulo, contents);
+  if (safe === nextFilename) return safe;
+  const nextPath = path.join(coversDir, nextFilename);
   await rename(currentPath, nextPath);
   return nextFilename;
 }
@@ -102,6 +138,29 @@ async function saveAudioFromDataUrl(songId, titulo, dataUrl, originalName) {
     audioArquivo,
     audioNome: rawName || `demonstracao${ext}`,
   };
+}
+
+function coverBufferFromDataUrl(dataUrl) {
+  const match = String(dataUrl ?? "").match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!match) return { error: "capa_invalida" };
+  const buffer = Buffer.from(match[1], "base64");
+  if (
+    !buffer.length ||
+    buffer.length > MAX_COVER_BYTES ||
+    buffer[0] !== 0xff ||
+    buffer[1] !== 0xd8 ||
+    buffer[2] !== 0xff
+  ) {
+    return { error: "capa_invalida" };
+  }
+  return { buffer };
+}
+
+async function saveCoverBuffer(songId, titulo, buffer) {
+  await mkdir(coversDir, { recursive: true });
+  const capaArquivo = coverFilename(songId, titulo, buffer);
+  await writeFile(path.join(coversDir, capaArquivo), buffer);
+  return capaArquivo;
 }
 
 export async function streamAudioFile(filename, req, res) {
@@ -155,6 +214,38 @@ export async function streamAudioFile(filename, req, res) {
 
   res.statusCode = 200;
   res.setHeader("Content-Length", String(total));
+  createReadStream(target).pipe(res);
+}
+
+export async function streamCoverFile(filename, req, res) {
+  const safe = path.basename(String(filename ?? "").trim());
+  if (!safe || safe !== filename) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  const target = path.join(coversDir, safe);
+  let info;
+  try {
+    info = await stat(target);
+  } catch {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  if (!info.isFile()) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Content-Length", String(info.size));
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
   createReadStream(target).pipe(res);
 }
 
@@ -213,6 +304,7 @@ export const META_FIELDS = {
   album: 200,
   ano: 4,
   observacoes: 1000,
+  capaNome: 180,
 };
 
 export function validateSong(input) {
@@ -282,9 +374,14 @@ export function createSong(input) {
     const songs = await readSongs();
     const checked = validateSong(input);
     if (checked.error) return checked;
+    const coverBuffer = input?.capaDataUrl
+      ? coverBufferFromDataUrl(input.capaDataUrl)
+      : null;
+    if (coverBuffer?.error) return coverBuffer;
     const id = songs.reduce((max, song) => Math.max(max, Number(song.id) || 0), 0) + 1;
     let audioArquivo = "";
     let audioNome = "";
+    let capaArquivo = "";
     if (input?.audioDataUrl) {
       const savedAudio = await saveAudioFromDataUrl(
         id,
@@ -296,7 +393,10 @@ export function createSong(input) {
       audioArquivo = savedAudio.audioArquivo;
       audioNome = savedAudio.audioNome;
     }
-    songs.push({ id, ...checked.value, audioArquivo, audioNome });
+    if (input?.capaDataUrl) {
+      capaArquivo = await saveCoverBuffer(id, checked.value.titulo, coverBuffer.buffer);
+    }
+    songs.push({ id, ...checked.value, audioArquivo, audioNome, capaArquivo });
     await writeSongs(songs);
     return { song: (await presentSongs(songs)).find((item) => item.id === id) };
   });
@@ -309,9 +409,14 @@ export function updateSong(id, input) {
     if (index === -1) return { error: "nao_encontrada" };
     const checked = validateSong(input);
     if (checked.error) return checked;
+    const coverBuffer = input?.capaDataUrl
+      ? coverBufferFromDataUrl(input.capaDataUrl)
+      : null;
+    if (coverBuffer?.error) return coverBuffer;
     const current = songs[index];
     let audioArquivo = String(current.audioArquivo ?? "").trim();
     let audioNome = String(current.audioNome ?? "").trim();
+    let capaArquivo = String(current.capaArquivo ?? "").trim();
 
     if (input?.audioDataUrl) {
       const savedAudio = await saveAudioFromDataUrl(
@@ -334,7 +439,20 @@ export function updateSong(id, input) {
       audioArquivo = await renameAudioFile(audioArquivo, id, checked.value.titulo);
     }
 
-    songs[index] = { id, ...checked.value, audioArquivo, audioNome };
+    if (input?.capaDataUrl) {
+      const savedCover = await saveCoverBuffer(id, checked.value.titulo, coverBuffer.buffer);
+      if (capaArquivo && capaArquivo !== savedCover) {
+        await removeCoverFile(capaArquivo);
+      }
+      capaArquivo = savedCover;
+    } else if (input?.removeCapa) {
+      if (capaArquivo) await removeCoverFile(capaArquivo);
+      capaArquivo = "";
+    } else if (capaArquivo) {
+      capaArquivo = await renameCoverFile(capaArquivo, id, checked.value.titulo);
+    }
+
+    songs[index] = { id, ...checked.value, audioArquivo, audioNome, capaArquivo };
     await writeSongs(songs);
     return { song: (await presentSongs(songs)).find((item) => item.id === id) };
   });
@@ -348,6 +466,9 @@ export function deleteSong(id) {
     const next = songs.filter((song) => song.id !== id);
     if (target.audioArquivo) {
       await removeAudioFile(target.audioArquivo);
+    }
+    if (target.capaArquivo) {
+      await removeCoverFile(target.capaArquivo);
     }
     await writeSongs(next);
     return { ok: true };

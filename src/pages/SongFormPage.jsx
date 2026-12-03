@@ -3,10 +3,12 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom"
 import {
   createSong,
   getAudioUrl,
+  getCoverUrl,
   getSong,
   messageForSongError,
   updateSong,
 } from "@/api/songs.js";
+import AlbumCover from "@/components/AlbumCover.jsx";
 import ChordEditor from "@/components/ChordEditor.jsx";
 import { splitLyrics } from "@/components/Lyrics.jsx";
 import LyricEditor from "@/components/LyricEditor.jsx";
@@ -26,6 +28,10 @@ const emptyForm = {
   audioNome: "",
   audioDataUrl: "",
   removeAudio: false,
+  capaArquivo: "",
+  capaNome: "",
+  capaDataUrl: "",
+  removeCapa: false,
   letra: "",
   refrao: "",
   cronologica: false,
@@ -80,6 +86,10 @@ function fieldsFromSong(song) {
     audioNome: song.audioNome || "",
     audioDataUrl: "",
     removeAudio: false,
+    capaArquivo: song.capaArquivo || "",
+    capaNome: song.capaNome || song.capaArquivo || "",
+    capaDataUrl: "",
+    removeCapa: false,
     letra,
     refrao,
     cronologica,
@@ -135,6 +145,8 @@ export default function SongFormPage() {
   const [status, setStatus] = useState(editing ? "loading" : "ready");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const audioInputRef = useRef(null);
+  const coverInputRef = useRef(null);
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -186,12 +198,88 @@ export default function SongFormPage() {
     reader.readAsDataURL(file);
   };
 
+  const openAudioPicker = () => audioInputRef.current?.click();
+
+  const handleCoverChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setError("");
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Selecione uma imagem JPG, PNG ou WebP.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setError("A imagem deve ter no máximo 10 MB.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result !== "string") {
+        setError("Não foi possível ler a imagem selecionada.");
+        return;
+      }
+      const image = new Image();
+      image.onload = () => {
+        const side = Math.min(image.naturalWidth, image.naturalHeight);
+        if (!side) {
+          setError("A imagem selecionada é inválida.");
+          return;
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = 800;
+        canvas.height = 800;
+        const context = canvas.getContext("2d");
+        if (!context) {
+          setError("Não foi possível preparar a capa.");
+          return;
+        }
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(
+          image,
+          (image.naturalWidth - side) / 2,
+          (image.naturalHeight - side) / 2,
+          side,
+          side,
+          0,
+          0,
+          800,
+          800,
+        );
+        setForm((current) => ({
+          ...current,
+          capaDataUrl: canvas.toDataURL("image/jpeg", 0.88),
+          capaNome: file.name,
+          removeCapa: false,
+        }));
+      };
+      image.onerror = () => setError("Não foi possível abrir a imagem selecionada.");
+      image.src = reader.result;
+    };
+    reader.onerror = () => setError("Não foi possível ler a imagem selecionada.");
+    reader.readAsDataURL(file);
+  };
+
+  const openCoverPicker = () => coverInputRef.current?.click();
+
   const clearAudio = () => {
     setForm((current) => ({
       ...current,
       audioDataUrl: "",
       audioNome: "",
       removeAudio: true,
+    }));
+  };
+
+  const clearCover = () => {
+    setForm((current) => ({
+      ...current,
+      capaDataUrl: "",
+      capaNome: "",
+      removeCapa: true,
     }));
   };
 
@@ -221,6 +309,9 @@ export default function SongFormPage() {
       audioDataUrl: form.audioDataUrl || undefined,
       audioNome: form.audioNome || undefined,
       removeAudio: Boolean(form.removeAudio),
+      capaDataUrl: form.capaDataUrl || undefined,
+      capaNome: form.capaNome || undefined,
+      removeCapa: Boolean(form.removeCapa),
       letra: letraPack.text,
       refrao: refraoPack.text,
       cronologica: Boolean(form.cronologica) && Boolean(refraoPack.text),
@@ -484,10 +575,76 @@ export default function SongFormPage() {
                   </label>
                 </fieldset>
 
+                <div className="space-y-2 rounded-xl border border-line p-3">
+                  <span className="block text-xs font-medium text-ink-soft">Capa do álbum</span>
+                  <div className="flex items-center gap-3">
+                    <AlbumCover
+                      src={
+                        form.capaDataUrl ||
+                        (form.capaArquivo && !form.removeCapa
+                          ? getCoverUrl(form.capaArquivo)
+                          : "")
+                      }
+                      title={form.album || form.titulo}
+                      className="h-24 w-24 shrink-0 overflow-hidden rounded-xl border border-line"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <input
+                        ref={coverInputRef}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        className="hidden"
+                        onChange={handleCoverChange}
+                      />
+                      {form.capaDataUrl || (form.capaArquivo && !form.removeCapa) ? (
+                        <>
+                          <p className="truncate text-sm font-medium text-ink">
+                            {form.capaNome || "Capa cadastrada"}
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              onClick={openCoverPicker}
+                              className="inline-flex h-8 items-center rounded-full border border-line bg-card px-3 text-xs font-medium text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                            >
+                              Trocar capa
+                            </button>
+                            <button
+                              type="button"
+                              onClick={clearCover}
+                              className="inline-flex h-8 items-center rounded-full border border-line bg-card px-3 text-xs font-medium text-danger hover:bg-danger-soft"
+                            >
+                              Remover
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={openCoverPicker}
+                          className="inline-flex min-h-10 items-center rounded-xl border border-dashed border-line px-3 text-sm text-ink-soft hover:border-pine/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                        >
+                          Enviar capa
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-xs leading-relaxed text-ink-soft">
+                    JPG, PNG ou WebP até 10 MB. A imagem será recortada ao centro para ficar quadrada.
+                  </p>
+                </div>
+
                 <div className="space-y-1.5">
                   <span className="block text-xs font-medium text-ink-soft">
                     Demonstração (MP3 / MPEG / Áudio)
                   </span>
+                  <input
+                    ref={audioInputRef}
+                    type="file"
+                    accept="audio/*,.mp1,.mp2,.mp3,.mpeg,.wav,.m4a,.ogg,.aac,.flac"
+                    className="hidden"
+                    onChange={handleAudioChange}
+                  />
                   {form.audioDataUrl || (form.audioArquivo && !form.removeAudio) ? (
                     <div className="space-y-2.5 rounded-xl border border-line bg-paper p-3">
                       <div className="flex items-center justify-between gap-2">
@@ -495,15 +652,13 @@ export default function SongFormPage() {
                           {form.audioNome || form.audioArquivo}
                         </span>
                         <div className="flex shrink-0 items-center gap-1.5">
-                          <label className="inline-flex h-7 cursor-pointer items-center rounded-full border border-line bg-card px-2.5 text-xs font-medium text-ink hover:bg-paper">
+                          <button
+                            type="button"
+                            onClick={openAudioPicker}
+                            className="inline-flex h-7 items-center rounded-full border border-line bg-card px-2.5 text-xs font-medium text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                          >
                             Trocar
-                            <input
-                              type="file"
-                              accept="audio/*,.mp1,.mp2,.mp3,.mpeg,.wav,.m4a,.ogg,.aac,.flac"
-                              className="sr-only"
-                              onChange={handleAudioChange}
-                            />
-                          </label>
+                          </button>
                           <button
                             type="button"
                             onClick={clearAudio}
@@ -521,15 +676,13 @@ export default function SongFormPage() {
                       />
                     </div>
                   ) : (
-                    <label className="flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-paper px-3 py-3 text-sm text-ink-soft hover:border-pine/50 hover:text-ink">
+                    <button
+                      type="button"
+                      onClick={openAudioPicker}
+                      className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line bg-paper px-3 py-3 text-sm text-ink-soft hover:border-pine/50 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                    >
                       <span>Selecionar arquivo de áudio (MP3, MPEG, WAV, M4A…)</span>
-                      <input
-                        type="file"
-                        accept="audio/*,.mp1,.mp2,.mp3,.mpeg,.wav,.m4a,.ogg,.aac,.flac"
-                        className="sr-only"
-                        onChange={handleAudioChange}
-                      />
-                    </label>
+                    </button>
                   )}
                 </div>
               </div>

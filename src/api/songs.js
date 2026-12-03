@@ -16,6 +16,12 @@ export function getAudioUrl(audioArquivo) {
   return `${basePrefix}/data/audios/${encodeURIComponent(safe)}`;
 }
 
+export function getCoverUrl(capaArquivo) {
+  const safe = String(capaArquivo ?? "").trim();
+  if (!safe) return "";
+  return `${basePrefix}/data/capas/${encodeURIComponent(safe)}`;
+}
+
 async function readStaticCatalog() {
   const response = await fetch(`${basePrefix}/data/songs.json`);
   if (!response.ok) {
@@ -170,6 +176,8 @@ export function messageForSongError(error) {
       return "Confira os dados da música (o ano deve ter até 4 dígitos).";
     case "audio_invalido":
       return "Arquivo de áudio inválido.";
+    case "capa_invalida":
+      return "Arquivo de capa inválido.";
     case "nao_encontrada":
       return "Não encontrado.";
     default:

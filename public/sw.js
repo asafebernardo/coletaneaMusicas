@@ -1,4 +1,4 @@
-const CACHE_NAME = "coletanea-louvor-v8";
+const CACHE_NAME = "coletanea-louvor-v9";
 const AUDIO_CACHE = "coletanea-louvor-audios-v1";
 const BASE_URL = new URL("./", self.registration.scope);
 const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;
@@ -33,23 +33,6 @@ self.addEventListener("activate", (event) => {
       .filter((key) => key.startsWith("coletanea-louvor-") && key !== CACHE_NAME && key !== AUDIO_CACHE)
       .map((key) => caches.delete(key)));
     await self.clients.claim();
-  })());
-});
-
-self.addEventListener("notificationclick", (event) => {
-  event.notification.close();
-  const path = event.notification.data?.path;
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const client = windows.find((item) => item.url.startsWith(BASE_URL.href));
-    if (client) {
-      await client.focus();
-      if (path) client.postMessage({ type: "OPEN_PATH", path });
-      return;
-    }
-    const target = new URL(BASE_URL.href);
-    if (path) target.searchParams.set("abrir", path);
-    await self.clients.openWindow(target.href);
   })());
 });
 
