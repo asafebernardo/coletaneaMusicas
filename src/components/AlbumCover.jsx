@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export default function AlbumCover({ src, title, className = "" }) {
+export default function AlbumCover({ src, title, alt, className = "" }) {
   const [failedSrc, setFailedSrc] = useState("");
   const showImage = Boolean(src) && failedSrc !== src;
 
@@ -12,7 +12,7 @@ export default function AlbumCover({ src, title, className = "" }) {
     return (
       <img
         src={src}
-        alt={`Capa do álbum: ${title || "música"}`}
+        alt={alt || `Capa do álbum: ${title || "música"}`}
         onError={() => setFailedSrc(src)}
         className={`aspect-square object-cover ${className}`}
       />

@@ -5,8 +5,10 @@ import {
   getAudioUrl,
   getCoverUrl,
   getSong,
+  listCategories,
   messageForSongError,
   updateSong,
+  useSongCatalog,
 } from "@/api/songs.js";
 import AlbumCover from "@/components/AlbumCover.jsx";
 import ChordEditor from "@/components/ChordEditor.jsx";
@@ -14,6 +16,8 @@ import { splitLyrics } from "@/components/Lyrics.jsx";
 import LyricEditor from "@/components/LyricEditor.jsx";
 import VocalArrangementEditor from "@/components/VocalArrangementEditor.jsx";
 import { packChordLines, syncChordLines } from "@/lib/chords.js";
+import { categoryOptions } from "@/lib/categories.js";
+import { fold } from "@/lib/songs.js";
 import { buildFullSongLyrics, hasMarkedVoices, packLyrics } from "@/lib/voices.js";
 
 const emptyForm = {
@@ -145,8 +149,22 @@ export default function SongFormPage() {
   const [status, setStatus] = useState(editing ? "loading" : "ready");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [registeredCategories, setRegisteredCategories] = useState(null);
+  const [categoriesError, setCategoriesError] = useState("");
+  const { songs: catalogSongs, status: catalogStatus, error: catalogError } = useSongCatalog();
   const audioInputRef = useRef(null);
   const coverInputRef = useRef(null);
+
+  useEffect(() => {
+    let active = true;
+    listCategories().then((categories) => {
+      if (active) setRegisteredCategories(categories);
+    }).catch((err) => {
+      console.error("Falha ao carregar cadastros:", err);
+      if (active) setCategoriesError("Não foi possível carregar as opções cadastradas.");
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -175,6 +193,15 @@ export default function SongFormPage() {
   const setField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
+
+  const options = registeredCategories ? categoryOptions(catalogSongs, registeredCategories) : null;
+  const categoriesReady = Boolean(options) && catalogStatus === "ready";
+  const fieldOptions = options ? {
+    autor: options.autores,
+    compositor: options.compositores,
+    album: options.albuns.filter((item) => fold(item.compositor) === fold(form.compositor)).map((item) => item.nome),
+    ano: options.anos,
+  } : { autor: [], compositor: [], album: [], ano: [] };
 
   const updateLyricsPart = (updates) => {
     setForm((current) => ({ ...current, ...updates }));
@@ -530,36 +557,42 @@ export default function SongFormPage() {
                   <legend className="px-1 text-xs font-medium text-ink-soft">
                     Dados da música
                   </legend>
+                  {categoriesError || catalogError ? <p role="alert" className="text-sm text-danger">{categoriesError || catalogError}</p> : null}
                   {[
-                    ["compositor", "Compositor", "Quem compôs a música"],
-                    ["autor", "Autor da letra", "Quem escreveu a letra"],
-                    ["interprete", "Intérprete", "Quem canta na gravação"],
-                    ["album", "Álbum", "Álbum ou CD de origem"],
-                  ].map(([field, label, placeholder]) => (
+                    ["compositor", "Compositor"],
+                    ["autor", "Autor da letra"],
+                    ["album", "Álbum"],
+                    ["ano", "Ano de lançamento"],
+                  ].map(([field, label]) => (
                     <label key={field} className="block space-y-1.5">
                       <span className="text-xs font-medium text-ink-soft">{label}</span>
-                      <WrapField
-                        placeholder={placeholder}
+                      <select
+                        className="h-11 w-full rounded-xl border border-line bg-paper px-3 text-ink outline-none ring-pine focus:ring-2 disabled:opacity-60"
                         value={form[field]}
-                        onChange={setField(field)}
-                        maxLength={200}
-                      />
+                        disabled={!categoriesReady}
+                        onChange={field === "compositor" ? (event) => {
+                          const compositor = event.target.value;
+                          setForm((current) => ({
+                            ...current,
+                            compositor,
+                            album: fold(current.compositor) === fold(compositor) ? current.album : "",
+                          }));
+                        } : setField(field)}
+                      >
+                        <option value="">Não informado</option>
+                        {form[field] && !fieldOptions[field].includes(form[field]) ? <option value={form[field]}>{form[field]}</option> : null}
+                        {fieldOptions[field].map((item) => <option key={item} value={item}>{item}</option>)}
+                      </select>
                     </label>
                   ))}
+                  <p className="text-xs text-ink-soft">Cadastre novas opções em Admin &gt; Cadastro de categorias.</p>
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-medium text-ink-soft">Ano</span>
-                    <input
-                      className="h-11 w-full rounded-xl border border-line bg-paper px-3 outline-none ring-pine focus:ring-2"
-                      placeholder="Ex.: 2020"
-                      inputMode="numeric"
-                      value={form.ano}
-                      onChange={(event) =>
-                        setForm((current) => ({
-                          ...current,
-                          ano: event.target.value.replace(/\D/g, "").slice(0, 4),
-                        }))
-                      }
-                      maxLength={4}
+                    <span className="text-xs font-medium text-ink-soft">Intérprete</span>
+                    <WrapField
+                      placeholder="Quem canta na gravação"
+                      value={form.interprete}
+                      onChange={setField("interprete")}
+                      maxLength={200}
                     />
                   </label>
                   <label className="block space-y-1.5">

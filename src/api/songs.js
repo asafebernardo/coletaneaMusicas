@@ -148,6 +148,18 @@ export async function createSong(song) {
   return created;
 }
 
+export function listCategories() {
+  return request("/api/categories");
+}
+
+export async function createCategory(category) {
+  const result = await request("/api/categories", {
+    method: "POST",
+    body: JSON.stringify(category),
+  });
+  return result.categories;
+}
+
 export async function updateSong(id, song) {
   const updated = await request(`/api/songs/${id}`, {
     method: "PUT",

@@ -14,6 +14,14 @@ const ADMIN_OPTION = {
 
 const MORE_OPTIONS = [
   {
+    id: "categorias",
+    label: "Categorias",
+    description: "Músicas por autor, compositor, álbum e ano",
+    to: "/categorias",
+    icon: CollectionIcon,
+    beta: true,
+  },
+  {
     id: "compartilhamento",
     label: "Compartilhamento",
     description: "Compartilhe o app, favoritos e configurações",
@@ -69,6 +77,7 @@ const MORE_OPTIONS = [
 
 const ICON_COLORS = {
   admin: "text-danger",
+  categorias: "text-pine",
   compartilhamento: "text-cyan-500",
   configuracoes: "text-violet-500",
   favoritos: "text-amber-400",

@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import {
   createSong,
+  createCategory,
   deleteSong,
   getSong,
   listSongs,
+  listCategories,
   streamAudioFile,
   streamCoverFile,
   updateSong,
@@ -36,6 +38,22 @@ function sendResult(res, result, successStatus = 200) {
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, app: "coletanea-louvor" });
+});
+
+app.get("/api/categories", async (_req, res, next) => {
+  try {
+    res.json(await listCategories());
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/categories", async (req, res, next) => {
+  try {
+    sendResult(res, await createCategory(req.body), 201);
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/audios/:filename", async (req, res, next) => {

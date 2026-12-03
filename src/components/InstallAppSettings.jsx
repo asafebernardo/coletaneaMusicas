@@ -17,6 +17,12 @@ export default function InstallAppSettings() {
   const isMobile = isMobileDevice();
   const isIos = isIosDevice();
 
+  const showManualInstall = () => {
+    setInstallStatus("");
+    if (isIos) setInstallError("A instalação automática não está disponível neste navegador.");
+    else setShowInstallHelp(true);
+  };
+
   const handleInstall = async () => {
     setInstallError("");
     setShowInstallHelp(false);
@@ -30,7 +36,7 @@ export default function InstallAppSettings() {
         if (result.outcome === "accepted") {
           setInstallStatus("accepted");
         } else if (result.outcome === "unavailable") {
-          setShowInstallHelp(true);
+          showManualInstall();
         } else {
           setInstallStatus("dismissed");
         }
@@ -41,8 +47,7 @@ export default function InstallAppSettings() {
       }
       return;
     }
-    setInstallStatus("");
-    setShowInstallHelp(true);
+    showManualInstall();
   };
 
   return (
@@ -82,20 +87,6 @@ export default function InstallAppSettings() {
 
             {showInstallHelp ? (
               <div className="mt-3 text-xs leading-relaxed text-ink">
-                {isIos ? (
-                  <div className="space-y-1">
-                    <p className="font-semibold text-ink">Como instalar no iPhone / iPad:</p>
-                    <ol className="list-decimal space-y-0.5 pl-4 text-ink-soft">
-                      <li>
-                        Toque em <strong className="text-ink">Compartilhar</strong> na barra do
-                        Safari.
-                      </li>
-                      <li>
-                        Selecione <strong className="text-ink">Adicionar à Tela de Início</strong>.
-                      </li>
-                    </ol>
-                  </div>
-                ) : (
                   <div className="space-y-1">
                     <p className="font-semibold text-ink">Como instalar neste navegador:</p>
                     <ol className="list-decimal space-y-0.5 pl-4 text-ink-soft">
@@ -109,7 +100,6 @@ export default function InstallAppSettings() {
                       </li>
                     </ol>
                   </div>
-                )}
               </div>
             ) : null}
           </section>

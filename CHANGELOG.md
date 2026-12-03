@@ -2,6 +2,20 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.9.0 — 03/12/2026
+
+**Categorias e melhorias na reprodução**
+
+- Categorias beta organizam músicas por autor, compositor, álbum e ano de lançamento.
+- No Admin, cadastre autores, compositores, álbuns e anos para selecionar nas músicas; os álbuns são filtrados por compositor.
+- O player da letra e das Playlists compartilha a reprodução e a posição da música.
+- Ao minimizar, o áudio continua apenas na letra e nas Playlists, conforme o suporte do dispositivo.
+- A prévia iniciada na letra não avança automaticamente; em Playlists, a reprodução automática continua.
+- Playlists exibem a logo do aplicativo quando não há capa, e a lista mantém o botão de favoritos.
+- A abertura do aplicativo não espera o download das prévias, que continuam em segundo plano.
+- Playlists vêm ativadas por padrão; Categorias pode ser ativada nas configurações beta.
+- Ações administrativas ficam fixas acima da navegação inferior.
+
 ## 1.8.0 — 03/12/2026
 
 **Playlists, compartilhamento e configurações**

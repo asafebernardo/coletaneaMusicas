@@ -26,7 +26,7 @@ const MORE_PATHS = new Set([
 
 function pageRank(pathname) {
   if (pathname === "/") return 0;
-  if (pathname === "/mais" || pathname === "/categorias") return 1;
+  if (pathname === "/mais") return 1;
   return 1 + pathname.split("/").filter(Boolean).length;
 }
 
@@ -49,6 +49,7 @@ export default function HomeLayout() {
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
   const isMoreActive = MORE_PATHS.has(pathname) ||
+    pathname.startsWith("/categorias/") || pathname.startsWith("/admin/") ||
     pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/");
   const isCatalog = !isMoreActive;
 
@@ -62,8 +63,8 @@ export default function HomeLayout() {
 
       <div className="relative shrink-0">
         {canManage && isCatalog ? (
-          <div className="pointer-events-none absolute bottom-full right-3 z-20 mb-3">
-            <div className="pointer-events-auto inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5 shadow-lg">
+          <div className="flex justify-end border-t border-line bg-card px-3 py-1">
+            <div className="inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5">
               <Link
                 to="/musicas/nova"
                 className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"

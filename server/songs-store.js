@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 import { packChordLines, syncChordLines } from "../src/lib/chords.js";
 import { withNumbers } from "../src/lib/songs.js";
 import { packLyrics } from "../src/lib/voices.js";
+import { categoryOptions } from "../src/lib/categories.js";
+import { fold } from "../src/lib/songs.js";
 
 /**
  * Catálogo local. Cada música é
@@ -17,6 +19,7 @@ import { packLyrics } from "../src/lib/voices.js";
  */
 const serverDir = path.dirname(fileURLToPath(import.meta.url));
 const filePath = path.resolve(serverDir, "../data/songs.json");
+const categoriesPath = path.resolve(serverDir, "../data/categories.json");
 const audiosDir = path.resolve(serverDir, "../data/audios");
 const coversDir = path.resolve(serverDir, "../data/capas");
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
@@ -269,14 +272,57 @@ async function readSongs() {
   return parsed;
 }
 
+async function readCategories() {
+  const parsed = JSON.parse(await readFile(categoriesPath, "utf8"));
+  if (!parsed || !["autores", "compositores", "albuns", "anos"].every((key) => Array.isArray(parsed[key])) ||
+      !parsed.autores.every((item) => typeof item === "string") ||
+      !parsed.compositores.every((item) => typeof item === "string") ||
+      !parsed.anos.every((item) => typeof item === "string") ||
+      !parsed.albuns.every((item) => item && typeof item.nome === "string" && typeof item.compositor === "string")) {
+    throw new Error("categorias_invalidas");
+  }
+  return parsed;
+}
+
+export function listCategories() {
+  return withLock(readCategories);
+}
+
+export function createCategory(input) {
+  return withLock(async () => {
+    const type = input?.tipo;
+    const name = typeof input?.nome === "string" ? input.nome.replace(/\s+/g, " ").trim() : "";
+    if (!["autores", "compositores", "albuns", "anos"].includes(type) ||
+        !name || name.length > 200 || /[,;]/.test(name) ||
+        (type === "anos" && !/^\d{4}$/.test(name))) {
+      return { error: "categoria_invalida" };
+    }
+    const categories = await readCategories();
+    const options = categoryOptions(await readSongs(), categories);
+    if (type === "albuns") {
+      const compositor = typeof input?.compositor === "string" ? input.compositor.replace(/\s+/g, " ").trim() : "";
+      const selected = options.compositores.find((item) => fold(item) === fold(compositor));
+      if (!selected) return { error: "compositor_invalido" };
+      if (options.albuns.some((item) => fold(item.nome) === fold(name) && fold(item.compositor) === fold(selected))) {
+        return { error: "categoria_duplicada" };
+      }
+      categories.albuns.push({ nome: name, compositor: selected });
+    } else {
+      if (options[type].some((item) => fold(item) === fold(name))) return { error: "categoria_duplicada" };
+      categories[type].push(name);
+    }
+    const temporaryPath = `${categoriesPath}.tmp`;
+    await writeFile(temporaryPath, `${JSON.stringify(categories, null, 2)}\n`, "utf8");
+    await rename(temporaryPath, categoriesPath);
+    return { categories };
+  });
+}
+
 const droppedKeys = [
   "numero",
-  "autor",
   "autorId",
-  "compositor",
   "tema",
   "temaId",
-  "album",
   "anoLancamento",
   "adicionais",
   "banda",

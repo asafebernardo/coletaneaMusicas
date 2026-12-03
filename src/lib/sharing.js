@@ -3,6 +3,7 @@ import { BETA_FEATURES_KEY, BETA_SELECTION_KEY, parseBetaSelection } from "./bet
 import { SHOW_VERSIONS_KEY } from "./versionsPreference.js";
 
 const FAVORITES_KEY = "coletanea-favorite-song-ids";
+const LEGACY_BACKGROUND_KEY = "coletanea-background-playback";
 const FLAG_VALUES = new Set(["0", "1"]);
 const OPTIONAL_SETTINGS = new Set([BETA_FEATURES_KEY, BETA_SELECTION_KEY, SHOW_VERSIONS_KEY]);
 function validBetaSelection(value) {
@@ -19,7 +20,7 @@ const SETTINGS = {
   "coletanea-contrast": (value) => FLAG_VALUES.has(value),
   "coletanea-reading": (value) => FLAG_VALUES.has(value),
   "coletanea-mono": (value) => FLAG_VALUES.has(value),
-  "coletanea-background-playback": (value) => ["on", "off"].includes(value),
+  [LEGACY_BACKGROUND_KEY]: (value) => ["on", "off"].includes(value),
   "coletanea-font-size": (value) => /^\d+$/.test(value) && Number(value) >= 16 && Number(value) <= 28,
   "coletanea-default-song-view": (value) => ["letra", "vozes", "cifra"].includes(value),
   "coletanea-cronologica": (value) => FLAG_VALUES.has(value),
@@ -67,7 +68,9 @@ export function createSharedData(storage) {
     format: "coletanea-compartilhamento",
     version: 1,
     favorites,
-    settings: Object.fromEntries(Object.keys(SETTINGS).map((key) => [key, storage.getItem(key)])),
+    settings: Object.fromEntries(Object.keys(SETTINGS).map((key) => [
+      key, key === LEGACY_BACKGROUND_KEY ? null : storage.getItem(key),
+    ])),
   });
 }
 
@@ -94,7 +97,9 @@ export function importSharedData(storage, data, { favoritesMode, importSettings 
     updates.set(FAVORITES_KEY, JSON.stringify(favorites));
   }
   if (importSettings) {
-    for (const [key, value] of Object.entries(validated.settings)) updates.set(key, value);
+    for (const [key, value] of Object.entries(validated.settings)) {
+      if (key !== LEGACY_BACKGROUND_KEY) updates.set(key, value);
+    }
     if (Object.hasOwn(validated.settings, BETA_FEATURES_KEY) &&
         !Object.hasOwn(validated.settings, BETA_SELECTION_KEY)) {
       updates.set(BETA_SELECTION_KEY, null);

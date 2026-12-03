@@ -11,10 +11,27 @@
  */
 export const RELEASES = [
   {
+    versao: "1.9.0",
+    data: "2026-12-03",
+    titulo: "Categorias e melhorias na reprodução",
+    commit: "",
+    notas: [
+      "Categorias beta organizam músicas por autor, compositor, álbum e ano de lançamento.",
+      "No Admin, cadastre autores, compositores, álbuns e anos para selecionar nas músicas; os álbuns são filtrados por compositor.",
+      "O player da letra e das Playlists compartilha a reprodução e a posição da música.",
+      "Ao minimizar, o áudio continua apenas na letra e nas Playlists, conforme o suporte do dispositivo.",
+      "A prévia iniciada na letra não avança automaticamente; em Playlists, a reprodução automática continua.",
+      "Playlists exibem a logo do aplicativo quando não há capa, e a lista mantém o botão de favoritos.",
+      "A abertura do aplicativo não espera o download das prévias, que continuam em segundo plano.",
+      "Playlists vêm ativadas por padrão; Categorias pode ser ativada nas configurações beta.",
+      "Ações administrativas ficam fixas acima da navegação inferior.",
+    ],
+  },
+  {
     versao: "1.8.0",
     data: "2026-12-03",
     titulo: "Playlists, compartilhamento e configurações",
-    commit: "",
+    commit: "5fec1e5",
     notas: [
       "Playlists beta com player integrado, capas, reprodução automática e opção de áudio em segundo plano.",
       "No menu de cada música da playlist, é possível favoritar e consultar informações; downloads estarão disponíveis em breve.",

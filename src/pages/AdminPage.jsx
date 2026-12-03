@@ -2,6 +2,13 @@ import { Link } from "react-router-dom";
 
 const ADMIN_OPTIONS = [
   {
+    id: "categorias",
+    label: "Cadastro de categorias",
+    description: "Autores, compositores, álbuns e anos",
+    to: "/admin/categorias",
+    icon: SettingsIcon,
+  },
+  {
     id: "previews",
     label: "Pré-visualizações pendentes",
     description: "Adicionar áudio às músicas sem prévia",

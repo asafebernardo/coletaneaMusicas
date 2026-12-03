@@ -1,6 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteSong, getAudioUrl, getSong, messageForSongError } from "@/api/songs.js";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { deleteSong, getSong, messageForSongError } from "@/api/songs.js";
 import Lyrics from "@/components/Lyrics.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
@@ -20,6 +20,7 @@ import {
   writeFontSize,
 } from "@/lib/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
+import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 import { songHasVoices } from "@/lib/voices.js";
 
@@ -31,7 +32,10 @@ const barOff = "text-ink-soft hover:text-ink";
 export default function SongPage() {
   const canManage = canManageSongs();
   const { id } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
+  const categoryReturn = typeof location.state?.categoryReturn === "string" &&
+    location.state.categoryReturn.startsWith("/categorias/") ? location.state.categoryReturn : "/";
   const numericId = Number(id);
   const idOk = Number.isInteger(numericId);
   const [song, setSong] = useState(null);
@@ -46,23 +50,31 @@ export default function SongPage() {
   const [selectedKey, setSelectedKey] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [showTimeline, setShowTimeline] = useState(false);
-  const [audioTime, setAudioTime] = useState(0);
-  const [audioDuration, setAudioDuration] = useState(0);
-  const [audioState, setAudioState] = useState("idle");
   const [leaving, setLeaving] = useState(false);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
-  const audioRef = useRef(null);
+  const {
+    currentSong,
+    isPlaying: playerIsPlaying,
+    currentTime,
+    duration,
+    playbackError,
+    timelineSongId,
+    setTimelineSongId,
+    playSong,
+    seek,
+  } = useMusicPlayer();
   const timelineRef = useRef(null);
   const seekingRef = useRef(false);
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
   const hasAudio = Boolean(song?.audioArquivo);
+  const showTimeline = Boolean(song && timelineSongId === song.id);
   const isFavorite = favoriteIds.includes(Number(song?.id));
-  const audioUrl = hasAudio ? getAudioUrl(song.audioArquivo) : "";
-  const audioReady = audioState === "ready";
+  const isCurrentSong = Boolean(song && currentSong?.id === song.id);
+  const isPlaying = isCurrentSong && playerIsPlaying;
+  const audioTime = isCurrentSong ? currentTime : 0;
+  const audioDuration = isCurrentSong ? duration : 0;
   const progressPercent =
     audioDuration > 0 ? Math.min(100, Math.max(0, (audioTime / audioDuration) * 100)) : 0;
   const hasVoices = songHasVoices(song);
@@ -100,10 +112,6 @@ export default function SongPage() {
         setShowSettings(false);
         setTranspose(0);
         setSelectedKey("");
-        setIsPlaying(false);
-        setShowTimeline(false);
-        setAudioTime(0);
-        setAudioDuration(0);
         setStatus("ready");
       })
       .catch((err) => {
@@ -120,33 +128,6 @@ export default function SongPage() {
     };
   }, [idOk, numericId]);
 
-  // A letra aparece primeiro; o áudio só começa a carregar depois que ela foi exibida.
-  useEffect(() => {
-    setAudioState("idle");
-    if (status !== "ready" || !hasAudio) return undefined;
-    let fallback;
-    const start = window.setTimeout(() => {
-      setAudioState("loading");
-      // Alguns navegadores móveis só carregam o áudio ao tocar; não deixa o botão bloqueado.
-      fallback = window.setTimeout(
-        () => setAudioState((current) => (current === "loading" ? "ready" : current)),
-        4000,
-      );
-    }, 200);
-    return () => {
-      window.clearTimeout(start);
-      window.clearTimeout(fallback);
-    };
-  }, [status, hasAudio, audioUrl]);
-
-  useEffect(() => {
-    const pauseAudioWhenHidden = () => {
-      if (document.visibilityState === "hidden") audioRef.current?.pause();
-    };
-    document.addEventListener("visibilitychange", pauseAudioWhenHidden);
-    return () => document.removeEventListener("visibilitychange", pauseAudioWhenHidden);
-  }, []);
-
   const goBack = (event) => {
     if (
       leaving ||
@@ -161,7 +142,7 @@ export default function SongPage() {
     }
     event.preventDefault();
     setLeaving(true);
-    window.setTimeout(() => navigate("/", { state: { fromSong: true } }), 190);
+    window.setTimeout(() => navigate(categoryReturn, { state: { fromSong: true } }), 190);
   };
 
   const changeFont = (delta) => {
@@ -173,26 +154,15 @@ export default function SongPage() {
   };
 
   const toggleAudio = () => {
-    const audio = audioRef.current;
-    if (!audio || !hasAudio) return;
-    if (audio.paused) {
-      audio.play().catch(() => setIsPlaying(false));
-    } else {
-      audio.pause();
-    }
+    if (hasAudio) playSong(song);
   };
 
   const seekToClientX = (clientX) => {
     const bar = timelineRef.current;
-    const audio = audioRef.current;
-    if (!bar || !audio || !bar.clientWidth) return;
-    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : audioDuration;
-    if (!duration) return;
+    if (!bar || !bar.clientWidth || !audioDuration) return;
     const rect = bar.getBoundingClientRect();
     const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-    const nextTime = ratio * duration;
-    audio.currentTime = nextTime;
-    setAudioTime(nextTime);
+    seek(ratio * audioDuration);
   };
 
   const handleTimelinePointerDown = (event) => {
@@ -215,20 +185,13 @@ export default function SongPage() {
   };
 
   const handleTimelineKeyDown = (event) => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : audioDuration;
-    if (!duration) return;
+    if (!audioDuration) return;
     if (event.key === "ArrowRight") {
       event.preventDefault();
-      const next = Math.min(duration, audio.currentTime + 5);
-      audio.currentTime = next;
-      setAudioTime(next);
+      seek(Math.min(audioDuration, audioTime + 5));
     } else if (event.key === "ArrowLeft") {
       event.preventDefault();
-      const next = Math.max(0, audio.currentTime - 5);
-      audio.currentTime = next;
-      setAudioTime(next);
+      seek(Math.max(0, audioTime - 5));
     }
   };
 
@@ -251,7 +214,7 @@ export default function SongPage() {
       <header className="relative z-20 flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <div className="flex w-full items-center gap-1">
           <Link
-            to="/"
+            to={categoryReturn}
             state={{ fromSong: true }}
             onClick={goBack}
             className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
@@ -276,28 +239,10 @@ export default function SongPage() {
               <p className="text-sm font-medium text-white">Coletânea</p>
             )}
           </div>
-          {hasAudio && audioState !== "error" && !audioReady ? (
+          {hasAudio ? (
             <button
               type="button"
-              disabled
-              aria-busy="true"
-              aria-label="Carregando demonstração de áudio"
-              className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 cursor-wait animate-pulse items-center justify-center rounded-full text-white/50"
-            >
-              <MusicNoteIcon />
-            </button>
-          ) : hasAudio && audioReady ? (
-            <button
-              type="button"
-              onClick={() => {
-                setShowTimeline((current) => {
-                  const next = !current;
-                  if (!next && audioRef.current && !audioRef.current.paused) {
-                    audioRef.current.pause();
-                  }
-                  return next;
-                });
-              }}
+              onClick={() => setTimelineSongId(showTimeline ? null : song.id)}
               aria-expanded={showTimeline}
               aria-label={showTimeline ? "Ocultar player de áudio" : "Abrir player de áudio"}
               className={`inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
@@ -321,41 +266,12 @@ export default function SongPage() {
           {song ? (
             <Link
               to={`/musicas/${song.id}/info`}
+              state={{ categoryReturn }}
               aria-label="Dados da música"
               className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <InfoIcon />
             </Link>
-          ) : null}
-          {hasAudio && audioState !== "idle" ? (
-            <audio
-              ref={audioRef}
-              src={audioUrl}
-              preload="auto"
-              onLoadedMetadata={(event) => {
-                const dur = event.currentTarget.duration;
-                if (Number.isFinite(dur) && dur > 0) setAudioDuration(dur);
-                setAudioState("ready");
-              }}
-              onCanPlay={() => setAudioState("ready")}
-              onError={() => setAudioState("error")}
-              onDurationChange={(event) => {
-                const dur = event.currentTarget.duration;
-                if (Number.isFinite(dur) && dur > 0) setAudioDuration(dur);
-              }}
-              onTimeUpdate={(event) => {
-                if (!seekingRef.current) {
-                  setAudioTime(event.currentTarget.currentTime);
-                }
-              }}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onEnded={() => {
-                setIsPlaying(false);
-                setAudioTime(0);
-              }}
-              className="hidden"
-            />
           ) : null}
         </div>
       </header>
@@ -380,6 +296,7 @@ export default function SongPage() {
             aria-valuemin={0}
             aria-valuemax={Math.round(audioDuration || 0)}
             aria-valuenow={Math.round(audioTime || 0)}
+            aria-disabled={!audioDuration}
             onPointerDown={handleTimelinePointerDown}
             onPointerMove={handleTimelinePointerMove}
             onPointerUp={handleTimelinePointerUp}
@@ -443,6 +360,9 @@ export default function SongPage() {
             {favoriteError}
           </p>
         ) : null}
+        {isCurrentSong && playbackError ? (
+          <p role="alert" className="px-4 pb-4 text-sm text-danger">{playbackError}</p>
+        ) : null}
       </SongScroll>
 
       <div className="relative shrink-0">
@@ -470,9 +390,22 @@ export default function SongPage() {
         </div>
       ) : null}
 
+      {song && showChords && hasChords ? (
+        <TransposeBar
+          cifraLetra={song.cifraLetra}
+          cifraRefrao={song.cifraRefrao}
+          semitones={transpose}
+          selectedKey={selectedKey}
+          onChange={(nextSemitones, nextKey = "") => {
+            setTranspose(nextSemitones);
+            setSelectedKey(nextSemitones === 0 ? "" : nextKey);
+          }}
+        />
+      ) : null}
+
       {canManage && song ? (
-        <div className="menu-pop pointer-events-none absolute bottom-full right-3 z-20 mb-3">
-          <div className="pointer-events-auto inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5 shadow-lg">
+        <div className="flex justify-end border-t border-line bg-card px-3 py-1">
+          <div className="inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5">
             <Link
               to={`/musicas/${song.id}/editar`}
               className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
@@ -498,19 +431,6 @@ export default function SongPage() {
       ) : null}
 
       <div className="relative">
-      {song && showChords && hasChords ? (
-        <TransposeBar
-          cifraLetra={song.cifraLetra}
-          cifraRefrao={song.cifraRefrao}
-          semitones={transpose}
-          selectedKey={selectedKey}
-          onChange={(nextSemitones, nextKey = "") => {
-            setTranspose(nextSemitones);
-            setSelectedKey(nextSemitones === 0 ? "" : nextKey);
-          }}
-        />
-      ) : null}
-
       {song && showSettings ? (
         <div
           id="song-settings-menu"

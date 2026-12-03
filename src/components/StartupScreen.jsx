@@ -1,17 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import AppFrame from "@/components/AppFrame.jsx";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
-import { useOfflineAudioStatus } from "@/lib/pwa.js";
 
 const STARTUP_DURATION = 2500;
 
 export default function StartupScreen({ onFinish }) {
-  const audio = useOfflineAudioStatus();
   const startedAt = useRef(Date.now());
-  const downloading = useRef(false);
   const [elapsed, setElapsed] = useState(0);
-
-  if (audio.downloadStarted) downloading.current = true;
 
   useEffect(() => {
     const interval = window.setInterval(() => {
@@ -27,21 +22,13 @@ export default function StartupScreen({ onFinish }) {
     };
   }, []);
 
-  const finished = audio.status === "ready" || audio.status === "error" ||
-    audio.status === "unsupported";
-  const hasError = downloading.current && audio.status === "error";
-
   useEffect(() => {
-    if (elapsed >= STARTUP_DURATION && !hasError && (!downloading.current || finished)) {
+    if (elapsed >= STARTUP_DURATION) {
       onFinish();
     }
-  }, [elapsed, finished, hasError, onFinish]);
+  }, [elapsed, onFinish]);
 
-  const timeProgress = elapsed / STARTUP_DURATION;
-  const audioProgress = audio.total ? (audio.processed || 0) / audio.total : 0;
-  const progress = downloading.current
-    ? timeProgress * 0.2 + audioProgress * 0.8
-    : finished ? timeProgress : timeProgress * 0.2;
+  const progress = elapsed / STARTUP_DURATION;
 
   return (
     <AppFrame>
@@ -71,21 +58,8 @@ export default function StartupScreen({ onFinish }) {
             />
           </div>
           <p role="status" className="mt-3 text-sm text-ink-soft">
-            {downloading.current && audio.status === "downloading"
-              ? `Preparando prévias offline: ${audio.processed || 0} de ${audio.total}.`
-              : hasError
-                ? "Não foi possível baixar todas as prévias. Verifique a conexão e o espaço disponível."
-                : "Carregando aplicativo..."}
+            Carregando aplicativo...
           </p>
-          {hasError ? (
-            <button type="button" onClick={onFinish} className="mt-4 font-medium text-pine underline">
-              Continuar para o aplicativo
-            </button>
-          ) : downloading.current && !finished ? (
-            <button type="button" onClick={onFinish} className="mt-4 text-sm font-medium text-pine underline">
-              Continuar enquanto baixa
-            </button>
-          ) : null}
         </div>
       </main>
     </AppFrame>

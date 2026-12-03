@@ -240,6 +240,15 @@ textarea {
   }
 }
 
+@keyframes song-info-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
 @keyframes list-back {
   from {
     opacity: 0.6;
@@ -257,6 +266,10 @@ textarea {
 
 .song-leave > :not(header) {
   animation: song-out 200ms ease-in both;
+}
+
+.song-info-leave > :not(header) {
+  animation: song-info-out 200ms ease-in both;
 }
 
 .list-back > :not(header) {
@@ -320,6 +333,7 @@ textarea {
   .page-enter > :not(header),
   .song-enter > :not(header),
   .song-leave > :not(header),
+  .song-info-leave > :not(header),
   .list-back > :not(header),
   .page-forward > :not(header),
   .page-back > :not(header),

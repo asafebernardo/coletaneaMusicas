@@ -18,6 +18,8 @@ import PreviewsPage from "@/pages/PreviewsPage.jsx";
 import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
 import SettingsPage, { SettingsDetailPage } from "@/pages/SettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
+import SongCategoriesPage from "@/pages/SongCategoriesPage.jsx";
+import AdminCategoriesPage from "@/pages/AdminCategoriesPage.jsx";
 import SongInfoPage from "@/pages/SongInfoPage.jsx";
 import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
@@ -76,7 +78,8 @@ export default function App() {
         <Route element={<HomeLayout />}>
           <Route path="/" element={<CatalogPage />} />
           <Route path="/mais" element={<CategoriesPage />} />
-          <Route path="/categorias" element={<CategoriesPage />} />
+          <Route path="/categorias" element={<SongCategoriesPage />} />
+          <Route path="/categorias/:type" element={<SongCategoriesPage />} />
           <Route path="/compartilhamento" element={<SharingPage />} />
           <Route path="/favoritos" element={<FavoritesPage />} />
           <Route path="/previsualizacao" element={<PreviewsPage />} />
@@ -84,6 +87,10 @@ export default function App() {
           <Route
             path="/admin"
             element={canManage ? <AdminPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/categorias"
+            element={canManage ? <AdminCategoriesPage /> : <Navigate to="/mais" replace />}
           />
           <Route
             path="/admin/previews"

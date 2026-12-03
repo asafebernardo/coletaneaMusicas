@@ -125,3 +125,13 @@ test("compartilha a visibilidade de Versões e preserva a preferência ao import
   importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
   assert.equal(target.getItem("coletanea-show-versions"), "1");
 });
+
+test("ignora a antiga preferência de reprodução em segundo plano", () => {
+  const key = "coletanea-background-playback";
+  const backup = createSharedData(storage({ [key]: "off" }));
+  assert.equal(backup.settings[key], null);
+  backup.settings[key] = "off";
+  const target = storage();
+  importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
+  assert.equal(target.getItem(key), null);
+});

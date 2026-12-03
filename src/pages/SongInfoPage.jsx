@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSong, messageForSongError } from "@/api/songs.js";
 import SongDetailsFull from "@/components/SongDetails.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
@@ -8,12 +8,17 @@ import SongScroll from "@/components/SongScroll.jsx";
 export default function SongInfoPage() {
   const { id } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
   const numericId = Number(id);
   const idOk = Number.isInteger(numericId);
   const returnToPlaylist = location.state?.returnTo === "/previsualizacao";
   const [song, setSong] = useState(null);
   const [status, setStatus] = useState(idOk ? "loading" : "missing");
   const [error, setError] = useState("");
+  const [leaving, setLeaving] = useState(false);
+  const leaveTimeout = useRef(null);
+
+  useEffect(() => () => window.clearTimeout(leaveTimeout.current), []);
 
   useEffect(() => {
     if (!idOk) return undefined;
@@ -38,12 +43,29 @@ export default function SongInfoPage() {
     };
   }, [idOk, numericId]);
 
+  const returnToSong = (event) => {
+    if (returnToPlaylist || !idOk || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (leaving) {
+      event.preventDefault();
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.preventDefault();
+    setLeaving(true);
+    leaveTimeout.current = window.setTimeout(() => navigate(`/musicas/${numericId}`, {
+      state: { categoryReturn: location.state?.categoryReturn },
+    }), 200);
+  };
+
   return (
-    <div className="relative flex h-full min-h-0 flex-1 flex-col overflow-hidden">
+    <div className={`${leaving ? "song-info-leave" : ""} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}>
       <header className="flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <div className="flex w-full items-center gap-1">
           <Link
             to={returnToPlaylist ? "/previsualizacao" : idOk ? `/musicas/${numericId}` : "/"}
+            state={{ categoryReturn: location.state?.categoryReturn }}
+            onClick={returnToSong}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
             aria-label={returnToPlaylist ? "Voltar para Playlists" : "Voltar à música"}
           >

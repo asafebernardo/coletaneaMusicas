@@ -19,6 +19,12 @@ export default function LandingPage({ onEnterWeb }) {
   const isIos = isIosDevice();
   const canShowInstall = isMobile && !isInstalled;
 
+  const showManualInstall = () => {
+    setInstallStatus("");
+    if (isIos) setInstallError("A instalação automática não está disponível neste navegador.");
+    else setShowInstallHelp(true);
+  };
+
   const handleInstallClick = async () => {
     setInstallError("");
     setShowInstallHelp(false);
@@ -32,7 +38,7 @@ export default function LandingPage({ onEnterWeb }) {
         if (result.outcome === "accepted") {
           setInstallStatus("accepted");
         } else if (result.outcome === "unavailable") {
-          setShowInstallHelp(true);
+          showManualInstall();
         } else {
           setInstallStatus("dismissed");
         }
@@ -43,8 +49,7 @@ export default function LandingPage({ onEnterWeb }) {
       }
       return;
     }
-    setInstallStatus("");
-    setShowInstallHelp(true);
+    showManualInstall();
   };
 
   return (
@@ -111,20 +116,6 @@ export default function LandingPage({ onEnterWeb }) {
                 O aplicativo já está instalado neste dispositivo. Você pode abri-lo pela tela
                 inicial ou clicar em &ldquo;Continuar&rdquo; para usar a versão web.
               </p>
-            ) : isIos ? (
-              <div className="space-y-1.5">
-                <p className="font-semibold text-ink">Como instalar no iPhone / iPad:</p>
-                <ol className="list-decimal space-y-1 pl-4 text-ink-soft">
-                  <li>
-                    Toque no botão <strong className="text-ink">Compartilhar</strong> na barra do
-                    Safari.
-                  </li>
-                  <li>
-                    Selecione <strong className="text-ink">Adicionar à Tela de Início</strong> e
-                    confirme em <strong className="text-ink">Adicionar</strong>.
-                  </li>
-                </ol>
-              </div>
             ) : (
               <div className="space-y-1.5">
                 <p className="font-semibold text-ink">Como instalar neste navegador:</p>

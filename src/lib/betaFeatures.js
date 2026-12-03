@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 export const BETA_FEATURES_KEY = "coletanea-show-beta-features";
 export const BETA_SELECTION_KEY = "coletanea-beta-selection";
 export const BETA_FEATURES = [
+  { id: "categorias", label: "Categorias", description: "Encontre músicas por autor, compositor, álbum ou ano." },
   { id: "compartilhamento", label: "Compartilhamento", description: "Envie o aplicativo e compartilhe favoritos e configurações." },
   { id: "previsualizacao", label: "Playlists", description: "Ouça as músicas e suas melodias." },
   { id: "temas", label: "Temas", description: "Organize músicas em listas próprias." },
@@ -19,9 +20,13 @@ export function parseBetaSelection(value) {
 }
 
 export function readBetaPreferences(storage) {
+  const visibility = storage.getItem(BETA_FEATURES_KEY);
+  const selection = storage.getItem(BETA_SELECTION_KEY);
   return {
-    visible: storage.getItem(BETA_FEATURES_KEY) === "1",
-    features: parseBetaSelection(storage.getItem(BETA_SELECTION_KEY)),
+    visible: visibility === null || visibility === "1",
+    features: parseBetaSelection(
+      visibility === null && selection === null ? '{"previsualizacao":true}' : selection,
+    ),
   };
 }
 

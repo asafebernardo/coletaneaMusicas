@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getCoverUrl, useSongCatalog } from "@/api/songs.js";
 import AlbumCover from "@/components/AlbumCover.jsx";
 import BetaBadge from "@/components/BetaBadge.jsx";
+import FavoriteButton from "@/components/FavoriteButton.jsx";
 import { filterSongs } from "@/lib/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
@@ -11,6 +12,8 @@ import {
   syncOfflineAudio,
   useOfflineAudioStatus,
 } from "@/lib/pwa.js";
+
+const appLogo = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
 export default function PreviewsPage() {
   const offlineAudio = useOfflineAudioStatus();
@@ -24,21 +27,17 @@ export default function PreviewsPage() {
     currentTime,
     duration,
     playbackError,
-    continueInBackground,
     initializeQueue,
     playTrack,
     playCurrent,
     playPrevious,
     playNext,
     seek,
-    setContinueInBackground,
   } = useMusicPlayer();
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
-  const [openMenuSongId, setOpenMenuSongId] = useState(null);
   const searchInputRef = useRef(null);
-  const menuContainerRef = useRef(null);
   const previewSongs = useMemo(
     () => filterSongs(songs, query).filter((song) => song.audioArquivo),
     [songs, query],
@@ -52,22 +51,6 @@ export default function PreviewsPage() {
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
   }, [showSearch]);
-
-  useEffect(() => {
-    if (openMenuSongId == null) return undefined;
-    const closeOnOutsideClick = (event) => {
-      if (!menuContainerRef.current?.contains(event.target)) setOpenMenuSongId(null);
-    };
-    const closeOnEscape = (event) => {
-      if (event.key === "Escape") setOpenMenuSongId(null);
-    };
-    document.addEventListener("pointerdown", closeOnOutsideClick);
-    document.addEventListener("keydown", closeOnEscape);
-    return () => {
-      document.removeEventListener("pointerdown", closeOnOutsideClick);
-      document.removeEventListener("keydown", closeOnEscape);
-    };
-  }, [openMenuSongId]);
 
   const toggleSearch = () => {
     setShowSearch((current) => {
@@ -111,13 +94,8 @@ export default function PreviewsPage() {
       </header>
 
       <main className="min-h-full bg-gradient-to-b from-pine/10 via-card to-card">
-      {showOfflineStatus ? (
-        <div className="border-b border-line bg-card px-4 py-2 text-sm text-ink-soft" role="status">
-          {offlineAudio.status === "starting" && "Preparando prévias para uso offline..."}
-          {offlineAudio.status === "downloading" &&
-            `Preparando prévias para uso offline: ${offlineAudio.completed} de ${offlineAudio.total}.`}
-          {offlineAudio.status === "ready" &&
-            `${offlineAudio.completed} prévia(s) disponível(is) offline neste dispositivo.`}
+      {showOfflineStatus && (offlineAudio.status === "unsupported" || offlineAudio.status === "error") ? (
+        <div className="border-b border-line bg-card px-4 py-2 text-sm text-ink-soft" role="alert">
           {offlineAudio.status === "unsupported" &&
             "Este navegador não oferece suporte a prévias offline."}
           {offlineAudio.status === "error" && (
@@ -164,8 +142,9 @@ export default function PreviewsPage() {
         >
           <div className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl shadow-lg">
             <AlbumCover
-              src={currentSong.capaArquivo ? getCoverUrl(currentSong.capaArquivo) : ""}
+              src={currentSong.capaArquivo ? getCoverUrl(currentSong.capaArquivo) : appLogo}
               title={currentSong.titulo}
+              alt={currentSong.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
               className="w-full"
             />
             <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-8 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
@@ -212,21 +191,6 @@ export default function PreviewsPage() {
           <div className="mt-2 flex items-center justify-center gap-3">
             <button
               type="button"
-              role="switch"
-              aria-checked={continueInBackground}
-              aria-label={`Áudio em segundo plano ${continueInBackground ? "ativado" : "desativado"}`}
-              title={`Áudio em segundo plano ${continueInBackground ? "ativado" : "desativado"}`}
-              onClick={() => setContinueInBackground(!continueInBackground)}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                continueInBackground
-                  ? "bg-pine/10 text-pine"
-                  : "text-ink-soft hover:bg-paper hover:text-ink"
-              }`}
-            >
-              <BackgroundAudioIcon />
-            </button>
-            <button
-              type="button"
               onClick={playPrevious}
               disabled={currentIndex <= 0}
               aria-label="Música anterior"
@@ -252,14 +216,6 @@ export default function PreviewsPage() {
             >
               <NextIcon />
             </button>
-            <Link
-              to={`/musicas/${currentSong.id}/info`}
-              state={{ returnTo: "/previsualizacao" }}
-              aria-label={`Informações de ${currentSong.titulo}`}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-            >
-              <InfoIcon />
-            </Link>
           </div>
           <p className="mt-2 text-center text-xs text-ink-soft">
             {currentIndex >= 0 ? `${currentIndex + 1} de ${queue.length}` : ""}
@@ -273,7 +229,9 @@ export default function PreviewsPage() {
       ) : (
         <div className="px-6 py-8 text-center">
           <AlbumCover
+            src={appLogo}
             title="Playlists"
+            alt="Logo Coletânea de Louvor"
             className="mx-auto w-36 overflow-hidden rounded-2xl"
           />
           <p className="mt-4 text-sm text-ink-soft">
@@ -283,7 +241,6 @@ export default function PreviewsPage() {
       )}
 
       <section
-        ref={menuContainerRef}
         aria-label="Lista de músicas"
         className="border-t border-line/70"
       >
@@ -315,17 +272,12 @@ export default function PreviewsPage() {
             {previewSongs.map((song, index) => {
               const active = currentSong?.id === song.id;
               const isFavorite = favoriteIds.includes(Number(song.id));
-              const menuOpen = openMenuSongId === song.id;
-              const menuId = `playlist-song-menu-${song.id}`;
               return (
                 <li key={song.id} className="border-b border-line/80 px-4 py-2.5 last:border-b-0">
                   <div className="flex min-h-11 items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => {
-                        setOpenMenuSongId(null);
-                        playTrack(previewSongs, index);
-                      }}
+                      onClick={() => playTrack(previewSongs, index)}
                       aria-label={`${active && isPlaying ? "Pausar" : "Reproduzir"} ${song.titulo}`}
                       aria-pressed={active && isPlaying}
                       className="flex min-w-0 flex-1 items-stretch gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
@@ -345,63 +297,10 @@ export default function PreviewsPage() {
                         ) : null}
                       </span>
                     </button>
-                    <div className="relative">
-                      <button
-                        type="button"
-                        aria-label={`Mais opções para ${song.titulo}`}
-                        aria-haspopup="menu"
-                        aria-expanded={menuOpen}
-                        aria-controls={menuOpen ? menuId : undefined}
-                        onClick={() => setOpenMenuSongId(menuOpen ? null : song.id)}
-                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                      >
-                        <MoreVerticalIcon />
-                      </button>
-                      {menuOpen ? (
-                        <div
-                          id={menuId}
-                          role="menu"
-                          className="absolute right-0 top-full z-30 mt-1 min-w-52 overflow-hidden rounded-xl border border-line bg-card py-1 shadow-xl"
-                        >
-                          <button
-                            type="button"
-                            role="menuitem"
-                            onClick={() => {
-                              toggleFavorite(song.id);
-                              setOpenMenuSongId(null);
-                            }}
-                            className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm text-ink hover:bg-paper focus-visible:outline-none focus-visible:bg-paper"
-                          >
-                            <FavoriteIcon favorite={isFavorite} />
-                            {isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos"}
-                          </button>
-                          <button
-                            type="button"
-                            role="menuitem"
-                            disabled
-                            aria-label={`Baixar ${song.titulo} — em breve`}
-                            title="Em breve"
-                            className="flex w-full cursor-not-allowed items-center gap-3 px-3 py-2.5 text-left text-sm text-ink-soft opacity-60"
-                          >
-                            <DownloadIcon />
-                            <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                              <span>Baixar</span>
-                              <span className="text-xs">Em breve</span>
-                            </span>
-                          </button>
-                          <Link
-                            to={`/musicas/${song.id}/info`}
-                            state={{ returnTo: "/previsualizacao" }}
-                            role="menuitem"
-                            onClick={() => setOpenMenuSongId(null)}
-                            className="flex items-center gap-3 px-3 py-2.5 text-sm text-ink hover:bg-paper focus-visible:outline-none focus-visible:bg-paper"
-                          >
-                            <InfoIcon />
-                            Informações da música
-                          </Link>
-                        </div>
-                      ) : null}
-                    </div>
+                    <FavoriteButton
+                      favorite={isFavorite}
+                      onToggle={() => toggleFavorite(song.id)}
+                    />
                   </div>
                 </li>
               );
@@ -452,92 +351,6 @@ function PauseIcon() {
     <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="currentColor">
       <rect x="6" y="4" width="4.5" height="16" rx="1" />
       <rect x="13.5" y="4" width="4.5" height="16" rx="1" />
-    </svg>
-  );
-}
-
-function MoreVerticalIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="currentColor">
-      <circle cx="12" cy="5" r="1.7" />
-      <circle cx="12" cy="12" r="1.7" />
-      <circle cx="12" cy="19" r="1.7" />
-    </svg>
-  );
-}
-
-function DownloadIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 3v12" />
-      <path d="m7 10 5 5 5-5" />
-      <path d="M5 20h14" />
-    </svg>
-  );
-}
-
-function BackgroundAudioIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 14v-2a9 9 0 0 1 18 0v2" />
-      <rect x="3" y="12" width="4" height="7" rx="2" />
-      <rect x="17" y="12" width="4" height="7" rx="2" />
-      <path d="M12 17v2a2 2 0 0 0 2 2h1" />
-      <circle cx="16.5" cy="21" r="1" />
-    </svg>
-  );
-}
-
-function FavoriteIcon({ favorite }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-4 w-4 shrink-0"
-      fill={favorite ? "currentColor" : "none"}
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
-    </svg>
-  );
-}
-
-function InfoIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5" />
-      <path d="M12 8h.01" />
     </svg>
   );
 }

@@ -1,7 +1,6 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import InstallAppSettings from "@/components/InstallAppSettings.jsx";
 import { BETA_FEATURES, useBetaFeatures } from "@/lib/betaFeatures.js";
-import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
 import {
   ACCENT_OPTIONS,
@@ -20,7 +19,6 @@ import {
 const SECTIONS = [
   { id: "geral", label: "Geral", description: "Instalação, acesso e menu Versões", color: "text-violet-500" },
   { id: "temas", label: "Temas", description: "Aparência, cores e acessibilidade", color: "text-voice-women" },
-  { id: "reproducao", label: "Reprodução", description: "Áudio em segundo plano", color: "text-emerald-500" },
   { id: "beta", label: "Funcionalidades Beta", description: "Ative e escolha funcionalidades em teste", color: "text-amber-400" },
 ];
 
@@ -95,12 +93,6 @@ function SectionIcon({ id }) {
           <circle cx="17" cy="10" r=".8" />
         </>
       ) : null}
-      {id === "reproducao" ? (
-        <>
-          <circle cx="12" cy="12" r="9" />
-          <path d="m10 8 6 4-6 4V8Z" />
-        </>
-      ) : null}
       {id === "beta" ? (
         <>
           <path d="M9 3h6M10 3v6l-5 8.5A2.3 2.3 0 0 0 7 21h10a2.3 2.3 0 0 0 2-3.5L14 9V3M7.5 16h9" />
@@ -122,7 +114,6 @@ export function SettingsDetailPage() {
       <div className="space-y-5 px-4 py-4">
         {section === "geral" ? <GeneralSettings /> : null}
         {section === "temas" ? <><AppearanceSettings /><AccessibilitySettings /></> : null}
-        {section === "reproducao" ? <PlaybackSettings /> : null}
         {section === "beta" ? <BetaSettings /> : null}
       </div>
     </>
@@ -221,15 +212,6 @@ function AccessibilitySettings() {
       <SwitchRow label="Alto contraste" description="Texto e bordas mais fortes para facilitar a leitura" checked={highContrast} onChange={setHighContrast} />
       <SwitchRow label="Modo de leitura" description="Tom âmbar que reduz a luz azul da tela" checked={readingMode} onChange={setReadingMode} />
       <SwitchRow label="Modo monocromático" description="Exibe todo o aplicativo em tons de cinza" checked={monochrome} onChange={setMonochrome} />
-    </section>
-  );
-}
-
-function PlaybackSettings() {
-  const { continueInBackground, setContinueInBackground } = useMusicPlayer();
-  return (
-    <section>
-      <SwitchRow label="Continuar tocando em segundo plano" description="Nas Playlists, mantém a música tocando com o app minimizado ou a tela bloqueada." checked={continueInBackground} onChange={setContinueInBackground} />
     </section>
   );
 }
