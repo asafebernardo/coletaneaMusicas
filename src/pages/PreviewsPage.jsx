@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { getCoverUrl, useSongCatalog } from "@/api/songs.js";
 import AlbumCover from "@/components/AlbumCover.jsx";
-import BetaBadge from "@/components/BetaBadge.jsx";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MiniPlayer, { PauseIcon, PlayIcon } from "@/components/MiniPlayer.jsx";
 import { filterSongs, getSongPerformer } from "@/lib/songs.js";
@@ -19,8 +18,6 @@ import {
 const appLogo = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
 export default function PreviewsPage() {
-  const { state } = useLocation();
-  const returnToHome = state?.returnTo === "/";
   const offlineAudio = useOfflineAudioStatus();
   const showOfflineStatus = isStandaloneMode();
   const { songs, status, error } = useSongCatalog();
@@ -108,8 +105,8 @@ export default function PreviewsPage() {
     <>
       <header ref={headerRef} className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
         <Link
-          to={returnToHome ? "/" : "/mais"}
-          aria-label={returnToHome ? "Voltar à home" : "Voltar para Mais+"}
+          to="/"
+          aria-label="Voltar para Louvor"
           className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
         >
           <span aria-hidden className="text-xl leading-none">
@@ -120,7 +117,6 @@ export default function PreviewsPage() {
           <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
             Playlists
           </h1>
-          <BetaBadge />
         </div>
         <button
           type="button"

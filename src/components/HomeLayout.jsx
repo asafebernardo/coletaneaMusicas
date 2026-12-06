@@ -14,7 +14,6 @@ const MORE_PATHS = new Set([
   "/categorias",
   "/compartilhamento",
   "/favoritos",
-  "/previsualizacao",
   "/sobre",
   "/versoes",
   "/configuracoes",
@@ -50,6 +49,7 @@ export default function HomeLayout() {
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
+  const isPlaylistActive = pathname === "/previsualizacao";
   const isMoreActive = MORE_PATHS.has(pathname) ||
     pathname.startsWith("/categorias/") || pathname.startsWith("/admin/") ||
     pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/");
@@ -81,7 +81,7 @@ export default function HomeLayout() {
         <nav
           aria-label="Navegação principal"
           data-accent={accent}
-          className="grid shrink-0 grid-cols-2 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+          className="grid shrink-0 grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <NavLink
             to="/"
@@ -92,6 +92,15 @@ export default function HomeLayout() {
           >
             <PraiseIcon />
             Louvor
+          </NavLink>
+          <NavLink
+            to="/previsualizacao"
+            className={() => `${barItem} ${isPlaylistActive ? barOn : barOff}`}
+            style={() => (isPlaylistActive ? { color: activeColor } : undefined)}
+            aria-label="Playlists"
+          >
+            <PlaylistIcon />
+            Playlists
           </NavLink>
           <NavLink
             to="/mais"
@@ -144,6 +153,24 @@ function MoreIcon() {
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
       <path d="M17.5 14v7" />
       <path d="M14 17.5h7" />
+    </svg>
+  );
+}
+
+function PlaylistIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 6h9M4 11h7M4 16h6" />
+      <path d="m16 13 5 3-5 3z" />
     </svg>
   );
 }

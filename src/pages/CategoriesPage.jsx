@@ -22,14 +22,6 @@ const MORE_OPTIONS = [
     beta: true,
   },
   {
-    id: "compartilhamento",
-    label: "Compartilhamento",
-    description: "Compartilhe o app, favoritos e configurações",
-    to: "/compartilhamento",
-    icon: ShareIcon,
-    beta: true,
-  },
-  {
     id: "configuracoes",
     label: "Configurações",
     description: "Tema e cores do aplicativo",
@@ -51,14 +43,6 @@ const MORE_OPTIONS = [
     icon: InfoIcon,
   },
   {
-    id: "previsualizacao",
-    label: "Playlists",
-    description: "Músicas para ouvir e conhecer as melodias",
-    to: "/previsualizacao",
-    icon: MusicIcon,
-    beta: true,
-  },
-  {
     id: "temas",
     label: "Temas",
     description: "Organize músicas em listas próprias",
@@ -78,11 +62,9 @@ const MORE_OPTIONS = [
 const ICON_COLORS = {
   admin: "text-danger",
   categorias: "text-pine",
-  compartilhamento: "text-cyan-500",
   configuracoes: "text-violet-500",
   favoritos: "text-amber-400",
   informacoes: "text-voice-men",
-  previsualizacao: "text-voice-women",
   temas: "text-orange-500",
   versoes: "text-emerald-500",
 };
@@ -172,26 +154,6 @@ function CollectionIcon() {
   );
 }
 
-function ShareIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
-    </svg>
-  );
-}
-
 function InfoIcon() {
   return (
     <svg
@@ -242,25 +204,6 @@ function StarIcon() {
       strokeLinejoin="round"
     >
       <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
-    </svg>
-  );
-}
-
-function MusicIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
     </svg>
   );
 }

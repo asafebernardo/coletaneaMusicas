@@ -337,6 +337,10 @@ textarea {
   animation: view-fade 180ms ease-out both;
 }
 
+.share-qr-dialog[open] {
+  animation: view-fade 180ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter > :not(header),
   .song-enter > :not(header),
@@ -347,7 +351,8 @@ textarea {
   .page-back > :not(header),
   .drop-in,
   .menu-pop,
-  .view-fade {
+  .view-fade,
+  .share-qr-dialog[open] {
     animation: none;
   }
 }

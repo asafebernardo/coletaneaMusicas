@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { QRCodeSVG } from "qrcode.react";
 import { useSongCatalog } from "@/api/songs.js";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
@@ -19,6 +20,7 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
   const [showSearch, setShowSearch] = useState(false);
   const { songs, status, error } = useSongCatalog();
   const searchInputRef = useRef(null);
+  const shareDialogRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { visible: showCredits, error: creditsError } = useCreditsPreference();
 
@@ -54,6 +56,18 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
             {mode === "letras" ? "Letras" : mode === "vozes" ? "Vozes" : "Coletânea de Louvor"}
           </h1>
         </div>
+        {!mode ? (
+          <button
+            type="button"
+            onClick={() => shareDialogRef.current?.showModal()}
+            aria-label="Compartilhar aplicativo"
+            title="Compartilhar aplicativo"
+            aria-haspopup="dialog"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
+          >
+            <ShareIcon />
+          </button>
+        ) : null}
         <button
           type="button"
           onClick={toggleSearch}
@@ -68,6 +82,42 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
           <SearchIcon />
         </button>
       </header>
+
+      {!mode ? (
+        <dialog
+          ref={shareDialogRef}
+          aria-labelledby="share-qr-title"
+          aria-describedby="share-qr-tip"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) event.currentTarget.close();
+          }}
+          className="share-qr-dialog m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card p-4 pt-1 text-ink shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
+        >
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="share-qr-title" className="text-sm font-semibold">Compartilhar aplicativo</h2>
+            <button
+              type="button"
+              onClick={() => shareDialogRef.current?.close()}
+              aria-label="Fechar QR Code"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-xl text-ink-soft hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+            >
+              <span aria-hidden>×</span>
+            </button>
+          </div>
+          <div className="rounded-xl bg-white p-3">
+            <QRCodeSVG
+              value={new URL(import.meta.env.BASE_URL || "/", `${window.location.origin}/`).href}
+              size={320}
+              style={{ width: "min(75vw, 55dvh, 320px)", height: "auto" }}
+              marginSize={4}
+              title="QR Code para abrir o aplicativo"
+            />
+          </div>
+          <p id="share-qr-tip" className="mt-3 max-w-[320px] text-center text-xs text-ink-soft">
+            Aponte a câmera de outro celular para abrir o aplicativo.
+          </p>
+        </dialog>
+      ) : null}
 
       {showSearch ? (
         <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
@@ -168,6 +218,26 @@ function LyricExcerpt({ song, query }) {
       <span className="font-medium text-ink">{excerpt.match}</span>
       {excerpt.after}
     </p>
+  );
+}
+
+function ShareIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="18" cy="5" r="3" />
+      <circle cx="6" cy="12" r="3" />
+      <circle cx="18" cy="19" r="3" />
+      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
+    </svg>
   );
 }
 

@@ -17,29 +17,38 @@ function storage(initial = {}) {
   };
 }
 
-test("beta e Playlists vêm ativados e Categorias desativado sem preferências salvas", () => {
+test("funcionalidades beta vêm desativadas sem preferências salvas", () => {
   const data = storage();
   assert.deepEqual(readBetaPreferences(data), {
     visible: true,
-    features: { categorias: false, compartilhamento: false, previsualizacao: true, temas: false },
+    features: { categorias: false, temas: false },
   });
-  writeBetaFeature(data, "previsualizacao", false);
-  assert.equal(readBetaPreferences(data).visible, true);
-  assert.equal(readBetaPreferences(data).features.previsualizacao, false);
   writeBetaFeature(data, "temas", true);
   assert.deepEqual(readBetaPreferences(data).features, {
-    categorias: false, compartilhamento: false, previsualizacao: false, temas: true,
+    categorias: false, temas: true,
   });
+});
+
+test("ignora preferências antigas de beta para Playlists e Compartilhamento", () => {
+  const data = storage({
+    [BETA_FEATURES_KEY]: "1",
+    [BETA_SELECTION_KEY]: '{"previsualizacao":true,"compartilhamento":true,"temas":true}',
+  });
+  assert.deepEqual(readBetaPreferences(data).features, {
+    categorias: false, temas: true,
+  });
+  writeBetaFeature(data, "temas", false);
+  assert.equal(data.getItem(BETA_SELECTION_KEY), '{"categorias":false,"temas":false}');
 });
 
 test("preferências anteriores e funcionalidades individuais são preservadas", () => {
   const data = storage({ [BETA_FEATURES_KEY]: "1" });
   assert.deepEqual(readBetaPreferences(data).features, {
-    categorias: false, compartilhamento: false, previsualizacao: false, temas: false,
+    categorias: false, temas: false,
   });
   writeBetaFeature(data, "temas", true);
   assert.deepEqual(readBetaPreferences(data).features, {
-    categorias: false, compartilhamento: false, previsualizacao: false, temas: true,
+    categorias: false, temas: true,
   });
   writeBetaFeature(data, "temas", false);
   assert.equal(readBetaPreferences(data).features.temas, false);
@@ -50,13 +59,12 @@ test("desativar e reativar o beta geral zera as opções individuais", () => {
   assert.throws(() => writeBetaFeature(data, "temas", true));
   writeBetaVisibility(data, true);
   writeBetaFeature(data, "temas", true);
-  writeBetaFeature(data, "previsualizacao", true);
   writeBetaVisibility(data, false);
   assert.equal(readBetaPreferences(data).visible, false);
   assert.throws(() => writeBetaFeature(data, "temas", true));
   writeBetaVisibility(data, true);
   assert.deepEqual(readBetaPreferences(data).features, {
-    categorias: false, compartilhamento: false, previsualizacao: false, temas: false,
+    categorias: false, temas: false,
   });
 });
 

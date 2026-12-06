@@ -4,10 +4,9 @@ export const BETA_FEATURES_KEY = "coletanea-show-beta-features";
 export const BETA_SELECTION_KEY = "coletanea-beta-selection";
 export const BETA_FEATURES = [
   { id: "categorias", label: "Categorias", description: "Encontre músicas por autor, álbum ou ano." },
-  { id: "compartilhamento", label: "Compartilhamento", description: "Envie o aplicativo e compartilhe favoritos e configurações." },
-  { id: "previsualizacao", label: "Playlists", description: "Ouça as músicas e suas melodias." },
   { id: "temas", label: "Temas", description: "Organize músicas em listas próprias." },
 ];
+const RETIRED_BETA_FEATURES = new Set(["previsualizacao", "compartilhamento"]);
 
 export const ADMIN_PLACEHOLDER_FEATURES = [
   { id: "projecao", label: "Projeção" },
@@ -21,7 +20,8 @@ export function parseBetaSelection(value) {
   const parsed = value === null ? {} : JSON.parse(value);
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) ||
       Object.entries(parsed).some(([id, enabled]) =>
-        !BETA_FEATURES.some((feature) => feature.id === id) || typeof enabled !== "boolean")) {
+        (!RETIRED_BETA_FEATURES.has(id) && !BETA_FEATURES.some((feature) => feature.id === id)) ||
+        typeof enabled !== "boolean")) {
     throw new Error("Preferências beta inválidas.");
   }
   return Object.fromEntries(BETA_FEATURES.map(({ id }) => [id, parsed[id] === true]));
@@ -33,7 +33,7 @@ export function readBetaPreferences(storage) {
   return {
     visible: visibility === null || visibility === "1",
     features: parseBetaSelection(
-      visibility === null && selection === null ? '{"previsualizacao":true}' : selection,
+      selection,
     ),
   };
 }

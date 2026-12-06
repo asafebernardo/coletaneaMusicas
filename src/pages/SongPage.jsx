@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { deleteSong, getSong, messageForSongError } from "@/api/songs.js";
 import FavoriteButton from "@/components/FavoriteButton.jsx";

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
-import { useBetaFeatures } from "@/lib/betaFeatures.js";
 
 const options = [
   { id: "letras", label: "Letras", description: "Consulte as letras dos louvores.", to: "/catalogo/letras" },
@@ -10,9 +9,6 @@ const options = [
 ];
 
 export default function ExperimentalHomePage() {
-  const { visible, features, error } = useBetaFeatures();
-  const playlistAvailable = visible && features.previsualizacao;
-
   return (
     <main className="px-4 pb-6 pt-5">
       <div className="text-center">
@@ -25,10 +21,9 @@ export default function ExperimentalHomePage() {
         <p className="mt-1 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
         <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{APP_DESCRIPTION.introducao}</p>
       </div>
-      {error ? <p role="alert" className="mt-4 text-sm text-danger">{error}</p> : null}
       <nav aria-label="Acessos da home" className="mt-5 grid grid-cols-2 gap-3">
         {options.map((option) => {
-          const unavailable = option.unavailable || (option.id === "playlists" && !playlistAvailable ? "Desativado nas configurações beta" : "");
+          const unavailable = option.unavailable;
           const content = (
             <>
               <HomeIcon id={option.id} />
@@ -43,7 +38,7 @@ export default function ExperimentalHomePage() {
               {content}
             </button>
           ) : (
-            <Link key={option.id} to={option.to} state={option.id === "playlists" ? { returnTo: "/" } : undefined} className={`${className} hover:bg-card`}>
+            <Link key={option.id} to={option.to} className={`${className} hover:bg-card`}>
               {content}
             </Link>
           );

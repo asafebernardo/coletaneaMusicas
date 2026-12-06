@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSong, messageForSongError } from "@/api/songs.js";
-import FavoriteButton from "@/components/FavoriteButton.jsx";
 import SongDetailsFull from "@/components/SongDetails.jsx";
-import SongPreview, { SongPreviewToggle } from "@/components/SongPreview.jsx";
+import SongPreview from "@/components/SongPreview.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
-import { useFavorites } from "@/lib/favorites.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 
 export default function SongInfoPage() {
@@ -20,9 +18,7 @@ export default function SongInfoPage() {
   const [error, setError] = useState("");
   const [leaving, setLeaving] = useState(false);
   const leaveTimeout = useRef(null);
-  const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { currentSong, playbackError } = useMusicPlayer();
-  const isFavorite = favoriteIds.includes(Number(song?.id));
 
   useEffect(() => () => window.clearTimeout(leaveTimeout.current), []);
 
@@ -84,25 +80,12 @@ export default function SongInfoPage() {
               Informações da música
             </h1>
           </div>
-          <SongPreviewToggle song={song} />
-          {song ? (
-            <FavoriteButton
-              variant="header"
-              favorite={isFavorite}
-              onToggle={() => toggleFavorite(song.id)}
-            />
-          ) : null}
         </div>
       </header>
 
       <SongPreview song={song} />
 
       <SongScroll>
-        {favoriteError ? (
-          <p role="alert" className="px-4 pt-3 text-sm text-danger">
-            {favoriteError}
-          </p>
-        ) : null}
         {song && currentSong?.id === song.id && playbackError ? (
           <p role="alert" className="px-4 pt-3 text-sm text-danger">{playbackError}</p>
         ) : null}
