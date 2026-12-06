@@ -184,7 +184,7 @@ export default defineConfig(({ mode }) => {
   const versionDate = `${dd}.${mm}.${yy}`;
 
   return {
-    base: env.VITE_BASE || defaultBase,
+    base: env.VITE_BASE || "./",
     define: {
       __APP_VERSION_DATE__: JSON.stringify(versionDate),
     },
