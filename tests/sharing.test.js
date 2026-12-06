@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { createSharedData, importSharedData, validateSharedData } from "../src/lib/sharing.js";
+import { readCreditsVisibility, SHOW_CREDITS_KEY } from "../src/lib/creditsPreference.js";
+import { readVersionsVisibility, SHOW_VERSIONS_KEY } from "../src/lib/versionsPreference.js";
+import { MENU_SIZE_KEY, readMenuSize } from "../src/lib/menuSize.js";
 
 function storage(initial = {}) {
   const values = new Map(Object.entries(initial));
@@ -112,6 +115,9 @@ test("compartilha seleção beta e arquivos antigos com controle geral não ativ
 });
 
 test("compartilha a visibilidade de Versões e preserva a preferência ao importar arquivo antigo", () => {
+  assert.equal(readVersionsVisibility(storage()), false);
+  assert.equal(readVersionsVisibility(storage({ [SHOW_VERSIONS_KEY]: "0" })), false);
+  assert.equal(readVersionsVisibility(storage({ [SHOW_VERSIONS_KEY]: "1" })), true);
   const backup = createSharedData(storage({ "coletanea-show-versions": "0" }));
   const target = storage();
   importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
@@ -124,6 +130,43 @@ test("compartilha a visibilidade de Versões e preserva a preferência ao import
   target.setItem("coletanea-show-versions", "1");
   importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
   assert.equal(target.getItem("coletanea-show-versions"), "1");
+});
+
+test("autor e banda começam ocultos e a preferência é compartilhada sem alterar importações antigas", () => {
+  const source = storage();
+  assert.equal(readCreditsVisibility(source), false);
+  source.setItem(SHOW_CREDITS_KEY, "1");
+  assert.equal(readCreditsVisibility(source), true);
+
+  const backup = createSharedData(source);
+  const target = storage();
+  importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
+  assert.equal(readCreditsVisibility(target), true);
+  assert.throws(() => validateSharedData({
+    ...backup,
+    settings: { ...backup.settings, [SHOW_CREDITS_KEY]: "inválido" },
+  }));
+  delete backup.settings[SHOW_CREDITS_KEY];
+  importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
+  assert.equal(readCreditsVisibility(target), true);
+  target.setItem(SHOW_CREDITS_KEY, "0");
+  assert.equal(readCreditsVisibility(target), false);
+});
+
+test("tamanho dos menus usa padrão, é compartilhado e preserva escolhas ao importar arquivo antigo", () => {
+  assert.equal(readMenuSize(storage()), "normal");
+  assert.throws(() => readMenuSize(storage({ [MENU_SIZE_KEY]: "inválido" })));
+  const backup = createSharedData(storage({ [MENU_SIZE_KEY]: "extra-large" }));
+  const target = storage();
+  importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
+  assert.equal(readMenuSize(target), "extra-large");
+  assert.throws(() => validateSharedData({
+    ...backup,
+    settings: { ...backup.settings, [MENU_SIZE_KEY]: "inválido" },
+  }));
+  delete backup.settings[MENU_SIZE_KEY];
+  importSharedData(target, backup, { favoritesMode: "skip", importSettings: true });
+  assert.equal(readMenuSize(target), "extra-large");
 });
 
 test("ignora a antiga preferência de reprodução em segundo plano", () => {

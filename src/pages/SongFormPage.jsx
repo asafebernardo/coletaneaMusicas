@@ -5,10 +5,8 @@ import {
   getAudioUrl,
   getCoverUrl,
   getSong,
-  listCategories,
   messageForSongError,
   updateSong,
-  useSongCatalog,
 } from "@/api/songs.js";
 import AlbumCover from "@/components/AlbumCover.jsx";
 import ChordEditor from "@/components/ChordEditor.jsx";
@@ -16,17 +14,16 @@ import { splitLyrics } from "@/components/Lyrics.jsx";
 import LyricEditor from "@/components/LyricEditor.jsx";
 import VocalArrangementEditor from "@/components/VocalArrangementEditor.jsx";
 import { packChordLines, syncChordLines } from "@/lib/chords.js";
-import { categoryOptions } from "@/lib/categories.js";
-import { fold } from "@/lib/songs.js";
+import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 import { buildFullSongLyrics, hasMarkedVoices, packLyrics } from "@/lib/voices.js";
 
 const emptyForm = {
   titulo: "",
-  compositor: "",
   autor: "",
-  interprete: "",
+  grupo: "",
   album: "",
   ano: "",
+  anoPrevia: "",
   observacoes: "",
   audioArquivo: "",
   audioNome: "",
@@ -80,11 +77,11 @@ function fieldsFromSong(song) {
 
   return {
     titulo: song.titulo || "",
-    compositor: song.compositor || "",
-    autor: song.autor || "",
-    interprete: song.interprete || "",
+    autor: getSongLyricAuthor(song),
+    grupo: getSongPerformer(song),
     album: song.album || "",
     ano: song.ano || "",
+    anoPrevia: song.anoPrevia || "",
     observacoes: song.observacoes || "",
     audioArquivo: song.audioArquivo || "",
     audioNome: song.audioNome || "",
@@ -149,22 +146,8 @@ export default function SongFormPage() {
   const [status, setStatus] = useState(editing ? "loading" : "ready");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
-  const [registeredCategories, setRegisteredCategories] = useState(null);
-  const [categoriesError, setCategoriesError] = useState("");
-  const { songs: catalogSongs, status: catalogStatus, error: catalogError } = useSongCatalog();
   const audioInputRef = useRef(null);
   const coverInputRef = useRef(null);
-
-  useEffect(() => {
-    let active = true;
-    listCategories().then((categories) => {
-      if (active) setRegisteredCategories(categories);
-    }).catch((err) => {
-      console.error("Falha ao carregar cadastros:", err);
-      if (active) setCategoriesError("Não foi possível carregar as opções cadastradas.");
-    });
-    return () => { active = false; };
-  }, []);
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -193,15 +176,6 @@ export default function SongFormPage() {
   const setField = (field) => (event) => {
     setForm((current) => ({ ...current, [field]: event.target.value }));
   };
-
-  const options = registeredCategories ? categoryOptions(catalogSongs, registeredCategories) : null;
-  const categoriesReady = Boolean(options) && catalogStatus === "ready";
-  const fieldOptions = options ? {
-    autor: options.autores,
-    compositor: options.compositores,
-    album: options.albuns.filter((item) => fold(item.compositor) === fold(form.compositor)).map((item) => item.nome),
-    ano: options.anos,
-  } : { autor: [], compositor: [], album: [], ano: [] };
 
   const updateLyricsPart = (updates) => {
     setForm((current) => ({ ...current, ...updates }));
@@ -327,11 +301,11 @@ export default function SongFormPage() {
 
     const payload = {
       titulo: form.titulo.trim(),
-      compositor: form.compositor,
       autor: form.autor,
-      interprete: form.interprete,
+      grupo: form.grupo,
       album: form.album,
       ano: form.ano,
+      anoPrevia: form.anoPrevia,
       observacoes: form.observacoes,
       audioDataUrl: form.audioDataUrl || undefined,
       audioNome: form.audioNome || undefined,
@@ -555,44 +529,70 @@ export default function SongFormPage() {
 
                 <fieldset className="space-y-3 rounded-xl border border-line p-3">
                   <legend className="px-1 text-xs font-medium text-ink-soft">
-                    Dados da música
+                    Letra e composição
                   </legend>
-                  {categoriesError || catalogError ? <p role="alert" className="text-sm text-danger">{categoriesError || catalogError}</p> : null}
                   {[
-                    ["compositor", "Compositor"],
-                    ["autor", "Autor da letra"],
-                    ["album", "Álbum"],
-                    ["ano", "Ano de lançamento"],
-                  ].map(([field, label]) => (
+                    {
+                      field: "autor",
+                      label: "Autor da letra",
+                      description: "Quem escreveu a letra da música.",
+                    },
+                    {
+                      field: "ano",
+                      label: "Ano",
+                      description: "Ano em que a música foi lançada.",
+                    },
+                  ].map(({ field, label, description }) => (
                     <label key={field} className="block space-y-1.5">
                       <span className="text-xs font-medium text-ink-soft">{label}</span>
-                      <select
-                        className="h-11 w-full rounded-xl border border-line bg-paper px-3 text-ink outline-none ring-pine focus:ring-2 disabled:opacity-60"
+                      <input
+                        className="h-11 w-full rounded-xl border border-line bg-paper px-3 text-ink outline-none ring-pine focus:ring-2"
                         value={form[field]}
-                        disabled={!categoriesReady}
-                        onChange={field === "compositor" ? (event) => {
-                          const compositor = event.target.value;
-                          setForm((current) => ({
-                            ...current,
-                            compositor,
-                            album: fold(current.compositor) === fold(compositor) ? current.album : "",
-                          }));
-                        } : setField(field)}
-                      >
-                        <option value="">Não informado</option>
-                        {form[field] && !fieldOptions[field].includes(form[field]) ? <option value={form[field]}>{form[field]}</option> : null}
-                        {fieldOptions[field].map((item) => <option key={item} value={item}>{item}</option>)}
-                      </select>
+                        onChange={setField(field)}
+                        maxLength={field === "ano" ? 4 : 200}
+                        inputMode={field === "ano" ? "numeric" : undefined}
+                        placeholder={`Informe ${label.toLocaleLowerCase("pt-BR")}`}
+                        aria-describedby={`song-${field}-description`}
+                      />
+                      <span id={`song-${field}-description`} className="block text-xs text-ink-soft">
+                        {description}
+                      </span>
                     </label>
                   ))}
-                  <p className="text-xs text-ink-soft">Cadastre novas opções em Admin &gt; Cadastro de categorias.</p>
+                  <p className="text-xs text-ink-soft">Esses dados podem ser preenchidos livremente, sem cadastro prévio de opções.</p>
+                </fieldset>
+                <fieldset className="space-y-3 rounded-xl border border-line p-3">
+                  <legend className="px-1 text-xs font-medium text-ink-soft">
+                    Gravação e prévia
+                  </legend>
                   <label className="block space-y-1.5">
-                    <span className="text-xs font-medium text-ink-soft">Intérprete</span>
+                    <span className="text-xs font-medium text-ink-soft">Grupo/Banda</span>
                     <WrapField
-                      placeholder="Quem canta na gravação"
-                      value={form.interprete}
-                      onChange={setField("interprete")}
+                      placeholder="Nome do grupo, banda ou cantor"
+                      value={form.grupo}
+                      onChange={setField("grupo")}
                       maxLength={200}
+                    />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-ink-soft">Álbum do grupo/banda</span>
+                    <WrapField
+                      placeholder="Álbum em que o grupo, banda ou cantor lançou a gravação"
+                      value={form.album}
+                      onChange={setField("album")}
+                      maxLength={200}
+                    />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-xs font-medium text-ink-soft">Ano da prévia</span>
+                    <input
+                      className="h-11 w-full rounded-xl border border-line bg-paper px-3 text-ink outline-none ring-pine focus:ring-2"
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={form.anoPrevia}
+                      onChange={setField("anoPrevia")}
+                      placeholder="Informe o ano da gravação"
                     />
                   </label>
                   <label className="block space-y-1.5">
@@ -606,10 +606,9 @@ export default function SongFormPage() {
                       maxLength={1000}
                     />
                   </label>
-                </fieldset>
 
                 <div className="space-y-2 rounded-xl border border-line p-3">
-                  <span className="block text-xs font-medium text-ink-soft">Capa do álbum</span>
+                  <span className="block text-xs font-medium text-ink-soft">Capa do álbum do grupo/banda</span>
                   <div className="flex items-center gap-3">
                     <AlbumCover
                       src={
@@ -669,7 +668,7 @@ export default function SongFormPage() {
 
                 <div className="space-y-1.5">
                   <span className="block text-xs font-medium text-ink-soft">
-                    Demonstração (MP3 / MPEG / Áudio)
+                    Prévia da música (MP3 / MPEG / Áudio)
                   </span>
                   <input
                     ref={audioInputRef}
@@ -718,6 +717,7 @@ export default function SongFormPage() {
                     </button>
                   )}
                 </div>
+                </fieldset>
               </div>
             )}
           </div>

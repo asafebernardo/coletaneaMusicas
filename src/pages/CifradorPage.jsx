@@ -43,7 +43,7 @@ export default function CifradorPage() {
               </span>
               <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
               <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                <span className="block min-w-0 flex-1 truncate text-[15px] font-medium text-ink">
+                <span className="block min-w-0 flex-1 truncate text-[0.9375rem] font-medium text-ink">
                   {option.label}
                 </span>
                 <span aria-hidden className="text-lg leading-none text-ink-soft">

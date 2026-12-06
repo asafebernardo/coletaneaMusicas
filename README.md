@@ -46,11 +46,19 @@ Depois do download, as prévias podem ser reproduzidas sem conexão no mesmo nav
 
 Categorias, Compartilhamento, Playlists e Temas são funcionalidades beta. Por padrão, o controle geral e Playlists vêm ativados; Categorias, Compartilhamento e Temas ficam desativados. Em Configurações > Funcionalidades Beta, é possível alterar essas escolhas. Desativar o controle geral desativa também todas as opções individuais. Preferências já salvas são preservadas. Temas permite organizar músicas em listas próprias, salvas apenas no dispositivo.
 
-Em Mais+ > Categorias, consulte as músicas agrupadas por autor da letra, compositor, álbum ou ano de lançamento. Músicas sem o dado correspondente não aparecem nessa categoria. No Admin > Cadastro de categorias, cadastre opções para o formulário das músicas; cada álbum é vinculado a um compositor e a seleção é filtrada pelo compositor escolhido. Dados já presentes nas músicas também ficam disponíveis. Os cadastros administrativos são salvos em `data/categories.json`, e os vínculos são salvos nas próprias músicas.
+Em Mais+ > Categorias, consulte as músicas agrupadas por autor, álbum ou ano de lançamento. Músicas sem o dado correspondente não aparecem nessa categoria. No cadastro da música, autor, álbum e ano de lançamento são campos livres, sem necessidade de cadastrar opções antes. Admin > Cadastro de categorias continua disponível para administrar autores, álbuns e anos; os cadastros administrativos são salvos em `data/categories.json`, e os dados de cada música são salvos nela própria.
 
-Em Mais+ > Playlists, o player oferece capa, controles de faixa e reprodução automática. O áudio continua ao navegar com o aplicativo aberto. Ao minimizá-lo, continua apenas na tela da letra ou de Playlists; nas demais telas, é pausado. Os controles da letra e das Playlists compartilham a posição da música atual; ao voltar das informações, o player da letra mantém seu estado aberto ou fechado. Em dispositivos compatíveis, os controles de mídia do sistema também permitem controlar a reprodução. Ao fechar o aplicativo, a reprodução termina. A reprodução em segundo plano depende do suporte do navegador e do sistema operacional. Administradores podem enviar capas JPG, PNG ou WebP no formulário da música; elas são centralizadas e recortadas em formato quadrado.
+Em Mais+ > Playlists, o player oferece capa, controles de faixa e reprodução automática. Ao sair de Playlists para outra tela, o áudio é pausado. Ao minimizar o aplicativo, o áudio continua nas telas da letra, informações da música e Playlists; nas demais telas, é pausado. A letra e as informações compartilham o player e sua posição, sem interromper a reprodução ao alternar entre elas. Em dispositivos compatíveis, os controles de mídia do sistema também permitem controlar a reprodução. Ao fechar o aplicativo, a reprodução termina. A reprodução em segundo plano depende do suporte do navegador e do sistema operacional. Administradores podem enviar capas JPG, PNG ou WebP no formulário da música; elas são centralizadas e recortadas em formato quadrado.
 
 A logo do aplicativo aparece no player das Playlists quando a música não tem capa cadastrada.
+
+Em Configurações > Geral, a opção “Exibir autor, banda e ano” controla o autor e o ano no catálogo e no cabeçalho da música, e a banda nas Playlists. Ela vem desativada por padrão; o álbum e as informações completas da música continuam disponíveis.
+
+Em Configurações > Temas > Acessibilidade, “Tamanho dos menus” amplia textos e controles do aplicativo. A letra mantém seu ajuste de tamanho independente. A escolha é salva no dispositivo e incluída no compartilhamento de configurações.
+
+Na administração local, Configurações do ADM oferece a home experimental, desativada por padrão e disponível somente em desenvolvimento ou localhost. Ela apresenta listas de Letras e Vozes, mantém Cifras como “Em breve” e respeita a configuração beta de Playlists. A escolha é local ao dispositivo e não altera a home publicada.
+
+O menu Admin também oferece páginas vazias para Projeção, Cifras, Notificações, Cronologia e Modo Admin, reservadas para funcionalidades futuras.
 
 A prévia iniciada na letra termina sem passar automaticamente para outra música. Na tela da letra, isso também se aplica à reprodução iniciada em Playlists.
 
@@ -64,7 +72,7 @@ Na mesma tela, baixe ou compartilhe um arquivo com favoritos e preferências. No
 
 ## Versões
 
-A versão atual e o histórico ficam em `src/data/releases.js` (do mais novo para o mais antigo). **Ao publicar uma nova versão, acrescente uma entrada no topo** com versão, data, título e notas: a primeira entrada é a versão exibida no app. O histórico também fica disponível em Mais+ > Versões; esse menu pode ser ocultado em Configurações > Geral e é exibido por padrão. As opções de acessibilidade ficam em Configurações > Temas.
+A versão atual e o histórico ficam em `src/data/releases.js` (do mais novo para o mais antigo). **Ao publicar uma nova versão, acrescente uma entrada no topo** com versão, data, título e notas: a primeira entrada é a versão exibida no app. O histórico também fica disponível em Mais+ > Versões; esse menu fica oculto por padrão e pode ser exibido em Configurações > Geral. As opções de acessibilidade ficam em Configurações > Temas.
 
 ## Integração futura
 

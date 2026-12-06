@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { canManageSongs } from "@/lib/songs.js";
+import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 
 const barItem =
-  "flex h-14 flex-col items-center justify-center gap-0.5 text-[11px] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine landscape-mobile:h-10 landscape-mobile:flex-row landscape-mobile:gap-1.5";
+  "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine landscape-mobile:h-10 landscape-mobile:flex-row landscape-mobile:gap-1.5";
 const barOn = "text-pine";
 const barOff = "text-ink-soft hover:text-ink";
 
@@ -32,6 +33,7 @@ function pageRank(pathname) {
 
 export default function HomeLayout() {
   const canManage = canManageSongs();
+  const { visible: experimentalHome } = useExperimentalHome();
   const { pathname, state } = useLocation();
   const rank = pageRank(pathname);
   const previousRank = useRef(rank);
@@ -62,7 +64,7 @@ export default function HomeLayout() {
       </div>
 
       <div className="relative shrink-0">
-        {canManage && isCatalog ? (
+        {canManage && isCatalog && !(experimentalHome && pathname === "/") ? (
           <div className="flex justify-end border-t border-line bg-card px-3 py-1">
             <div className="inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5">
               <Link

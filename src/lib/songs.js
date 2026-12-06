@@ -27,7 +27,7 @@ function compareTitles(a, b) {
 
 /** O número é a posição do título na coletânea, não um valor gravado na música. */
 export function withNumbers(songs) {
-  return [...songs]
+  return songs.map(normalizeSongCredits)
     .sort(compareTitles)
     .map((song, index) => ({ ...song, numero: index + 1 }));
 }
@@ -37,6 +37,29 @@ export function splitLabels(value) {
     .split(/[,;]/)
     .map((part) => part.trim())
     .filter(Boolean);
+}
+
+export function getSongAuthor(song) {
+  return getSongLyricAuthor(song);
+}
+
+export function getSongLyricAuthor(song) {
+  return String(song?.autor ?? "").trim() || String(song?.compositor ?? "").trim();
+}
+
+export function getSongPerformer(song) {
+  return String(song?.grupo ?? "").trim() || String(song?.interprete ?? "").trim();
+}
+
+export function normalizeSongCredits(song) {
+  const { compositor, interprete, ...next } = song;
+  if (!String(next.autor ?? "").trim() && String(compositor ?? "").trim()) {
+    next.autor = compositor;
+  }
+  if (!String(next.grupo ?? "").trim() && String(interprete ?? "").trim()) {
+    next.grupo = interprete;
+  }
+  return next;
 }
 
 export function groupSongs(songs, pick) {

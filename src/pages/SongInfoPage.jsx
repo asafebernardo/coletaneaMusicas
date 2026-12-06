@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSong, messageForSongError } from "@/api/songs.js";
+import FavoriteButton from "@/components/FavoriteButton.jsx";
 import SongDetailsFull from "@/components/SongDetails.jsx";
-import MarqueeText from "@/components/MarqueeText.jsx";
+import SongPreview, { SongPreviewToggle } from "@/components/SongPreview.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
+import { useFavorites } from "@/lib/favorites.js";
+import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 
 export default function SongInfoPage() {
   const { id } = useParams();
@@ -17,6 +20,9 @@ export default function SongInfoPage() {
   const [error, setError] = useState("");
   const [leaving, setLeaving] = useState(false);
   const leaveTimeout = useRef(null);
+  const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
+  const { currentSong, playbackError } = useMusicPlayer();
+  const isFavorite = favoriteIds.includes(Number(song?.id));
 
   useEffect(() => () => window.clearTimeout(leaveTimeout.current), []);
 
@@ -54,7 +60,7 @@ export default function SongInfoPage() {
     event.preventDefault();
     setLeaving(true);
     leaveTimeout.current = window.setTimeout(() => navigate(`/musicas/${numericId}`, {
-      state: { categoryReturn: location.state?.categoryReturn },
+      state: { categoryReturn: location.state?.categoryReturn, viewMode: location.state?.viewMode },
     }), 200);
   };
 
@@ -64,7 +70,7 @@ export default function SongInfoPage() {
         <div className="flex w-full items-center gap-1">
           <Link
             to={returnToPlaylist ? "/previsualizacao" : idOk ? `/musicas/${numericId}` : "/"}
-            state={{ categoryReturn: location.state?.categoryReturn }}
+            state={{ categoryReturn: location.state?.categoryReturn, viewMode: location.state?.viewMode }}
             onClick={returnToSong}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
             aria-label={returnToPlaylist ? "Voltar para Playlists" : "Voltar à música"}
@@ -74,27 +80,32 @@ export default function SongInfoPage() {
             </span>
           </Link>
           <div className="min-w-0 flex-1 px-1">
-            {song ? (
-              <h1 className="flex min-h-6 min-w-0 items-stretch gap-3 text-white">
-                <span className="flex w-[3ch] shrink-0 items-center justify-end text-base font-semibold tabular-nums leading-tight">
-                  {String(song.numero).padStart(3, "0")}
-                </span>
-                <span aria-hidden className="w-px shrink-0 self-stretch bg-white/35" />
-                <span className="flex min-w-0 flex-1 items-center">
-                  <MarqueeText
-                    text={song.titulo}
-                    className="text-base font-semibold leading-tight"
-                  />
-                </span>
-              </h1>
-            ) : (
-              <h1 className="truncate text-base font-semibold text-white">Informações da música</h1>
-            )}
+            <h1 className="truncate text-base font-semibold text-white">
+              Informações da música
+            </h1>
           </div>
+          <SongPreviewToggle song={song} />
+          {song ? (
+            <FavoriteButton
+              variant="header"
+              favorite={isFavorite}
+              onToggle={() => toggleFavorite(song.id)}
+            />
+          ) : null}
         </div>
       </header>
 
+      <SongPreview song={song} />
+
       <SongScroll>
+        {favoriteError ? (
+          <p role="alert" className="px-4 pt-3 text-sm text-danger">
+            {favoriteError}
+          </p>
+        ) : null}
+        {song && currentSong?.id === song.id && playbackError ? (
+          <p role="alert" className="px-4 pt-3 text-sm text-danger">{playbackError}</p>
+        ) : null}
         {status === "loading" ? (
           <div className="space-y-3 p-4" aria-hidden>
             {Array.from({ length: 5 }, (_, index) => (

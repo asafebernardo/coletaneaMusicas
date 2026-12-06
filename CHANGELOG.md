@@ -2,6 +2,18 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.10.0 — 06/12/2026
+
+**Créditos, Playlists e acessibilidade**
+
+- Informações da música organizadas entre letra e gravação, com migração de créditos antigos para autor da letra e grupo/banda.
+- Prévia compartilhada entre letra e informações, sem interromper a reprodução ao alternar entre elas.
+- Playlists com capas, músicas com prévia pendente e miniplayer ao rolar.
+- Áudio pausado ao sair das Playlists e mantido ao minimizar nas telas de música, informações e Playlists.
+- Configuração para exibir autor, banda e ano; ajuste de tamanho dos menus e menu Versões oculto por padrão.
+- Home experimental opcional e páginas reservadas para funcionalidades futuras na administração local.
+- Atualizações de áudios, capas e informações do catálogo.
+
 ## 1.9.0 — 03/12/2026
 
 **Categorias e melhorias na reprodução**

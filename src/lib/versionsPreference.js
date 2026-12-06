@@ -2,12 +2,16 @@ import { useEffect, useState } from "react";
 
 export const SHOW_VERSIONS_KEY = "coletanea-show-versions";
 
+export function readVersionsVisibility(storage) {
+  return storage.getItem(SHOW_VERSIONS_KEY) === "1";
+}
+
 function readPreference() {
   try {
-    return { visible: localStorage.getItem(SHOW_VERSIONS_KEY) !== "0", error: "" };
+    return { visible: readVersionsVisibility(localStorage), error: "" };
   } catch (error) {
     console.error("Falha ao ler preferência do menu Versões:", error);
-    return { visible: true, error: "Não foi possível ler a preferência do menu Versões." };
+    return { visible: false, error: "Não foi possível ler a preferência do menu Versões." };
   }
 }
 

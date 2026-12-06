@@ -11,13 +11,28 @@
  */
 export const RELEASES = [
   {
+    versao: "1.10.0",
+    data: "2026-12-06",
+    titulo: "Créditos, Playlists e acessibilidade",
+    commit: "",
+    notas: [
+      "Informações da música organizadas entre letra e gravação, com créditos antigos migrados para autor da letra e grupo/banda.",
+      "A prévia pode ser aberta na letra e nas informações, mantendo a reprodução ao alternar entre elas.",
+      "Playlists mostram capas, músicas com prévia pendente e um miniplayer durante a rolagem.",
+      "Ao sair das Playlists, o áudio é pausado; ao minimizar o aplicativo, continua nas telas de música, informações e Playlists.",
+      "O usuário pode escolher exibir autor, banda e ano e aumentar o tamanho dos menus; o menu Versões fica oculto por padrão.",
+      "Administração local inclui uma home experimental opcional e páginas reservadas para funcionalidades futuras.",
+      "Atualizados áudios, capas e informações do catálogo.",
+    ],
+  },
+  {
     versao: "1.9.0",
     data: "2026-12-03",
     titulo: "Categorias e melhorias na reprodução",
     commit: "",
     notas: [
-      "Categorias beta organizam músicas por autor, compositor, álbum e ano de lançamento.",
-      "No Admin, cadastre autores, compositores, álbuns e anos para selecionar nas músicas; os álbuns são filtrados por compositor.",
+      "Categorias beta organizam músicas por autor, álbum e ano de lançamento.",
+      "Os créditos ficam reunidos no campo Autor; álbuns e anos podem ser cadastrados sem vínculo a compositor.",
       "O player da letra e das Playlists compartilha a reprodução e a posição da música.",
       "Ao minimizar, o áudio continua apenas na letra e nas Playlists, conforme o suporte do dispositivo.",
       "A prévia iniciada na letra não avança automaticamente; em Playlists, a reprodução automática continua.",

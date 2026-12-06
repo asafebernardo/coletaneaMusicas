@@ -3,10 +3,18 @@ import { useEffect, useState } from "react";
 export const BETA_FEATURES_KEY = "coletanea-show-beta-features";
 export const BETA_SELECTION_KEY = "coletanea-beta-selection";
 export const BETA_FEATURES = [
-  { id: "categorias", label: "Categorias", description: "Encontre músicas por autor, compositor, álbum ou ano." },
+  { id: "categorias", label: "Categorias", description: "Encontre músicas por autor, álbum ou ano." },
   { id: "compartilhamento", label: "Compartilhamento", description: "Envie o aplicativo e compartilhe favoritos e configurações." },
   { id: "previsualizacao", label: "Playlists", description: "Ouça as músicas e suas melodias." },
   { id: "temas", label: "Temas", description: "Organize músicas em listas próprias." },
+];
+
+export const ADMIN_PLACEHOLDER_FEATURES = [
+  { id: "projecao", label: "Projeção" },
+  { id: "cifras", label: "Cifras" },
+  { id: "notificacoes", label: "Notificações" },
+  { id: "cronologia", label: "Cronologia" },
+  { id: "modo-admin", label: "Modo Admin" },
 ];
 
 export function parseBetaSelection(value) {

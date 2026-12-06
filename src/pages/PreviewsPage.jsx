@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { getCoverUrl, useSongCatalog } from "@/api/songs.js";
 import AlbumCover from "@/components/AlbumCover.jsx";
 import BetaBadge from "@/components/BetaBadge.jsx";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
-import { filterSongs } from "@/lib/songs.js";
+import MiniPlayer, { PauseIcon, PlayIcon } from "@/components/MiniPlayer.jsx";
+import { filterSongs, getSongPerformer } from "@/lib/songs.js";
+import { formatTime } from "@/lib/formatTime.js";
 import { useFavorites } from "@/lib/favorites.js";
+import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import {
   isStandaloneMode,
@@ -16,13 +19,15 @@ import {
 const appLogo = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
 export default function PreviewsPage() {
+  const { state } = useLocation();
+  const returnToHome = state?.returnTo === "/";
   const offlineAudio = useOfflineAudioStatus();
   const showOfflineStatus = isStandaloneMode();
   const { songs, status, error } = useSongCatalog();
   const {
     queue,
     currentIndex,
-    currentSong,
+    currentSong: queuedSong,
     isPlaying,
     currentTime,
     duration,
@@ -35,14 +40,28 @@ export default function PreviewsPage() {
     seek,
   } = useMusicPlayer();
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
+  const { visible: showCredits, error: creditsError } = useCreditsPreference();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
+  const [showMiniPlayer, setShowMiniPlayer] = useState(false);
+  const headerRef = useRef(null);
+  const playerRef = useRef(null);
   const searchInputRef = useRef(null);
+  const filteredSongs = useMemo(() => filterSongs(songs, query), [songs, query]);
   const previewSongs = useMemo(
-    () => filterSongs(songs, query).filter((song) => song.audioArquivo),
-    [songs, query],
+    () => filteredSongs.filter((song) => song.audioArquivo),
+    [filteredSongs],
+  );
+  const previewIndexes = useMemo(
+    () => new Map(previewSongs.map((song, index) => [song.id, index])),
+    [previewSongs],
+  );
+  const currentSong = useMemo(
+    () => songs.find((song) => song.id === queuedSong?.id) || queuedSong,
+    [songs, queuedSong],
   );
   const hasPreviews = songs.some((song) => song.audioArquivo);
+  const currentArtist = showCredits ? getSongPerformer(currentSong) : "";
 
   useEffect(() => {
     if (status === "ready") initializeQueue(previewSongs);
@@ -51,6 +70,31 @@ export default function PreviewsPage() {
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
   }, [showSearch]);
+
+  useEffect(() => {
+    const header = headerRef.current;
+    const player = playerRef.current;
+    const scroller = header?.closest(".overflow-y-auto");
+    if (!header || !player || !scroller) {
+      setShowMiniPlayer(false);
+      return undefined;
+    }
+
+    const update = () => {
+      setShowMiniPlayer(player.getBoundingClientRect().bottom <= header.getBoundingClientRect().bottom);
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(player);
+    observer.observe(scroller);
+    scroller.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    update();
+    return () => {
+      observer.disconnect();
+      scroller.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [Boolean(currentSong), showSearch]);
 
   const toggleSearch = () => {
     setShowSearch((current) => {
@@ -62,10 +106,10 @@ export default function PreviewsPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
+      <header ref={headerRef} className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
         <Link
-          to="/mais"
-          aria-label="Voltar para Mais+"
+          to={returnToHome ? "/" : "/mais"}
+          aria-label={returnToHome ? "Voltar à home" : "Voltar para Mais+"}
           className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
         >
           <span aria-hidden className="text-xl leading-none">
@@ -129,15 +173,33 @@ export default function PreviewsPage() {
         </div>
       ) : null}
 
+      {currentSong && showMiniPlayer ? (
+        <div className={`sticky z-20 h-0 ${showSearch ? "top-[calc(7.25rem+1px)] landscape-mobile:top-[calc(5.75rem+1px)]" : "top-14 landscape-mobile:top-11"}`}>
+          <MiniPlayer
+            song={currentSong}
+            isPlaying={isPlaying}
+            currentTime={currentTime}
+            duration={duration}
+            onPlay={playCurrent}
+            onSeek={seek}
+            playbackError={playbackError}
+            showArtist={showCredits}
+            className="absolute inset-x-0 top-0"
+          />
+        </div>
+      ) : null}
+
       {favoriteError ? (
         <p role="alert" className="px-4 py-2 text-sm text-danger">
           {favoriteError}
         </p>
       ) : null}
+      {creditsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{creditsError}</p> : null}
 
       {currentSong ? (
         <section
           aria-label="Player de música"
+          ref={playerRef}
           className="px-4 pb-5 pt-6"
         >
           <div className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl shadow-lg">
@@ -147,7 +209,7 @@ export default function PreviewsPage() {
               alt={currentSong.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
               className="w-full"
             />
-            <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-8 text-center text-[11px] font-semibold uppercase tracking-[0.18em] text-white">
+            <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-8 text-center text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white">
               {isPlaying ? "Tocando agora" : "Player"}
             </p>
           </div>
@@ -158,9 +220,9 @@ export default function PreviewsPage() {
             <h2 className="mt-1 truncate text-lg font-semibold text-ink">
               {currentSong.titulo}
             </h2>
-            {currentSong.interprete || currentSong.compositor ? (
+            {currentArtist ? (
               <p className="mt-0.5 truncate text-sm text-ink-soft">
-                {currentSong.interprete || currentSong.compositor}
+                {currentArtist}
               </p>
             ) : null}
             {currentSong.album ? (
@@ -235,7 +297,9 @@ export default function PreviewsPage() {
             className="mx-auto w-36 overflow-hidden rounded-2xl"
           />
           <p className="mt-4 text-sm text-ink-soft">
-            Escolha uma música na lista para começar a ouvir.
+            {hasPreviews
+              ? "Escolha uma música com prévia na lista para começar a ouvir."
+              : "Nenhuma prévia disponível para ouvir."}
           </p>
         </div>
       )}
@@ -245,8 +309,8 @@ export default function PreviewsPage() {
         className="border-t border-line/70"
       >
         <div className="flex items-center justify-between border-b border-line/70 px-4 py-3">
-          <h2 className="text-sm font-semibold text-ink">Músicas para ouvir</h2>
-          <span className="text-xs text-ink-soft">{previewSongs.length} músicas</span>
+          <h2 className="text-sm font-semibold text-ink">Músicas</h2>
+          <span className="text-xs text-ink-soft">{filteredSongs.length} músicas</span>
         </div>
         {status === "loading" ? (
           <div className="space-y-2 p-4" aria-hidden>
@@ -256,44 +320,60 @@ export default function PreviewsPage() {
           </div>
         ) : status === "error" ? (
           <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
-        ) : previewSongs.length === 0 ? (
+        ) : filteredSongs.length === 0 ? (
           <div className="px-6 py-12 text-center">
             <p className="text-base font-medium">
-              {hasPreviews ? "Nenhum resultado" : "Nenhuma prévia disponível"}
+              {songs.length ? "Nenhum resultado" : "Nenhuma música disponível"}
             </p>
             <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
-              {hasPreviews
+              {songs.length
                 ? "Tente outro título ou trecho da letra."
-                : "As músicas com áudio aparecerão aqui."}
+                : "As músicas aparecerão aqui quando forem cadastradas."}
             </p>
           </div>
         ) : (
           <ul>
-            {previewSongs.map((song, index) => {
+            {filteredSongs.map((song) => {
+              const previewIndex = previewIndexes.get(song.id);
+              const pending = previewIndex === undefined;
               const active = currentSong?.id === song.id;
               const isFavorite = favoriteIds.includes(Number(song.id));
+              const artist = showCredits ? getSongPerformer(song) : "";
               return (
                 <li key={song.id} className="border-b border-line/80 px-4 py-2.5 last:border-b-0">
                   <div className="flex min-h-11 items-center gap-3">
                     <button
                       type="button"
-                      onClick={() => playTrack(previewSongs, index)}
-                      aria-label={`${active && isPlaying ? "Pausar" : "Reproduzir"} ${song.titulo}`}
-                      aria-pressed={active && isPlaying}
-                      className="flex min-w-0 flex-1 items-stretch gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                      onClick={() => playTrack(previewSongs, previewIndex)}
+                      disabled={pending}
+                      aria-label={pending
+                        ? `Prévia pendente para ${song.titulo}`
+                        : `${active && isPlaying ? "Pausar" : "Reproduzir"} ${song.titulo}`}
+                      aria-pressed={pending ? undefined : active && isPlaying}
+                      className="flex min-w-0 flex-1 items-stretch gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed"
                     >
                       <span className="flex w-[3ch] shrink-0 items-center justify-end text-sm font-medium tabular-nums">
                         {String(song.numero).padStart(3, "0")}
                       </span>
                       <span aria-hidden className="w-px shrink-0 self-stretch bg-ink-soft/35" />
+                      <AlbumCover
+                        src={song.capaArquivo ? getCoverUrl(song.capaArquivo) : appLogo}
+                        title={song.titulo}
+                        alt={song.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
+                        loading="lazy"
+                        className="h-11 w-11 shrink-0 self-center overflow-hidden rounded-lg"
+                      />
                       <span className="flex min-w-0 flex-1 flex-col justify-center py-1">
-                        <span className={`truncate text-[15px] font-medium ${active ? "text-pine" : ""}`}>
+                        <span className={`truncate text-[0.9375rem] font-medium ${pending ? "text-ink-soft" : active ? "text-pine" : ""}`}>
                           {song.titulo}
                         </span>
-                        {song.interprete || song.album ? (
+                        {artist || song.album ? (
                           <span className="truncate text-xs text-ink-soft">
-                            {[song.interprete, song.album].filter(Boolean).join(" · ")}
+                            {[artist, song.album].filter(Boolean).join(" · ")}
                           </span>
+                        ) : null}
+                        {pending ? (
+                          <span className="text-xs font-medium text-ink-soft">Prévia pendente</span>
                         ) : null}
                       </span>
                     </button>
@@ -327,30 +407,6 @@ function SearchIcon() {
     >
       <circle cx="11" cy="11" r="7" />
       <path d="m20 20-3.8-3.8" />
-    </svg>
-  );
-}
-
-function formatTime(seconds) {
-  if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-  const minutes = Math.floor(seconds / 60);
-  const remainder = Math.floor(seconds % 60);
-  return `${minutes}:${String(remainder).padStart(2, "0")}`;
-}
-
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="currentColor">
-      <path d="M7 4.8v14.4a.8.8 0 0 0 1.2.7l11-7.2a.8.8 0 0 0 0-1.4l-11-7.2a.8.8 0 0 0-1.2.7Z" />
-    </svg>
-  );
-}
-
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5" fill="currentColor">
-      <rect x="6" y="4" width="4.5" height="16" rx="1" />
-      <rect x="13.5" y="4" width="4.5" height="16" rx="1" />
     </svg>
   );
 }

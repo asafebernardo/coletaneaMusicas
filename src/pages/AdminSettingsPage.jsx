@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import {
   readDefaultSongView,
   readShowChronological,
@@ -16,6 +17,7 @@ const SONG_VIEWS = [
 export default function AdminSettingsPage() {
   const [defaultSongView, setDefaultSongView] = useState(readDefaultSongView);
   const [showChronological, setShowChronological] = useState(readShowChronological);
+  const { visible: experimentalHome, setVisible: setExperimentalHome, error: experimentalError } = useExperimentalHome();
 
   return (
     <>
@@ -35,6 +37,28 @@ export default function AdminSettingsPage() {
       </header>
 
       <div className="p-4">
+        <section className="mb-3 rounded-2xl border border-line bg-paper/60 p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-sm font-semibold text-ink">Home experimental</h2>
+              <p className="mt-0.5 text-xs text-ink-soft">
+                Substitui a lista inicial por atalhos. Disponível apenas na administração local.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-label="Home experimental"
+              aria-checked={experimentalHome}
+              onClick={() => setExperimentalHome(!experimentalHome)}
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${experimentalHome ? "bg-pine" : "bg-card"}`}
+            >
+              <span className={`inline-block h-5 w-5 rounded-full shadow transition-transform ${experimentalHome ? "translate-x-[1.5rem] bg-white" : "translate-x-1 bg-ink-soft"}`} />
+            </button>
+          </div>
+          {experimentalError ? <p role="alert" className="mt-3 text-sm text-danger">{experimentalError}</p> : null}
+        </section>
+
         <section className="rounded-2xl border border-line bg-paper/60 p-4">
           <div className="space-y-3">
             <div>

@@ -31,7 +31,7 @@ export default function VersionsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-base font-semibold text-ink">Versão {release.versao}</h2>
                 {current ? (
-                  <span className="rounded-full bg-pine px-2 py-0.5 text-[11px] font-semibold text-white">
+                  <span className="rounded-full bg-pine px-2 py-0.5 text-[0.6875rem] font-semibold text-white">
                     Atual
                   </span>
                 ) : null}

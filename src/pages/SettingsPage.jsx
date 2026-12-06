@@ -1,6 +1,8 @@
 import { Link, Navigate, useParams } from "react-router-dom";
 import InstallAppSettings from "@/components/InstallAppSettings.jsx";
-import { BETA_FEATURES, useBetaFeatures } from "@/lib/betaFeatures.js";
+import { ADMIN_PLACEHOLDER_FEATURES, BETA_FEATURES, useBetaFeatures } from "@/lib/betaFeatures.js";
+import { useCreditsPreference } from "@/lib/creditsPreference.js";
+import { MENU_SIZES, setMenuSize, useMenuSize } from "@/lib/menuSize.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
 import {
   ACCENT_OPTIONS,
@@ -17,7 +19,7 @@ import {
 } from "@/lib/theme.js";
 
 const SECTIONS = [
-  { id: "geral", label: "Geral", description: "Instalação, acesso e menu Versões", color: "text-violet-500" },
+  { id: "geral", label: "Geral", description: "Instalação, créditos e menu Versões", color: "text-violet-500" },
   { id: "temas", label: "Temas", description: "Aparência, cores e acessibilidade", color: "text-voice-women" },
   { id: "beta", label: "Funcionalidades Beta", description: "Ative e escolha funcionalidades em teste", color: "text-amber-400" },
 ];
@@ -25,11 +27,7 @@ const SECTIONS = [
 const UPCOMING_BETA_FEATURES = [
   "Cifrador",
   "Download",
-  "Projeção",
-  "Cifras",
-  "Notificações",
-  "Cronologia",
-  "Modo Admin",
+  ...ADMIN_PLACEHOLDER_FEATURES.map((feature) => feature.label),
 ];
 
 function SettingsHeader({ title, backTo, backLabel }) {
@@ -62,7 +60,7 @@ export default function SettingsPage() {
               </span>
               <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
               <span className="min-w-0 flex-1 self-center">
-                <span className="block text-[15px] font-medium text-ink">{section.label}</span>
+                <span className="block text-[0.9375rem] font-medium text-ink">{section.label}</span>
                 <span className="mt-0.5 block text-xs text-ink-soft">{section.description}</span>
               </span>
               <span aria-hidden className="self-center text-lg text-ink-soft">›</span>
@@ -122,9 +120,14 @@ export function SettingsDetailPage() {
 
 function GeneralSettings() {
   const { visible, setVisible, error } = useVersionsPreference();
+  const { visible: showCredits, setVisible: setShowCredits, error: creditsError } = useCreditsPreference();
   return (
     <>
       <InstallAppSettings />
+      <section className="border-t border-line/80 pt-5">
+        <SwitchRow label="Exibir autor, banda e ano" description="Mostra autor e ano na lista e na música, e a banda em Playlists." checked={showCredits} onChange={setShowCredits} />
+        {creditsError ? <p role="alert" className="mt-3 text-sm text-danger">{creditsError}</p> : null}
+      </section>
       <section className="border-t border-line/80 pt-5">
         <SwitchRow label="Exibir menu Versões" description="Mostra o histórico de atualizações em Mais+." checked={visible} onChange={setVisible} />
         {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
@@ -206,9 +209,30 @@ function AccessibilitySettings() {
   const highContrast = useHighContrast();
   const readingMode = useReadingMode();
   const monochrome = useMonochrome();
+  const { size, error } = useMenuSize();
   return (
     <section className="space-y-5 border-t border-line/80 pt-5">
       <h2 className="text-sm font-semibold text-ink">Acessibilidade</h2>
+      <div>
+        <p className="text-sm font-medium text-ink">Tamanho dos menus</p>
+        <p className="mt-0.5 text-xs text-ink-soft">Aumenta textos e controles do aplicativo. A letra tem ajuste próprio.</p>
+        <div role="group" aria-label="Tamanho dos menus" className="mt-3 flex flex-wrap gap-2">
+          {MENU_SIZES.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              aria-pressed={size === option.value}
+              onClick={() => setMenuSize(option.value)}
+              className={`min-h-10 rounded-full border border-line px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+                size === option.value ? "bg-pine text-white" : "bg-card text-ink hover:bg-paper"
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+        {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
+      </div>
       <SwitchRow label="Alto contraste" description="Texto e bordas mais fortes para facilitar a leitura" checked={highContrast} onChange={setHighContrast} />
       <SwitchRow label="Modo de leitura" description="Tom âmbar que reduz a luz azul da tela" checked={readingMode} onChange={setReadingMode} />
       <SwitchRow label="Modo monocromático" description="Exibe todo o aplicativo em tons de cinza" checked={monochrome} onChange={setMonochrome} />

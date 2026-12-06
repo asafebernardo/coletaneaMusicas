@@ -16,7 +16,7 @@ const MORE_OPTIONS = [
   {
     id: "categorias",
     label: "Categorias",
-    description: "Músicas por autor, compositor, álbum e ano",
+    description: "Músicas por autor, álbum e ano",
     to: "/categorias",
     icon: CollectionIcon,
     beta: true,
@@ -131,7 +131,7 @@ export default function CategoriesPage() {
                 <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <span className="min-w-0 flex-1">
-                    <span className="flex min-w-0 items-center gap-2 text-[15px] font-medium text-ink">
+                    <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-medium text-ink">
                       <span className="truncate">{option.label}</span>
                       {option.beta ? <BetaBadge /> : null}
                     </span>

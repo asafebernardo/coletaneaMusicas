@@ -4,10 +4,9 @@ import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promis
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { packChordLines, syncChordLines } from "../src/lib/chords.js";
-import { withNumbers } from "../src/lib/songs.js";
+import { fold, normalizeSongCredits, withNumbers } from "../src/lib/songs.js";
 import { packLyrics } from "../src/lib/voices.js";
 import { categoryOptions } from "../src/lib/categories.js";
-import { fold } from "../src/lib/songs.js";
 
 /**
  * Catálogo local. Cada música é
@@ -269,19 +268,26 @@ async function readSongs() {
   if (!Array.isArray(parsed)) {
     throw new Error("songs_invalidas");
   }
-  return parsed;
+  return parsed.map(normalizeSongCredits);
 }
 
 async function readCategories() {
   const parsed = JSON.parse(await readFile(categoriesPath, "utf8"));
-  if (!parsed || !["autores", "compositores", "albuns", "anos"].every((key) => Array.isArray(parsed[key])) ||
+  const compositores = parsed?.compositores ?? [];
+  if (!parsed || !Array.isArray(parsed.autores) || !Array.isArray(compositores) ||
+      !Array.isArray(parsed.albuns) || !Array.isArray(parsed.anos) ||
       !parsed.autores.every((item) => typeof item === "string") ||
-      !parsed.compositores.every((item) => typeof item === "string") ||
+      !compositores.every((item) => typeof item === "string") ||
       !parsed.anos.every((item) => typeof item === "string") ||
-      !parsed.albuns.every((item) => item && typeof item.nome === "string" && typeof item.compositor === "string")) {
+      !parsed.albuns.every((item) =>
+        typeof item === "string" || (item && typeof item.nome === "string"))) {
     throw new Error("categorias_invalidas");
   }
-  return parsed;
+  return {
+    autores: [...parsed.autores, ...compositores],
+    albuns: parsed.albuns.map((item) => typeof item === "string" ? item : item.nome),
+    anos: parsed.anos,
+  };
 }
 
 export function listCategories() {
@@ -292,25 +298,15 @@ export function createCategory(input) {
   return withLock(async () => {
     const type = input?.tipo;
     const name = typeof input?.nome === "string" ? input.nome.replace(/\s+/g, " ").trim() : "";
-    if (!["autores", "compositores", "albuns", "anos"].includes(type) ||
+    if (!["autores", "albuns", "anos"].includes(type) ||
         !name || name.length > 200 || /[,;]/.test(name) ||
         (type === "anos" && !/^\d{4}$/.test(name))) {
       return { error: "categoria_invalida" };
     }
     const categories = await readCategories();
     const options = categoryOptions(await readSongs(), categories);
-    if (type === "albuns") {
-      const compositor = typeof input?.compositor === "string" ? input.compositor.replace(/\s+/g, " ").trim() : "";
-      const selected = options.compositores.find((item) => fold(item) === fold(compositor));
-      if (!selected) return { error: "compositor_invalido" };
-      if (options.albuns.some((item) => fold(item.nome) === fold(name) && fold(item.compositor) === fold(selected))) {
-        return { error: "categoria_duplicada" };
-      }
-      categories.albuns.push({ nome: name, compositor: selected });
-    } else {
-      if (options[type].some((item) => fold(item) === fold(name))) return { error: "categoria_duplicada" };
-      categories[type].push(name);
-    }
+    if (options[type].some((item) => fold(item) === fold(name))) return { error: "categoria_duplicada" };
+    categories[type].push(name);
     const temporaryPath = `${categoriesPath}.tmp`;
     await writeFile(temporaryPath, `${JSON.stringify(categories, null, 2)}\n`, "utf8");
     await rename(temporaryPath, categoriesPath);
@@ -332,7 +328,7 @@ const droppedKeys = [
 
 async function writeSongs(songs) {
   const stored = songs.map((song) => {
-    const next = { ...song };
+    const next = normalizeSongCredits(song);
     for (const key of droppedKeys) delete next[key];
     return next;
   });
@@ -344,16 +340,17 @@ function presentSongs(songs) {
 }
 
 export const META_FIELDS = {
-  compositor: 200,
   autor: 200,
-  interprete: 200,
+  grupo: 200,
   album: 200,
   ano: 4,
+  anoPrevia: 4,
   observacoes: 1000,
   capaNome: 180,
 };
 
 export function validateSong(input) {
+  input = normalizeSongCredits(input ?? {});
   const titulo = String(input?.titulo ?? "").trim();
   const vozesPack = packLyrics(input?.letraVozes ?? "", input?.vozesArranjo);
   const hasArranjoVoices = Boolean(vozesPack.text);

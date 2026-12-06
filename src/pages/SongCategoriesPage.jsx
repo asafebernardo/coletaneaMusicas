@@ -39,7 +39,7 @@ export default function SongCategoriesPage() {
                     <CategoryIcon type={item.id} />
                   </span>
                   <span aria-hidden className="h-6 w-px shrink-0 bg-ink-soft/35" />
-                  <span className="truncate text-[15px] font-medium">{item.label}</span>
+                  <span className="truncate text-[0.9375rem] font-medium">{item.label}</span>
                 </span>
                 <span aria-hidden className="text-lg text-ink-soft">›</span>
               </Link>
@@ -60,9 +60,9 @@ export default function SongCategoriesPage() {
             {selected.songs.map((song) => (
               <li key={song.id}>
                 <Link to={`/musicas/${song.id}`} state={{ categoryReturn: location.pathname + location.search }} className={rowClass}>
-                  <span className="w-[3ch] shrink-0 text-right text-[15px] font-medium tabular-nums">{String(song.numero).padStart(3, "0")}</span>
+                  <span className="w-[3ch] shrink-0 text-right text-[0.9375rem] font-medium tabular-nums">{String(song.numero).padStart(3, "0")}</span>
                   <span aria-hidden className="self-stretch w-px bg-ink-soft/35" />
-                  <MarqueeText text={song.titulo} className="min-w-0 flex-1 text-[15px] font-medium" />
+                  <MarqueeText text={song.titulo} className="min-w-0 flex-1 text-[0.9375rem] font-medium" />
                 </Link>
               </li>
             ))}
@@ -76,9 +76,9 @@ export default function SongCategoriesPage() {
             <li key={group.key}>
               <Link to={`/categorias/${type}?${new URLSearchParams({ grupo: group.key })}`} className={rowClass}>
                 <span className="min-w-0">
-                  <span className="block truncate text-[15px] font-medium">{group.label}</span>
+                  <span className="block truncate text-[0.9375rem] font-medium">{group.label}</span>
                   <span className="block truncate text-xs text-ink-soft">
-                    {group.compositor ? `${group.compositor} · ` : ""}{group.songs.length} {group.songs.length === 1 ? "música" : "músicas"}
+                    {group.songs.length} {group.songs.length === 1 ? "música" : "músicas"}
                   </span>
                 </span>
                 <span aria-hidden className="text-lg text-ink-soft">›</span>
@@ -96,8 +96,6 @@ function CategoryIcon({ type }) {
     <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       {type === "autor" ? (
         <><path d="M5 19 16.5 7.5l2 2L7 21l-3 .5L5 19Z" /><path d="m15 9 2 2M14 4H5v12" /></>
-      ) : type === "compositor" ? (
-        <><path d="M9 18V5l11-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="17" cy="16" r="3" /></>
       ) : type === "album" ? (
         <><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="1" /></>
       ) : (

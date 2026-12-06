@@ -1,11 +1,13 @@
 import { ACCENT_OPTIONS } from "./theme.js";
 import { BETA_FEATURES_KEY, BETA_SELECTION_KEY, parseBetaSelection } from "./betaFeatures.js";
 import { SHOW_VERSIONS_KEY } from "./versionsPreference.js";
+import { SHOW_CREDITS_KEY } from "./creditsPreference.js";
+import { isValidMenuSize, MENU_SIZE_KEY } from "./menuSize.js";
 
 const FAVORITES_KEY = "coletanea-favorite-song-ids";
 const LEGACY_BACKGROUND_KEY = "coletanea-background-playback";
 const FLAG_VALUES = new Set(["0", "1"]);
-const OPTIONAL_SETTINGS = new Set([BETA_FEATURES_KEY, BETA_SELECTION_KEY, SHOW_VERSIONS_KEY]);
+const OPTIONAL_SETTINGS = new Set([BETA_FEATURES_KEY, BETA_SELECTION_KEY, SHOW_VERSIONS_KEY, SHOW_CREDITS_KEY, MENU_SIZE_KEY]);
 function validBetaSelection(value) {
   try {
     parseBetaSelection(value);
@@ -27,6 +29,8 @@ const SETTINGS = {
   [BETA_FEATURES_KEY]: (value) => FLAG_VALUES.has(value),
   [BETA_SELECTION_KEY]: validBetaSelection,
   [SHOW_VERSIONS_KEY]: (value) => FLAG_VALUES.has(value),
+  [SHOW_CREDITS_KEY]: (value) => FLAG_VALUES.has(value),
+  [MENU_SIZE_KEY]: isValidMenuSize,
 };
 
 function validFavorites(value) {

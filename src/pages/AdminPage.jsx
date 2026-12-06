@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
+import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 
 const ADMIN_OPTIONS = [
   {
     id: "categorias",
     label: "Cadastro de categorias",
-    description: "Autores, compositores, álbuns e anos",
+    description: "Autores, álbuns e anos",
     to: "/admin/categorias",
     icon: SettingsIcon,
   },
@@ -35,6 +36,11 @@ const ADMIN_OPTIONS = [
     to: "/admin/download",
     icon: DownloadIcon,
   },
+  ...ADMIN_PLACEHOLDER_FEATURES.map((feature) => ({
+    ...feature,
+    to: `/admin/${feature.id}`,
+    icon: feature.id === "cifras" ? ChordIcon : SettingsIcon,
+  })),
 ];
 
 export default function AdminPage() {
@@ -70,7 +76,7 @@ export default function AdminPage() {
                 <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] font-medium text-ink">
+                    <span className="block truncate text-[0.9375rem] font-medium text-ink">
                       {option.label}
                     </span>
                     {option.description ? (

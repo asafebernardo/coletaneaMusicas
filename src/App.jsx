@@ -1,14 +1,17 @@
 import { lazy, Suspense, useState } from "react";
-import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
+import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
 import { isStandaloneMode } from "@/lib/pwa.js";
 import { canManageSongs } from "@/lib/songs.js";
+import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
+import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import AppInfoPage from "@/pages/AppInfoPage.jsx";
 import AdminPage from "@/pages/AdminPage.jsx";
 import AdminPlaceholderPage from "@/pages/AdminPlaceholderPage.jsx";
 import CifradorPage from "@/pages/CifradorPage.jsx";
 import CatalogPage from "@/pages/CatalogPage.jsx";
+import ExperimentalHomePage from "@/pages/ExperimentalHomePage.jsx";
 import CategoriesPage from "@/pages/CategoriesPage.jsx";
 import SharingPage from "@/pages/SharingPage.jsx";
 import FavoritesPage from "@/pages/FavoritesPage.jsx";
@@ -76,7 +79,8 @@ export default function App() {
           }
         />
         <Route element={<HomeLayout />}>
-          <Route path="/" element={<CatalogPage />} />
+          <Route path="/" element={canManage ? <AdminHome /> : <CatalogPage />} />
+          <Route path="/catalogo/:mode" element={canManage ? <ExperimentalCatalog /> : <Navigate to="/" replace />} />
           <Route path="/mais" element={<CategoriesPage />} />
           <Route path="/categorias" element={<SongCategoriesPage />} />
           <Route path="/categorias/:type" element={<SongCategoriesPage />} />
@@ -144,6 +148,13 @@ export default function App() {
               )
             }
           />
+          {ADMIN_PLACEHOLDER_FEATURES.map((feature) => (
+            <Route
+              key={feature.id}
+              path={`/admin/${feature.id}`}
+              element={canManage ? <AdminPlaceholderPage title={feature.label} /> : <Navigate to="/mais" replace />}
+            />
+          ))}
           <Route path="/instalar" element={<Navigate to="/configuracoes/geral" replace />} />
           <Route path="/sobre" element={<AppInfoPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
@@ -166,4 +177,16 @@ export default function App() {
       </Routes>
     </AppFrame>
   );
+}
+
+function AdminHome() {
+  const { visible, error } = useExperimentalHome();
+  return visible ? <ExperimentalHomePage /> : <CatalogPage preferenceError={error} />;
+}
+
+function ExperimentalCatalog() {
+  const { visible, error } = useExperimentalHome();
+  const { mode } = useParams();
+  if (!visible || !["letras", "vozes"].includes(mode)) return <Navigate to="/" replace />;
+  return <CatalogPage mode={mode} preferenceError={error} />;
 }

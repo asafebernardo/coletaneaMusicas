@@ -61,7 +61,7 @@ export default function ChordEditor({
               {line}
             </p>
             {invalid.length > 0 ? (
-              <p className="font-sans text-[11px] leading-snug text-danger">
+              <p className="font-sans text-[0.6875rem] leading-snug text-danger">
                 Não reconhecido: {invalid.join(", ")}. Use acordes como C, Dm, F#m7, G7(9), C/E.
               </p>
             ) : null}

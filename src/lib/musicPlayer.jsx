@@ -9,13 +9,18 @@ import {
 } from "react";
 import { matchPath, useLocation } from "react-router-dom";
 import { getAudioUrl, getCoverUrl } from "@/api/songs.js";
-import { shouldPauseBackgroundPlayback } from "@/lib/backgroundPlayback.js";
+import {
+  shouldPauseBackgroundPlayback,
+  shouldPauseOnNavigation,
+} from "@/lib/backgroundPlayback.js";
+import { getSongPerformer } from "@/lib/songs.js";
 
 const MusicPlayerContext = createContext(null);
 
 export function MusicPlayerProvider({ children }) {
   const { pathname } = useLocation();
   const audioRef = useRef(null);
+  const previousPathnameRef = useRef(pathname);
   const queueRef = useRef([]);
   const indexRef = useRef(-1);
   const loadedSongIdRef = useRef(null);
@@ -49,7 +54,7 @@ export function MusicPlayerProvider({ children }) {
       const base = import.meta.env.BASE_URL || "/";
       navigator.mediaSession.metadata = new window.MediaMetadata({
         title: song.titulo,
-        artist: song.interprete || song.compositor || "",
+        artist: getSongPerformer(song),
         album: song.album || "",
         artwork: [{ src: song.capaArquivo ? getCoverUrl(song.capaArquivo) : `${base}icon-512.png` }],
       });
@@ -151,6 +156,14 @@ export function MusicPlayerProvider({ children }) {
     audio.currentTime = nextTime;
     setCurrentTime(nextTime);
   }, []);
+
+  useEffect(() => {
+    if (shouldPauseOnNavigation(previousPathnameRef.current, pathname)) {
+      autoAdvanceRef.current = false;
+      audioRef.current?.pause();
+    }
+    previousPathnameRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     const pauseWhenHidden = () => {

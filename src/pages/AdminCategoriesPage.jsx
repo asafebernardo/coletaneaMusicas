@@ -5,7 +5,6 @@ import { categoryOptions } from "@/lib/categories.js";
 
 const TYPES = [
   { id: "autores", label: "Autores", singular: "autor" },
-  { id: "compositores", label: "Compositores", singular: "compositor" },
   { id: "albuns", label: "Álbuns", singular: "álbum" },
   { id: "anos", label: "Anos", singular: "ano" },
 ];
@@ -17,7 +16,6 @@ export default function AdminCategoriesPage() {
   const [error, setError] = useState("");
   const [type, setType] = useState("autores");
   const [name, setName] = useState("");
-  const [composer, setComposer] = useState("");
   const [saving, setSaving] = useState(false);
   const selected = TYPES.find((item) => item.id === type);
 
@@ -38,18 +36,15 @@ export default function AdminCategoriesPage() {
     setSaving(true);
     setError("");
     try {
-      setRegistered(await createCategory({ tipo: type, nome: name, compositor: composer }));
+      setRegistered(await createCategory({ tipo: type, nome: name }));
       setName("");
-      setComposer("");
     } catch (err) {
       console.error("Falha ao cadastrar categoria:", err);
       setError(err.message === "categoria_duplicada"
         ? "Este cadastro já existe."
-        : err.message === "compositor_invalido"
-          ? "Selecione um compositor cadastrado."
-          : err.message === "categoria_invalida"
-            ? "Informe um nome sem vírgula ou ponto e vírgula, ou um ano com quatro dígitos."
-            : "Não foi possível salvar o cadastro.");
+        : err.message === "categoria_invalida"
+          ? "Informe um nome sem vírgula ou ponto e vírgula, ou um ano com quatro dígitos."
+          : "Não foi possível salvar o cadastro.");
     } finally {
       setSaving(false);
     }
@@ -70,7 +65,7 @@ export default function AdminCategoriesPage() {
         <div className="space-y-5 p-4">
           <label className="block space-y-1.5">
             <span className="text-xs font-medium text-ink-soft">Tipo de cadastro</span>
-            <select className={inputClass} value={type} onChange={(event) => { setType(event.target.value); setName(""); setComposer(""); setError(""); }}>
+            <select className={inputClass} value={type} onChange={(event) => { setType(event.target.value); setName(""); setError(""); }}>
               {TYPES.map((item) => <option key={item.id} value={item.id}>{item.label}</option>)}
             </select>
           </label>
@@ -79,16 +74,6 @@ export default function AdminCategoriesPage() {
               <span className="text-xs font-medium text-ink-soft">{type === "anos" ? "Ano" : `Nome do ${selected.singular}`}</span>
               <input className={inputClass} value={name} onChange={(event) => setName(event.target.value)} maxLength={type === "anos" ? 4 : 200} inputMode={type === "anos" ? "numeric" : "text"} pattern={type === "anos" ? "[0-9]{4}" : undefined} required />
             </label>
-            {type === "albuns" ? (
-              <label className="block space-y-1.5">
-                <span className="text-xs font-medium text-ink-soft">Compositor</span>
-                <select className={inputClass} value={composer} onChange={(event) => setComposer(event.target.value)} required>
-                  <option value="">Selecione um compositor</option>
-                  {options.compositores.map((item) => <option key={item} value={item}>{item}</option>)}
-                </select>
-                {!options.compositores.length ? <span className="block text-xs text-ink-soft">Cadastre um compositor primeiro.</span> : null}
-              </label>
-            ) : null}
             <button type="submit" disabled={saving} className="h-10 rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark disabled:opacity-50">
               {saving ? "Salvando..." : `Cadastrar ${selected.singular}`}
             </button>
@@ -98,8 +83,8 @@ export default function AdminCategoriesPage() {
             {options[type].length ? (
               <ul>
                 {options[type].map((item) => (
-                  <li key={typeof item === "string" ? item : JSON.stringify(item)} className="border-b border-line/80 py-2 text-sm">
-                    {typeof item === "string" ? item : <>{item.nome}{item.compositor ? <span className="block text-xs text-ink-soft">{item.compositor}</span> : null}</>}
+                  <li key={item} className="border-b border-line/80 py-2 text-sm">
+                    {item}
                   </li>
                 ))}
               </ul>

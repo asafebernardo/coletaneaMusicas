@@ -7,9 +7,11 @@ import { MusicPlayerProvider } from "@/lib/musicPlayer.jsx";
 import { initPwa, isStandaloneMode, registerOfflineSupport } from "@/lib/pwa.js";
 import { initSongCatalog } from "@/api/songs.js";
 import { initTheme } from "@/lib/theme.js";
+import { initMenuSize } from "@/lib/menuSize.js";
 import "./index.css";
 
 initTheme();
+initMenuSize();
 initPwa();
 initSongCatalog();
 

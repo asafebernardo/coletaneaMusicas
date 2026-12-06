@@ -122,12 +122,12 @@ export default function SongThemeAddPage() {
                     className="flex min-w-0 items-stretch border-b border-line/80 px-2 last:border-b-0"
                   >
                     <div className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3">
-                      <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[15px] font-medium tabular-nums">
+                      <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">
                         {String(song.numero).padStart(3, "0")}
                       </span>
                       <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
                       <span className="flex min-w-0 flex-1 items-center">
-                        <MarqueeText text={song.titulo} className="text-[15px] font-medium" />
+                        <MarqueeText text={song.titulo} className="text-[0.9375rem] font-medium" />
                       </span>
                     </div>
                     <button
