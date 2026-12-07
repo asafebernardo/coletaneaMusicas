@@ -117,6 +117,57 @@ export function packLyrics(text, marks) {
   return { text: kept, marks: mergeMarks(shifted) };
 }
 
+/** Junta a letra e o refrão de vozes num único texto, para a leitura. */
+export function packVoiceColumns({
+  verseText = "",
+  verseMarks = [],
+  refrainText = "",
+  refrainMarks = [],
+} = {}) {
+  const verse = packLyrics(verseText, verseMarks);
+  const refrain = packLyrics(refrainText, refrainMarks);
+  if (!verse.text && !refrain.text) {
+    return { verseText: "", verseMarks: [], refrainText: "", refrainMarks: [], text: "", marks: [] };
+  }
+  if (!refrain.text) {
+    return {
+      verseText: verse.text,
+      verseMarks: verse.marks,
+      refrainText: "",
+      refrainMarks: [],
+      text: verse.text,
+      marks: verse.marks,
+    };
+  }
+  if (!verse.text) {
+    return {
+      verseText: "",
+      verseMarks: [],
+      refrainText: refrain.text,
+      refrainMarks: refrain.marks,
+      text: refrain.text,
+      marks: refrain.marks,
+    };
+  }
+  const gap = "\n\n";
+  const shift = verse.text.length + gap.length;
+  return {
+    verseText: verse.text,
+    verseMarks: verse.marks,
+    refrainText: refrain.text,
+    refrainMarks: refrain.marks,
+    text: `${verse.text}${gap}${refrain.text}`,
+    marks: mergeMarks([
+      ...verse.marks,
+      ...refrain.marks.map((mark) => ({
+        start: mark.start + shift,
+        end: mark.end + shift,
+        voice: mark.voice,
+      })),
+    ]),
+  };
+}
+
 /**
  * Monta o texto completo da música (estrofes + refrão) preservando as marcações
  * de vozes existentes para o campo de edição de vozes da música inteira.

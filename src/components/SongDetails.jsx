@@ -2,7 +2,7 @@ import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 
 const dash = (value) => String(value ?? "").trim() || "—";
 
-export default function SongDetailsFull({ song }) {
+export default function SongDetailsFull({ song, showHeading = true }) {
   const sections = [
     {
       title: "Letra e composição",
@@ -29,7 +29,7 @@ export default function SongDetailsFull({ song }) {
 
   return (
     <section aria-label="Informações da música" className="view-fade px-4 py-4">
-      <h2 className="mb-3 text-base font-semibold text-ink">Informações da música</h2>
+      {showHeading ? <h2 className="mb-3 text-base font-semibold text-ink">Informações da música</h2> : null}
       <div className="space-y-4">
         {sections.map(({ title, rows }) => (
           <div key={title}>

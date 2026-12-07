@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 let deferredPrompt = null;
 let isInstalled = false;
@@ -169,4 +169,53 @@ export async function triggerPwaInstall() {
   await promptEvent.prompt();
   const choice = await promptEvent.userChoice.catch(() => ({ outcome: "dismissed" }));
   return choice || { outcome: "dismissed" };
+}
+
+export function useInstallApp() {
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [installStatus, setInstallStatus] = useState("");
+  const [installError, setInstallError] = useState("");
+  const canPrompt = useCanPromptInstall();
+  const isInstalled = useIsPwaInstalled();
+  const isMobile = isMobileDevice();
+  const isIos = isIosDevice();
+
+  const showManualInstall = () => {
+    setInstallStatus("");
+    if (isIos) setInstallError("A instalação automática não está disponível neste navegador.");
+    else setShowInstallHelp(true);
+  };
+
+  const install = async () => {
+    setInstallError("");
+    setShowInstallHelp(false);
+    if (isInstalled) {
+      setInstallStatus("installed");
+      return;
+    }
+    if (canPrompt) {
+      try {
+        const result = await triggerPwaInstall();
+        if (result.outcome === "accepted") setInstallStatus("accepted");
+        else if (result.outcome === "unavailable") showManualInstall();
+        else setInstallStatus("dismissed");
+      } catch (error) {
+        setInstallError(
+          error instanceof Error ? error.message : "Não foi possível iniciar a instalação.",
+        );
+      }
+      return;
+    }
+    showManualInstall();
+  };
+
+  return {
+    showInstallHelp,
+    installStatus,
+    installError,
+    isInstalled,
+    isMobile,
+    isIos,
+    install,
+  };
 }

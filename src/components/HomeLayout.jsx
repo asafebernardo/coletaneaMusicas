@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { canManageSongs } from "@/lib/songs.js";
 import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
+import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
 
 const barItem =
   "flex h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine landscape-mobile:h-10 landscape-mobile:flex-row landscape-mobile:gap-1.5";
@@ -31,7 +32,7 @@ function pageRank(pathname) {
 }
 
 export default function HomeLayout() {
-  const canManage = canManageSongs();
+  const canManage = canManageSongs() && !useMobileChrome();
   const { visible: experimentalHome } = useExperimentalHome();
   const { pathname, state } = useLocation();
   const rank = pageRank(pathname);
@@ -49,6 +50,7 @@ export default function HomeLayout() {
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
+  const web = useIsWebLayout() && !useMobileChrome();
   const isPlaylistActive = pathname === "/previsualizacao";
   const isMoreActive = MORE_PATHS.has(pathname) ||
     pathname.startsWith("/categorias/") || pathname.startsWith("/admin/") ||
@@ -63,7 +65,7 @@ export default function HomeLayout() {
         </div>
       </div>
 
-      <div className="relative shrink-0">
+      {web ? null : <div className="relative shrink-0">
         {canManage && isCatalog && !(experimentalHome && pathname === "/") ? (
           <div className="flex justify-end border-t border-line bg-card px-3 py-1">
             <div className="inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5">
@@ -112,7 +114,7 @@ export default function HomeLayout() {
             Mais+
           </NavLink>
         </nav>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -10,8 +10,11 @@ import {
   getSong,
   listSongs,
   listCategories,
+  listProjectionImages,
+  saveProjectionImage,
   streamAudioFile,
   streamCoverFile,
+  streamProjectionImage,
   updateSong,
 } from "./server/songs-store.js";
 
@@ -81,6 +84,15 @@ function localSongsApiPlugin() {
           );
           return;
         }
+        const dataProjectionMatch = url.pathname.match(/\/data\/projecoes\/([^/]+)$/);
+        if (dataProjectionMatch && (req.method === "GET" || req.method === "HEAD")) {
+          await streamProjectionImage(
+            decodeURIComponent(dataProjectionMatch[1]),
+            req,
+            res,
+          );
+          return;
+        }
         if (!url.pathname.startsWith("/api/")) {
           next();
           return;
@@ -100,6 +112,19 @@ function localSongsApiPlugin() {
               await createCategory(await readJsonBody(req)),
               201,
             );
+            return;
+          }
+          if (req.method === "GET" && url.pathname === "/api/projection-images") {
+            sendJson(res, 200, await listProjectionImages());
+            return;
+          }
+          if (req.method === "POST" && url.pathname === "/api/projection-images") {
+            const result = await saveProjectionImage(await readJsonBody(req));
+            if (result?.error) {
+              sendJson(res, 400, { error: result.error });
+              return;
+            }
+            sendJson(res, 201, result);
             return;
           }
           if (req.method === "GET" && url.pathname === "/api/songs") {
@@ -180,6 +205,17 @@ function localSongsApiPlugin() {
         );
       } catch {
         /* data/capas may not exist yet */
+      }
+      try {
+        await cp(
+          path.join(root, "data", "projecoes"),
+          path.join(distDataDir, "projecoes"),
+          {
+            recursive: true,
+          },
+        );
+      } catch {
+        /* data/projecoes may not exist yet */
       }
       try {
         await copyFile(

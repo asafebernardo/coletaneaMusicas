@@ -2,6 +2,8 @@ import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
+import WebSidebar from "@/components/WebSidebar.jsx";
+import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
 import { isStandaloneMode } from "@/lib/pwa.js";
 import { canManageSongs } from "@/lib/songs.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
@@ -44,6 +46,7 @@ function readEnteredWeb() {
 
 export default function App() {
   const canManage = canManageSongs();
+  const web = useIsWebLayout();
   const [enteredWeb, setEnteredWeb] = useState(readEnteredWeb);
   const navigate = useNavigate();
 
@@ -58,19 +61,20 @@ export default function App() {
 
   if (!enteredWeb) {
     return (
-      <AppFrame>
+      <AppFrame wide={web}>
         <LandingPage onEnterWeb={enterWebApp} />
       </AppFrame>
     );
   }
 
   return (
-    <AppFrame>
+    <AppFrame navigation={web ? <WebSidebar /> : null}>
       <Routes>
         <Route
           path="/inicio"
           element={
             <LandingPage
+              embedded
               onEnterWeb={() => {
                 enterWebApp();
                 navigate("/", { replace: true });
@@ -166,17 +170,24 @@ export default function App() {
         </Route>
         <Route
           path="/musicas/nova"
-          element={canManage ? <SongFormPage /> : <Navigate to="/" replace />}
+          element={canManage ? <PhoneSongForm /> : <Navigate to="/" replace />}
         />
         <Route
           path="/musicas/:id/editar"
-          element={canManage ? <SongFormPage /> : <Navigate to="/" replace />}
+          element={canManage ? <PhoneSongForm /> : <Navigate to="/" replace />}
         />
         <Route path="/musicas/:id/info" element={<SongInfoPage />} />
         <Route path="/musicas/:id" element={<SongPage />} />
       </Routes>
     </AppFrame>
   );
+}
+
+function PhoneSongForm() {
+  const preview = useMobileChrome();
+  const { id } = useParams();
+  if (preview) return <Navigate to={id ? `/musicas/${id}` : "/"} replace />;
+  return <SongFormPage />;
 }
 
 function AdminHome() {

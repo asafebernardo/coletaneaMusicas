@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
+import { useIsWebLayout } from "@/lib/webLayout.js";
 
 const options = [
   { id: "letras", label: "Letras", description: "Consulte as letras dos louvores.", to: "/catalogo/letras" },
@@ -9,6 +10,7 @@ const options = [
 ];
 
 export default function ExperimentalHomePage() {
+  const web = useIsWebLayout();
   return (
     <main className="px-4 pb-6 pt-5">
       <div className="text-center">
@@ -21,7 +23,7 @@ export default function ExperimentalHomePage() {
         <p className="mt-1 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
         <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{APP_DESCRIPTION.introducao}</p>
       </div>
-      <nav aria-label="Acessos da home" className="mt-5 grid grid-cols-2 gap-3">
+      <nav aria-label="Acessos da home" className={`mt-5 grid gap-3 ${web ? "grid-cols-4" : "grid-cols-2"}`}>
         {options.map((option) => {
           const unavailable = option.unavailable;
           const content = (

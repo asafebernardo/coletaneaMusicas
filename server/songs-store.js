@@ -1,11 +1,11 @@
 import { createReadStream } from "node:fs";
 import { createHash } from "node:crypto";
-import { mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, rename, stat, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { packChordLines, syncChordLines } from "../src/lib/chords.js";
 import { fold, normalizeSongCredits, withNumbers } from "../src/lib/songs.js";
-import { packLyrics } from "../src/lib/voices.js";
+import { packLyrics, packVoiceColumns } from "../src/lib/voices.js";
 import { categoryOptions } from "../src/lib/categories.js";
 
 /**
@@ -21,7 +21,9 @@ const filePath = path.resolve(serverDir, "../data/songs.json");
 const categoriesPath = path.resolve(serverDir, "../data/categories.json");
 const audiosDir = path.resolve(serverDir, "../data/audios");
 const coversDir = path.resolve(serverDir, "../data/capas");
+const projectionDir = path.resolve(serverDir, "../data/projecoes");
 const MAX_COVER_BYTES = 5 * 1024 * 1024;
+const PROJECTION_FILE = /^projecao-[a-f0-9]{12}\.jpg$/i;
 
 const AUDIO_EXTENSIONS = {
   "audio/mpeg": ".mp3",
@@ -251,6 +253,72 @@ export async function streamCoverFile(filename, req, res) {
   createReadStream(target).pipe(res);
 }
 
+async function writeProjectionImage(dataUrl) {
+  const parsed = coverBufferFromDataUrl(dataUrl);
+  if (parsed.error) return { error: "imagem_invalida" };
+  await mkdir(projectionDir, { recursive: true });
+  const hash = createHash("sha256").update(parsed.buffer).digest("hex").slice(0, 12);
+  const file = `projecao-${hash}.jpg`;
+  await writeFile(path.join(projectionDir, file), parsed.buffer);
+  return { file };
+}
+
+export function saveProjectionImage(input) {
+  return withLock(() => writeProjectionImage(input?.dataUrl));
+}
+
+export async function listProjectionImages() {
+  let names = [];
+  try {
+    names = await readdir(projectionDir);
+  } catch {
+    return { images: [] };
+  }
+  const images = [];
+  for (const name of names) {
+    if (!PROJECTION_FILE.test(name)) continue;
+    try {
+      const info = await stat(path.join(projectionDir, name));
+      if (info.isFile()) images.push({ file: name, mtime: info.mtimeMs });
+    } catch {
+      /* ignore a file that disappeared while listing */
+    }
+  }
+  images.sort((a, b) => b.mtime - a.mtime);
+  return { images: images.map(({ file }) => ({ file })) };
+}
+
+export async function streamProjectionImage(filename, req, res) {
+  const safe = path.basename(String(filename ?? "").trim());
+  if (!safe || safe !== filename || !PROJECTION_FILE.test(safe)) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  const target = path.join(projectionDir, safe);
+  let info;
+  try {
+    info = await stat(target);
+  } catch {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  if (!info.isFile()) {
+    res.statusCode = 404;
+    res.end();
+    return;
+  }
+  res.setHeader("Content-Type", "image/jpeg");
+  res.setHeader("Content-Length", String(info.size));
+  res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+  if (req.method === "HEAD") {
+    res.end();
+    return;
+  }
+  createReadStream(target).pipe(res);
+}
+
 let queue = Promise.resolve();
 
 function withLock(task) {
@@ -352,7 +420,16 @@ export const META_FIELDS = {
 export function validateSong(input) {
   input = normalizeSongCredits(input ?? {});
   const titulo = String(input?.titulo ?? "").trim();
-  const vozesPack = packLyrics(input?.letraVozes ?? "", input?.vozesArranjo);
+  const hasColumnInput = input?.vozesTextoLetra != null || input?.vozesTextoRefrao != null;
+  const voiceColumns = hasColumnInput
+    ? packVoiceColumns({
+        verseText: input?.vozesTextoLetra,
+        verseMarks: input?.vozesMarcasLetra,
+        refrainText: input?.vozesTextoRefrao,
+        refrainMarks: input?.vozesMarcasRefrao,
+      })
+    : null;
+  const vozesPack = voiceColumns ?? packLyrics(input?.letraVozes ?? "", input?.vozesArranjo);
   const hasArranjoVoices = Boolean(vozesPack.text);
   const letraRaw = String(input?.letra ?? "").trim() ? input?.letra : vozesPack.text;
   const refraoRaw = String(input?.refrao ?? "").replace(/^(?:refr[aã]o|coro)\s*:?\s*\n+/i, "");
@@ -393,6 +470,14 @@ export function validateSong(input) {
       somenteVozes,
       vozesLetra: letraPack.marks,
       vozesRefrao: refraoPack.marks,
+      ...(hasColumnInput
+        ? {
+            vozesTextoLetra: voiceColumns.verseText,
+            vozesMarcasLetra: voiceColumns.verseMarks,
+            vozesTextoRefrao: voiceColumns.refrainText,
+            vozesMarcasRefrao: voiceColumns.refrainMarks,
+          }
+        : {}),
       letraVozes: hasArranjoVoices ? vozesPack.text : "",
       vozesArranjo: hasArranjoVoices ? vozesPack.marks : [],
       cifraLetra,

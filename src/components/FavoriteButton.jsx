@@ -1,7 +1,11 @@
-export default function FavoriteButton({ favorite, onToggle, variant = "list" }) {
+export default function FavoriteButton({ favorite, onToggle, variant = "list", surface = "pine" }) {
   const sizeClass = variant === "header" ? "h-10 w-10" : "h-11 w-11";
-  const colorClass =
-    variant === "header"
+  const onPaper = variant === "header" && surface === "paper";
+  const colorClass = onPaper
+    ? favorite
+      ? "text-amber-500 hover:bg-card"
+      : "text-ink-soft hover:bg-card hover:text-ink"
+    : variant === "header"
       ? favorite
         ? "text-amber-300 hover:bg-white/15"
         : "text-white/90 hover:bg-white/15 hover:text-white"

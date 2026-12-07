@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { formatTime } from "@/lib/formatTime.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 
-export function SongPreviewToggle({ song }) {
+export function SongPreviewToggle({ song, surface = "pine" }) {
   const { timelineSongId, setTimelineSongId } = useMusicPlayer();
   const hasAudio = Boolean(song?.audioArquivo);
   const showTimeline = Boolean(song && timelineSongId === song.id);
@@ -16,12 +16,22 @@ export function SongPreviewToggle({ song }) {
       aria-label={hasAudio
         ? showTimeline ? "Ocultar player de áudio" : "Abrir player de áudio"
         : "Demonstração de áudio indisponível"}
-      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
+      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 landscape-mobile:h-8 landscape-mobile:w-8 ${
+        surface === "paper"
+          ? "focus-visible:ring-pine"
+          : "focus-visible:ring-white"
+      } ${
         !hasAudio
-          ? "cursor-not-allowed text-white/35"
+          ? surface === "paper"
+            ? "cursor-not-allowed text-ink-soft/40"
+            : "cursor-not-allowed text-white/35"
           : showTimeline
-            ? "bg-white text-pine shadow-sm"
-            : "text-white/90 hover:bg-white/15 hover:text-white"
+            ? surface === "paper"
+              ? "bg-card text-ink shadow-sm"
+              : "bg-white text-pine shadow-sm"
+            : surface === "paper"
+              ? "text-ink-soft hover:bg-card hover:text-ink"
+              : "text-white/90 hover:bg-white/15 hover:text-white"
       }`}
     >
       <svg

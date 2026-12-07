@@ -1,54 +1,45 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  isMobileDevice,
-  isIosDevice,
-  triggerPwaInstall,
-  useCanPromptInstall,
-  useIsPwaInstalled,
-} from "@/lib/pwa.js";
+import { useInstallApp } from "@/lib/pwa.js";
+import { useIsWebLayout } from "@/lib/webLayout.js";
+
+export function InstallHelp({ isMobile, compact = false }) {
+  return (
+    <div className={compact ? "px-1 text-xs leading-relaxed text-ink" : "text-xs leading-relaxed text-ink"}>
+      <p className="font-semibold text-ink">
+        {isMobile ? "Como instalar neste navegador:" : "Como instalar neste computador:"}
+      </p>
+      <ol className={`list-decimal space-y-0.5 pl-4 text-ink-soft ${compact ? "" : "space-y-1"}`}>
+        {isMobile ? (
+          <>
+            <li>
+              Abra o menu do navegador (<strong className="text-ink">⋮</strong>) ou o ícone na barra
+              de endereços.
+            </li>
+            <li>
+              Toque em <strong className="text-ink">Instalar aplicativo</strong> ou{" "}
+              <strong className="text-ink">Adicionar à tela inicial</strong>.
+            </li>
+          </>
+        ) : (
+          <>
+            <li>
+              No Chrome ou no Edge, clique no ícone de instalação na barra de endereços ou abra o
+              menu (<strong className="text-ink">⋮</strong>).
+            </li>
+            <li>
+              Escolha <strong className="text-ink">Instalar Coletânea de Louvor</strong>.
+            </li>
+          </>
+        )}
+      </ol>
+    </div>
+  );
+}
 
 export default function InstallAppSettings() {
-  const [showInstallHelp, setShowInstallHelp] = useState(false);
-  const [installStatus, setInstallStatus] = useState("");
-  const [installError, setInstallError] = useState("");
-  const canPrompt = useCanPromptInstall();
-  const isInstalled = useIsPwaInstalled();
-  const isMobile = isMobileDevice();
-  const isIos = isIosDevice();
-
-  const showManualInstall = () => {
-    setInstallStatus("");
-    if (isIos) setInstallError("A instalação automática não está disponível neste navegador.");
-    else setShowInstallHelp(true);
-  };
-
-  const handleInstall = async () => {
-    setInstallError("");
-    setShowInstallHelp(false);
-    if (isInstalled) {
-      setInstallStatus("installed");
-      return;
-    }
-    if (canPrompt) {
-      try {
-        const result = await triggerPwaInstall();
-        if (result.outcome === "accepted") {
-          setInstallStatus("accepted");
-        } else if (result.outcome === "unavailable") {
-          showManualInstall();
-        } else {
-          setInstallStatus("dismissed");
-        }
-      } catch (error) {
-        setInstallError(
-          error instanceof Error ? error.message : "Não foi possível iniciar a instalação.",
-        );
-      }
-      return;
-    }
-    showManualInstall();
-  };
+  const { showInstallHelp, installStatus, installError, isInstalled, isMobile, install } =
+    useInstallApp();
+  const desktopInstall = useIsWebLayout() && !isMobile;
 
   return (
     <>
@@ -59,47 +50,24 @@ export default function InstallAppSettings() {
               <div className="min-w-0">
                 <h2 className="text-sm font-semibold text-ink">Aplicativo (PWA)</h2>
                 <p className="mt-0.5 text-xs text-ink-soft">
-                  Instale a coletânea no seu dispositivo para acesso rápido e offline
+                  {desktopInstall
+                    ? "Instale a coletânea no computador para abrir como um aplicativo, com acesso rápido e offline"
+                    : "Instale a coletânea no seu dispositivo para acesso rápido e offline"}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={handleInstall}
-                disabled={!isMobile}
-                aria-describedby={!isMobile ? "install-device-warning" : undefined}
-                className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                  isMobile
-                    ? "bg-pine text-white transition-colors hover:bg-pine-dark"
-                    : "cursor-not-allowed bg-line text-ink-soft"
-                }`}
+                onClick={install}
+                className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-pine px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
               >
                 <InstallIcon />
-                Instalar
+                {desktopInstall ? "Instalar no computador" : "Instalar"}
               </button>
             </div>
 
-            {!isMobile ? (
-              <p id="install-device-warning" role="note" className="mt-3 text-xs text-ink-soft">
-                A instalação do aplicativo está disponível apenas em celulares e tablets. Neste
-                dispositivo, use a versão web.
-              </p>
-            ) : null}
-
             {showInstallHelp ? (
-              <div className="mt-3 text-xs leading-relaxed text-ink">
-                  <div className="space-y-1">
-                    <p className="font-semibold text-ink">Como instalar neste navegador:</p>
-                    <ol className="list-decimal space-y-0.5 pl-4 text-ink-soft">
-                      <li>
-                        Abra o menu do navegador (<strong className="text-ink">⋮</strong>) ou o
-                        ícone na barra de endereços.
-                      </li>
-                      <li>
-                        Toque em <strong className="text-ink">Instalar aplicativo</strong> ou{" "}
-                        <strong className="text-ink">Adicionar à tela inicial</strong>.
-                      </li>
-                    </ol>
-                  </div>
+              <div className="mt-3">
+                <InstallHelp isMobile={!desktopInstall} />
               </div>
             ) : null}
           </section>

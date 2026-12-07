@@ -1,56 +1,145 @@
-import { useState } from "react";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
-import {
-  isMobileDevice,
-  isIosDevice,
-  triggerPwaInstall,
-  useCanPromptInstall,
-  useIsPwaInstalled,
-} from "@/lib/pwa.js";
+import { InstallHelp } from "@/components/InstallAppSettings.jsx";
+import { useInstallApp } from "@/lib/pwa.js";
+import { useIsWebLayout } from "@/lib/webLayout.js";
 
-export default function LandingPage({ onEnterWeb }) {
-  const canPrompt = useCanPromptInstall();
-  const isInstalled = useIsPwaInstalled();
-  const [showInstallHelp, setShowInstallHelp] = useState(false);
-  const [installStatus, setInstallStatus] = useState("");
-  const [installError, setInstallError] = useState("");
+export default function LandingPage({ onEnterWeb, embedded = false }) {
+  const installState = useInstallApp();
+  const web = useIsWebLayout();
+
+  if (web) {
+    return <WebLanding embedded={embedded} onEnterWeb={onEnterWeb} {...installState} />;
+  }
+
+  return <PhoneLanding onEnterWeb={onEnterWeb} {...installState} />;
+}
+
+function WebLanding({
+  embedded,
+  onEnterWeb,
+  showInstallHelp,
+  installStatus,
+  installError,
+  isInstalled,
+  isMobile,
+  install,
+}) {
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
-  const isMobile = isMobileDevice();
-  const isIos = isIosDevice();
-  const canShowInstall = isMobile && !isInstalled;
+  const installLabel = isMobile ? "Instalar no dispositivo" : "Instalar no computador";
 
-  const showManualInstall = () => {
-    setInstallStatus("");
-    if (isIos) setInstallError("A instalação automática não está disponível neste navegador.");
-    else setShowInstallHelp(true);
-  };
+  return (
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-paper">
+      {embedded ? null : (
+        <header className="flex shrink-0 items-center gap-3 border-b border-line bg-card px-8 py-4">
+          <img
+            src={logoSrc}
+            alt=""
+            className="h-11 w-11 rounded-xl border border-line bg-white object-cover"
+          />
+          <div className="min-w-0 text-left">
+            <p className="truncate text-sm font-semibold text-ink">{APP_DESCRIPTION.titulo}</p>
+            <p className="text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
+          </div>
+        </header>
+      )}
 
-  const handleInstallClick = async () => {
-    setInstallError("");
-    setShowInstallHelp(false);
-    if (isInstalled) {
-      setInstallStatus("installed");
-      return;
-    }
-    if (canPrompt) {
-      try {
-        const result = await triggerPwaInstall();
-        if (result.outcome === "accepted") {
-          setInstallStatus("accepted");
-        } else if (result.outcome === "unavailable") {
-          showManualInstall();
-        } else {
-          setInstallStatus("dismissed");
-        }
-      } catch (error) {
-        setInstallError(
-          error instanceof Error ? error.message : "Não foi possível iniciar a instalação.",
-        );
-      }
-      return;
-    }
-    showManualInstall();
-  };
+      <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-8 py-10">
+        <div className="w-full max-w-3xl">
+          <img
+            src={logoSrc}
+            alt="Logo Coletânea de Louvor"
+            className="h-16 w-16 rounded-2xl border border-line bg-white object-cover shadow-sm"
+          />
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-ink">
+            {APP_DESCRIPTION.titulo}
+          </h1>
+          <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft">
+            {APP_DESCRIPTION.introducao} No computador, use o site nesta janela ou instale para
+            abrir como um aplicativo.
+          </p>
+          <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
+
+          <div className="mt-8 grid grid-cols-2 gap-4">
+            <button
+              type="button"
+              onClick={() => onEnterWeb?.()}
+              className="flex flex-col items-start rounded-2xl border border-line bg-card p-6 text-left shadow-sm transition-colors hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+            >
+              <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-pine">
+                <GlobeIcon />
+              </span>
+              <span className="mt-4 text-base font-semibold text-ink">Usar no navegador</span>
+              <span className="mt-1 text-sm leading-relaxed text-ink-soft">
+                Abre a coletânea nesta janela, com o menu lateral de Louvor, Playlists e Mais.
+              </span>
+            </button>
+
+            {isInstalled ? (
+              <div className="flex flex-col items-start rounded-2xl border border-line bg-card p-6 text-left">
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-pine">
+                  <DownloadIcon />
+                </span>
+                <span className="mt-4 text-base font-semibold text-ink">Já instalado</span>
+                <span className="mt-1 text-sm leading-relaxed text-ink-soft">
+                  O aplicativo já está neste {isMobile ? "dispositivo" : "computador"}. Abra-o pelo
+                  menu do sistema ou continue no navegador.
+                </span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={install}
+                className="flex flex-col items-start rounded-2xl bg-pine p-6 text-left text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2"
+              >
+                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15">
+                  <DownloadIcon />
+                </span>
+                <span className="mt-4 text-base font-semibold">{installLabel}</span>
+                <span className="mt-1 text-sm leading-relaxed text-white/80">
+                  Instala o site para abrir em uma janela própria, com acesso rápido e offline.
+                </span>
+              </button>
+            )}
+          </div>
+
+          {installError ? (
+            <p role="alert" className="mt-4 text-sm text-danger">
+              {installError}
+            </p>
+          ) : null}
+          {installStatus && !isInstalled ? (
+            <p role="status" className="mt-4 text-sm text-ink">
+              {installStatus === "accepted"
+                ? "Instalação iniciada. Confirme na janela do navegador; esta tela permanecerá aberta."
+                : "A instalação foi cancelada. Você pode tentar novamente quando quiser."}
+            </p>
+          ) : null}
+          {showInstallHelp && !isInstalled ? (
+            <div
+              role="region"
+              aria-label="Instruções de instalação"
+              className="mt-4 rounded-2xl border border-line bg-card p-4 text-left"
+            >
+              <InstallHelp isMobile={isMobile} />
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PhoneLanding({
+  onEnterWeb,
+  showInstallHelp,
+  installStatus,
+  installError,
+  isInstalled,
+  isMobile,
+  install,
+}) {
+  const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
+  const canShowInstall = !isInstalled;
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -67,13 +156,13 @@ export default function LandingPage({ onEnterWeb }) {
         <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-soft">
           Escolha como deseja utilizar a coletânea de músicas no seu dispositivo.
         </p>
-                  <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
+        <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
 
         <div className="mt-7 w-full max-w-xs space-y-3 landscape-mobile:mt-4">
           {canShowInstall ? (
             <button
               type="button"
-              onClick={handleInstallClick}
+              onClick={install}
               className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-pine px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
             >
               <DownloadIcon />
@@ -100,8 +189,8 @@ export default function LandingPage({ onEnterWeb }) {
             {isInstalled || installStatus === "installed"
               ? "O aplicativo já está instalado neste dispositivo."
               : installStatus === "accepted"
-              ? "Instalação iniciada. O navegador está baixando e instalando o aplicativo; esta tela permanecerá aberta."
-              : "A instalação foi cancelada. Você pode tentar novamente quando quiser."}
+                ? "Instalação iniciada. O navegador está baixando e instalando o aplicativo; esta tela permanecerá aberta."
+                : "A instalação foi cancelada. Você pode tentar novamente quando quiser."}
           </p>
         ) : null}
 
@@ -117,19 +206,7 @@ export default function LandingPage({ onEnterWeb }) {
                 inicial ou clicar em &ldquo;Continuar&rdquo; para usar a versão web.
               </p>
             ) : (
-              <div className="space-y-1.5">
-                <p className="font-semibold text-ink">Como instalar neste navegador:</p>
-                <ol className="list-decimal space-y-1 pl-4 text-ink-soft">
-                  <li>
-                    Abra o menu do navegador (<strong className="text-ink">⋮</strong>) ou o ícone de
-                    instalação na barra de endereços.
-                  </li>
-                  <li>
-                    Toque em <strong className="text-ink">Instalar aplicativo</strong> ou{" "}
-                    <strong className="text-ink">Adicionar à tela inicial</strong>.
-                  </li>
-                </ol>
-              </div>
+              <InstallHelp isMobile />
             )}
           </div>
         ) : null}

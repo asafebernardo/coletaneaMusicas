@@ -7,6 +7,7 @@ export default function ChordEditor({
   italic,
   emptyHint = "Escreva a letra na aba Letra para cifrar aqui.",
   onChange,
+  readOnly = false,
 }) {
   const lines = linesOf(text);
   const chordLines = syncChordLines(text, chords);
@@ -43,6 +44,7 @@ export default function ChordEditor({
             <input
               type="text"
               value={chord}
+              readOnly={readOnly}
               onChange={(event) => setChordAt(index, event.target.value)}
               spellCheck={false}
               autoComplete="off"

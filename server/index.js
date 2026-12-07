@@ -9,8 +9,11 @@ import {
   getSong,
   listSongs,
   listCategories,
+  listProjectionImages,
+  saveProjectionImage,
   streamAudioFile,
   streamCoverFile,
+  streamProjectionImage,
   updateSong,
 } from "./songs-store.js";
 
@@ -75,6 +78,35 @@ app.get("/data/audios/:filename", async (req, res, next) => {
 app.get("/data/capas/:filename", async (req, res, next) => {
   try {
     await streamCoverFile(req.params.filename, req, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/data/projecoes/:filename", async (req, res, next) => {
+  try {
+    await streamProjectionImage(req.params.filename, req, res);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/api/projection-images", async (_req, res, next) => {
+  try {
+    res.json(await listProjectionImages());
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/projection-images", async (req, res, next) => {
+  try {
+    const result = await saveProjectionImage(req.body);
+    if (result?.error) {
+      res.status(400).json({ error: result.error });
+      return;
+    }
+    res.status(201).json(result);
   } catch (error) {
     next(error);
   }

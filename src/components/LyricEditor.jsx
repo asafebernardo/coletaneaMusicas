@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import FieldHint from "@/components/FieldHint.jsx";
 import { mergeMarks, paintRange, renderLyricHtml } from "@/lib/voices.js";
 
 function readEditor(root) {
@@ -109,6 +110,7 @@ export default function LyricEditor({
   onChange,
   showVoiceTools = true,
   minClass = "min-h-32",
+  readOnly = false,
 }) {
   const editorRef = useRef(null);
   const lastRangeRef = useRef(null);
@@ -217,10 +219,8 @@ export default function LyricEditor({
             >
               Limpar
             </button>
+            <FieldHint text="Selecione uma palavra ou uma linha e aplique a cor." />
           </div>
-          <p className="text-center text-xs text-ink-soft">
-            Selecione uma palavra ou uma linha e aplique a cor.
-          </p>
         </>
       ) : null}
       <div
@@ -228,7 +228,7 @@ export default function LyricEditor({
         className={`lyric-editor ${minClass} w-full whitespace-pre-wrap rounded-xl border border-line bg-paper px-3 py-3 text-center font-lyric leading-relaxed outline-none focus:ring-2 focus:ring-pine ${
           italic ? "italic" : ""
         }`}
-        contentEditable
+        contentEditable={!readOnly}
         role="textbox"
         aria-multiline="true"
         aria-label={label}

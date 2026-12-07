@@ -1,63 +1,10 @@
 import { Link } from "react-router-dom";
 import BetaBadge from "@/components/BetaBadge.jsx";
+import { moreMenuItems } from "@/lib/appMenu.js";
 import { useBetaFeatures } from "@/lib/betaFeatures.js";
 import { canManageSongs } from "@/lib/songs.js";
+import { useMobileChrome } from "@/lib/webLayout.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
-
-const ADMIN_OPTION = {
-  id: "admin",
-  label: "Admin",
-  description: "Ferramentas temporárias de administração",
-  to: "/admin",
-  icon: AdminIcon,
-};
-
-const MORE_OPTIONS = [
-  {
-    id: "categorias",
-    label: "Categorias",
-    description: "Músicas por autor, álbum e ano",
-    to: "/categorias",
-    icon: CollectionIcon,
-    beta: true,
-  },
-  {
-    id: "configuracoes",
-    label: "Configurações",
-    description: "Tema e cores do aplicativo",
-    to: "/configuracoes",
-    icon: SettingsIcon,
-  },
-  {
-    id: "favoritos",
-    label: "Favoritos",
-    description: "Músicas que você marcou como favoritas",
-    to: "/favoritos",
-    icon: StarIcon,
-  },
-  {
-    id: "informacoes",
-    label: "Informações",
-    description: "Sobre a coletânea e o aplicativo",
-    to: "/sobre",
-    icon: InfoIcon,
-  },
-  {
-    id: "temas",
-    label: "Temas",
-    description: "Organize músicas em listas próprias",
-    to: "/temas",
-    icon: CollectionIcon,
-    beta: true,
-  },
-  {
-    id: "versoes",
-    label: "Versões",
-    description: "Histórico de atualizações do aplicativo",
-    to: "/versoes",
-    icon: VersionIcon,
-  },
-];
 
 const ICON_COLORS = {
   admin: "text-danger",
@@ -69,15 +16,26 @@ const ICON_COLORS = {
   versoes: "text-emerald-500",
 };
 
+const ICONS = {
+  admin: AdminIcon,
+  categorias: CollectionIcon,
+  configuracoes: SettingsIcon,
+  favoritos: StarIcon,
+  informacoes: InfoIcon,
+  temas: CollectionIcon,
+  versoes: VersionIcon,
+};
+
 export default function CategoriesPage() {
-  const canManage = canManageSongs();
+  const canManage = canManageSongs() && !useMobileChrome();
   const { visible: showBeta, features, error: betaError } = useBetaFeatures();
   const { visible: showVersions, error: versionsError } = useVersionsPreference();
-  const availableOptions = MORE_OPTIONS.filter((option) =>
-    (option.id !== "versoes" || showVersions) && (!option.beta || (showBeta && features[option.id])));
-  const options = canManage
-    ? [ADMIN_OPTION, ...availableOptions]
-    : availableOptions;
+  const availableOptions = moreMenuItems({
+    canManage,
+    showBeta,
+    features,
+    showVersions,
+  });
 
   return (
     <>
@@ -99,8 +57,8 @@ export default function CategoriesPage() {
       {betaError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{betaError}</p> : null}
       {versionsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{versionsError}</p> : null}
       <ul>
-        {options.map((option) => {
-          const Icon = option.icon;
+        {availableOptions.map((option) => {
+          const Icon = ICONS[option.id];
           return (
             <li key={option.id} className="border-b border-line/80 last:border-b-0">
               <Link

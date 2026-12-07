@@ -1,7 +1,7 @@
 {
   "name": "Coletânea de Louvor",
   "short_name": "Coletânea",
-  "description": "Coletânea de músicas cristãs para uso no site, no formato de um app de celular.",
+  "description": "Coletânea de músicas cristãs para usar no navegador ou instalar no computador e no celular.",
   "lang": "pt-BR",
   "start_url": "./?pwa=1",
   "scope": "./",
