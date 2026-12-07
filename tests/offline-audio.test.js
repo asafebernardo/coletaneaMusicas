@@ -96,7 +96,7 @@ test("sincroniza prévias e responde a intervalos offline", async () => {
 
 test("informa falha quando falta uma prévia offline", async () => {
   const worker = createWorker(async () => { throw new Error("offline"); });
-  const appCache = await worker.caches.open("coletanea-louvor-v9");
+  const appCache = await worker.caches.open("coletanea-louvor-v10");
   await appCache.put(catalogUrl, Response.json([{ audioArquivo: "song.mp3" }]));
   const messages = [];
   await worker.context.syncAudio({ postMessage: (message) => messages.push(message) });

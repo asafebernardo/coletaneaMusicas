@@ -173,9 +173,6 @@ function localSongsApiPlugin() {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
   const apiTarget = env.VITE_DEV_API_URL || "http://127.0.0.1:3002";
-  const repoName = process.env.GITHUB_REPOSITORY?.split("/")[1];
-  const defaultBase =
-    process.env.GITHUB_ACTIONS === "true" && repoName ? `/${repoName}/` : "/";
 
   const now = new Date();
   const dd = String(now.getDate()).padStart(2, "0");
@@ -184,7 +181,7 @@ export default defineConfig(({ mode }) => {
   const versionDate = `${dd}.${mm}.${yy}`;
 
   return {
-    base: env.VITE_BASE || defaultBase,
+    base: env.VITE_BASE || "/",
     define: {
       __APP_VERSION_DATE__: JSON.stringify(versionDate),
     },

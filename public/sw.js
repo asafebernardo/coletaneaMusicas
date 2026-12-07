@@ -1,4 +1,4 @@
-const CACHE_NAME = "coletanea-louvor-v9";
+const CACHE_NAME = "coletanea-louvor-v10";
 const AUDIO_CACHE = "coletanea-louvor-audios-v1";
 const BASE_URL = new URL("./", self.registration.scope);
 const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;

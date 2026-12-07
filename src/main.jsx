@@ -16,7 +16,8 @@ initPwa();
 initSongCatalog();
 
 const rawBase = import.meta.env.BASE_URL || "/";
-const basename = rawBase === "/" ? undefined : rawBase.replace(/\/$/, "");
+const normalizedBase = rawBase === "./" || rawBase === "." ? "/" : rawBase;
+const basename = normalizedBase === "/" ? undefined : normalizedBase.replace(/\/$/, "");
 
 function AppStartup() {
   const [starting, setStarting] = useState(isStandaloneMode);
@@ -36,6 +37,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
 );
 
 window.addEventListener("load", () => {
-  const swUrl = `${rawBase.replace(/\/$/, "")}/sw.js`;
+  const swUrl = `${normalizedBase.replace(/\/$/, "")}/sw.js`;
   registerOfflineSupport(swUrl);
 });
