@@ -65,12 +65,20 @@ function localSongsApiPlugin() {
         const url = new URL(req.url || "/", "http://localhost");
         const dataAudioMatch = url.pathname.match(/\/data\/audios\/([^/]+)$/);
         if (dataAudioMatch && (req.method === "GET" || req.method === "HEAD")) {
-          await streamAudioFile(decodeURIComponent(dataAudioMatch[1]), req, res);
+          await streamAudioFile(
+            decodeURIComponent(dataAudioMatch[1]),
+            req,
+            res,
+          );
           return;
         }
         const dataCoverMatch = url.pathname.match(/\/data\/capas\/([^/]+)$/);
         if (dataCoverMatch && (req.method === "GET" || req.method === "HEAD")) {
-          await streamCoverFile(decodeURIComponent(dataCoverMatch[1]), req, res);
+          await streamCoverFile(
+            decodeURIComponent(dataCoverMatch[1]),
+            req,
+            res,
+          );
           return;
         }
         if (!url.pathname.startsWith("/api/")) {
@@ -87,7 +95,11 @@ function localSongsApiPlugin() {
             return;
           }
           if (req.method === "POST" && url.pathname === "/api/categories") {
-            sendStoreResult(res, await createCategory(await readJsonBody(req)), 201);
+            sendStoreResult(
+              res,
+              await createCategory(await readJsonBody(req)),
+              201,
+            );
             return;
           }
           if (req.method === "GET" && url.pathname === "/api/songs") {
@@ -148,21 +160,32 @@ function localSongsApiPlugin() {
         path.join(distDataDir, "songs.json"),
       );
       try {
-        await cp(path.join(root, "data", "audios"), path.join(distDataDir, "audios"), {
-          recursive: true,
-        });
+        await cp(
+          path.join(root, "data", "audios"),
+          path.join(distDataDir, "audios"),
+          {
+            recursive: true,
+          },
+        );
       } catch {
         /* data/audios may not exist yet */
       }
       try {
-        await cp(path.join(root, "data", "capas"), path.join(distDataDir, "capas"), {
-          recursive: true,
-        });
+        await cp(
+          path.join(root, "data", "capas"),
+          path.join(distDataDir, "capas"),
+          {
+            recursive: true,
+          },
+        );
       } catch {
         /* data/capas may not exist yet */
       }
       try {
-        await copyFile(path.join(distDir, "index.html"), path.join(distDir, "404.html"));
+        await copyFile(
+          path.join(distDir, "index.html"),
+          path.join(distDir, "404.html"),
+        );
       } catch {
         /* ignore */
       }
