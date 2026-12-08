@@ -35,6 +35,7 @@ import CategoriesThemesPage from "@/pages/CategoriesThemesPage.jsx";
 import StandardThemesPage from "@/pages/StandardThemesPage.jsx";
 import StandardThemePage from "@/pages/StandardThemePage.jsx";
 import StandardThemeAddPage from "@/pages/StandardThemeAddPage.jsx";
+import ImportersPage from "@/pages/ImportersPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
 
@@ -177,6 +178,22 @@ export default function App() {
                 <Navigate to="/mais" replace />
               )
             }
+          />
+          <Route
+            path="/admin/importers"
+            element={canManage ? <ImportersPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/importers/main"
+            element={canManage ? <AdminPlaceholderPage title="Main importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/importers/cifraclub"
+            element={canManage ? <AdminPlaceholderPage title="Cifraclub importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/importers/letramus"
+            element={canManage ? <AdminPlaceholderPage title="Letramus importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
           />
           {ADMIN_PLACEHOLDER_FEATURES.map((feature) => (
             <Route

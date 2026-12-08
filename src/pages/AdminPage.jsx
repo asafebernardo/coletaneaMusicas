@@ -46,6 +46,13 @@ const ADMIN_OPTIONS = [
     icon: ChordIcon,
   },
   {
+    id: "importers",
+    label: "Importers",
+    description: "Importadores de músicas e cifras",
+    to: "/admin/importers",
+    icon: ImportIcon,
+  },
+  {
     id: "download",
     label: "Download",
     description: "Baixar músicas em Word ou PDF",
@@ -219,6 +226,25 @@ function ChordIcon() {
       <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />
       <path d="M8 7.5h8M8 12h8M8 16.5h5" />
       <circle cx="15.5" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function ImportIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <polyline points="7 10 12 15 17 10" />
+      <line x1="12" y1="15" x2="12" y2="3" />
     </svg>
   );
 }
