@@ -1,25 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
+import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import { useSongCatalog } from "@/api/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
+import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import { filterSongs } from "@/lib/songs.js";
 
 export default function FavoritesPage() {
   const { songs, status, error } = useSongCatalog();
+  const serviceWindow = useServiceThemes();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
+  const iconButtonClass = useHeaderIconButtonClass();
   const allFavoriteSongs = useMemo(() => {
     const ids = new Set(favoriteIds);
-    return songs.filter((song) => ids.has(Number(song.id)));
-  }, [favoriteIds, songs]);
+    return filterServiceSongs(songs, serviceWindow).filter((song) => ids.has(Number(song.id)));
+  }, [favoriteIds, serviceWindow, songs]);
   const favoriteSongs = useMemo(() => {
     const ids = new Set(favoriteIds);
-    return filterSongs(songs, query).filter((song) => ids.has(Number(song.id)));
-  }, [favoriteIds, query, songs]);
+    return filterServiceSongs(filterSongs(songs, query), serviceWindow).filter((song) => ids.has(Number(song.id)));
+  }, [favoriteIds, query, serviceWindow, songs]);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();
@@ -35,33 +39,23 @@ export default function FavoritesPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to="/mais"
-          aria-label="Voltar para Mais+"
-          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-        >
-          <span aria-hidden className="text-xl leading-none">
-            ‹
-          </span>
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-          Favoritos
-        </h1>
-        <button
-          type="button"
-          onClick={toggleSearch}
-          aria-expanded={showSearch}
-          aria-label={showSearch ? "Fechar pesquisa" : "Pesquisar música"}
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
-            showSearch
-              ? "bg-white text-pine shadow-sm"
-              : "text-white/90 hover:bg-white/15 hover:text-white"
-          }`}
-        >
-          <SearchIcon />
-        </button>
-      </header>
+      <PageHeader
+        title="Favoritos"
+        subtitle="Músicas que você marcou como favoritas"
+        backTo="/mais"
+        backLabel="Voltar para Mais+"
+        actions={(
+          <button
+            type="button"
+            onClick={toggleSearch}
+            aria-expanded={showSearch}
+            aria-label={showSearch ? "Fechar pesquisa" : "Pesquisar música"}
+            className={iconButtonClass(showSearch)}
+          >
+            <SearchIcon />
+          </button>
+        )}
+      />
 
       {showSearch ? (
         <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">

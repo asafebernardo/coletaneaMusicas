@@ -26,6 +26,7 @@ function WebLanding({
 }) {
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
   const installLabel = isMobile ? "Instalar no dispositivo" : "Instalar no computador";
+  const canShowInstall = !isInstalled;
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col bg-paper">
@@ -54,12 +55,14 @@ function WebLanding({
             {APP_DESCRIPTION.titulo}
           </h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft">
-            {APP_DESCRIPTION.introducao} No computador, use o site nesta janela ou instale para
-            abrir como um aplicativo.
+            {APP_DESCRIPTION.introducao}{" "}
+            {canShowInstall
+              ? "No computador, use o site nesta janela ou instale para abrir como um aplicativo."
+              : "No computador, continue nesta janela."}
           </p>
           <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
 
-          <div className="mt-8 grid grid-cols-2 gap-4">
+          <div className={`mt-8 grid gap-4 ${canShowInstall ? "grid-cols-2" : "max-w-md grid-cols-1"}`}>
             <button
               type="button"
               onClick={() => onEnterWeb?.()}
@@ -74,18 +77,7 @@ function WebLanding({
               </span>
             </button>
 
-            {isInstalled ? (
-              <div className="flex flex-col items-start rounded-2xl border border-line bg-card p-6 text-left">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-pine">
-                  <DownloadIcon />
-                </span>
-                <span className="mt-4 text-base font-semibold text-ink">Já instalado</span>
-                <span className="mt-1 text-sm leading-relaxed text-ink-soft">
-                  O aplicativo já está neste {isMobile ? "dispositivo" : "computador"}. Abra-o pelo
-                  menu do sistema ou continue no navegador.
-                </span>
-              </div>
-            ) : (
+            {canShowInstall ? (
               <button
                 type="button"
                 onClick={install}
@@ -99,22 +91,22 @@ function WebLanding({
                   Instala o site para abrir em uma janela própria, com acesso rápido e offline.
                 </span>
               </button>
-            )}
+            ) : null}
           </div>
 
-          {installError ? (
+          {canShowInstall && installError ? (
             <p role="alert" className="mt-4 text-sm text-danger">
               {installError}
             </p>
           ) : null}
-          {installStatus && !isInstalled ? (
+          {canShowInstall && installStatus ? (
             <p role="status" className="mt-4 text-sm text-ink">
               {installStatus === "accepted"
                 ? "Instalação iniciada. Confirme na janela do navegador; esta tela permanecerá aberta."
                 : "A instalação foi cancelada. Você pode tentar novamente quando quiser."}
             </p>
           ) : null}
-          {showInstallHelp && !isInstalled ? (
+          {canShowInstall && showInstallHelp ? (
             <div
               role="region"
               aria-label="Instruções de instalação"

@@ -1,14 +1,13 @@
 import { Link } from "react-router-dom";
-import BetaBadge from "@/components/BetaBadge.jsx";
+import PageHeader from "@/components/PageHeader.jsx";
 import { moreMenuItems } from "@/lib/appMenu.js";
-import { useBetaFeatures } from "@/lib/betaFeatures.js";
 import { canManageSongs } from "@/lib/songs.js";
-import { useMobileChrome } from "@/lib/webLayout.js";
+import { useMobileChrome, useWebApp } from "@/lib/webLayout.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
 
 const ICON_COLORS = {
   admin: "text-danger",
-  categorias: "text-pine",
+  projecao: "text-sky-500",
   configuracoes: "text-violet-500",
   favoritos: "text-amber-400",
   informacoes: "text-voice-men",
@@ -18,7 +17,7 @@ const ICON_COLORS = {
 
 const ICONS = {
   admin: AdminIcon,
-  categorias: CollectionIcon,
+  projecao: ProjectionIcon,
   configuracoes: SettingsIcon,
   favoritos: StarIcon,
   informacoes: InfoIcon,
@@ -28,33 +27,17 @@ const ICONS = {
 
 export default function CategoriesPage() {
   const canManage = canManageSongs() && !useMobileChrome();
-  const { visible: showBeta, features, error: betaError } = useBetaFeatures();
   const { visible: showVersions, error: versionsError } = useVersionsPreference();
   const availableOptions = moreMenuItems({
     canManage,
-    showBeta,
-    features,
     showVersions,
+    showProjection: useWebApp(),
   });
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to="/"
-          aria-label="Voltar para a lista de músicas"
-          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-        >
-          <span aria-hidden className="text-xl leading-none">
-            ‹
-          </span>
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-          Mais+
-        </h1>
-      </header>
+      <PageHeader title="Mais+" subtitle="Categorias, configurações e outras opções" backTo="/" backLabel="Voltar para a lista de músicas" />
 
-      {betaError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{betaError}</p> : null}
       {versionsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{versionsError}</p> : null}
       <ul>
         {availableOptions.map((option) => {
@@ -73,7 +56,6 @@ export default function CategoriesPage() {
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-medium text-ink">
                       <span className="truncate">{option.label}</span>
-                      {option.beta ? <BetaBadge /> : null}
                     </span>
                     <span className="mt-0.5 block truncate text-xs leading-snug text-ink-soft">
                       {option.description}
@@ -89,6 +71,25 @@ export default function CategoriesPage() {
         })}
       </ul>
     </>
+  );
+}
+
+function ProjectionIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3" y="4" width="18" height="11" rx="1.5" />
+      <path d="M12 15v3.5" />
+      <path d="M8 18.5h8" />
+    </svg>
   );
 }
 

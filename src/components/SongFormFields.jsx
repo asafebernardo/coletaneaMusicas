@@ -8,6 +8,7 @@ import LyricEditor from "@/components/LyricEditor.jsx";
 import SongProjection from "@/components/SongProjection.jsx";
 import VocalArrangementEditor from "@/components/VocalArrangementEditor.jsx";
 import { packChordLines, syncChordLines } from "@/lib/chords.js";
+import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 import { buildFullSongLyrics, hasMarkedVoices, packLyrics, packVoiceColumns } from "@/lib/voices.js";
 
@@ -103,6 +104,8 @@ export function songFieldsFrom(song) {
     vozesArranjo,
     cifraLetra: syncChordLines(letra, song.cifraLetra),
     cifraRefrao: syncChordLines(refrao, song.cifraRefrao),
+    fundoSlide: slideBackgroundFor(song.id)?.file || "",
+    fundoCredito: slideBackgroundFor(song.id)?.photographer || "",
   };
 }
 
@@ -230,9 +233,9 @@ function ChordTabIcon() {
 function ProjectionTabIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="7" width="13" height="9" rx="1.5" />
-      <circle cx="8.5" cy="11.5" r="2" />
-      <path d="M15 9.5 21 7.5v8L15 13.5" />
+      <rect x="3" y="4" width="18" height="11" rx="1.5" />
+      <path d="M12 15v3.5" />
+      <path d="M8 18.5h8" />
     </svg>
   );
 }
@@ -448,7 +451,7 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
           </div>
         </div>
       ) : contentTab === "projecao" ? (
-        <SongProjection form={form} />
+        <SongProjection form={form} backgroundFile={form.fundoSlide || ""} backgroundCredit={form.fundoCredito || ""} />
       ) : (
         <InfoFields
           form={form}

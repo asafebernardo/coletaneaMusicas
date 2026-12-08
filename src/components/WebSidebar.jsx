@@ -1,9 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { moreMenuItems } from "@/lib/appMenu.js";
-import { useBetaFeatures } from "@/lib/betaFeatures.js";
 import { canManageSongs } from "@/lib/songs.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
-import { useVersionsPreference } from "@/lib/versionsPreference.js";
 
 const itemClass =
   "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine";
@@ -11,12 +9,10 @@ const itemClass =
 export default function WebSidebar() {
   const { pathname } = useLocation();
   const canManage = canManageSongs();
-  const { visible: showBeta, features } = useBetaFeatures();
-  const { visible: showVersions } = useVersionsPreference();
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
-  const more = moreMenuItems({ canManage, showBeta, features, showVersions });
+  const more = moreMenuItems({ canManage, showAll: true });
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
   return (
@@ -92,11 +88,23 @@ function SidebarLink({ to, label, active, activeColor, icon }) {
 
 function MoreItemIcon({ id }) {
   if (id === "admin") return <AdminIcon />;
+  if (id === "projecao") return <ProjectionIcon />;
   if (id === "configuracoes") return <SettingsIcon />;
   if (id === "favoritos") return <StarIcon />;
   if (id === "informacoes") return <InfoIcon />;
+  if (id === "temas") return <ThemeIcon />;
   if (id === "versoes") return <VersionIcon />;
   return <CollectionIcon />;
+}
+
+function ProjectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3" y="4" width="18" height="11" rx="1.5" />
+      <path d="M12 15v3.5" />
+      <path d="M8 18.5h8" />
+    </svg>
+  );
 }
 
 function PraiseIcon() {
@@ -135,6 +143,14 @@ function InfoIcon() {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 11v5" />
       <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function ThemeIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z" />
     </svg>
   );
 }

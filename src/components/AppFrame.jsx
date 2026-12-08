@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import WebSongDesk from "@/components/WebSongDesk.jsx";
 import { canManageSongs } from "@/lib/songs.js";
-import { MobileChromeContext, PhonePreviewProvider } from "@/lib/webLayout.js";
+import { isSongDeskPath, MobileChromeContext, PhonePreviewProvider } from "@/lib/webLayout.js";
 
 export default function AppFrame({ children, navigation = null, wide = false }) {
+  const { pathname } = useLocation();
+  const desk = Boolean(navigation) && isSongDeskPath(pathname);
   const [mode, setMode] = useState(() => (canManageSongs() ? "edicao" : "leitura"));
   const [previewOpen, setPreviewOpen] = useState(false);
+
+  useEffect(() => {
+    if (!desk) setPreviewOpen(false);
+  }, [desk]);
 
   useEffect(() => {
     if (!previewOpen) return undefined;
@@ -21,8 +28,14 @@ export default function AppFrame({ children, navigation = null, wide = false }) 
       <PhonePreviewProvider openPreview={() => setPreviewOpen(true)}>
         <div className="flex h-dvh overflow-hidden bg-paper text-ink">
           {navigation}
-          <WebSongDesk mode={mode} onModeChange={setMode} />
-          {previewOpen ? (
+          {desk ? (
+            <WebSongDesk mode={mode} onModeChange={setMode} />
+          ) : (
+            <div className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-card">
+              {children}
+            </div>
+          )}
+          {previewOpen && desk ? (
             <div
               className="fixed inset-0 z-40 flex items-center justify-center bg-black/55 p-6"
               onClick={() => setPreviewOpen(false)}

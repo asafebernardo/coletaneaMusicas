@@ -1,27 +1,35 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { formatTime } from "@/lib/formatTime.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
+import { useServiceThemes } from "@/lib/serviceThemes.js";
 
 export function SongPreviewToggle({ song, surface = "pine" }) {
   const { timelineSongId, setTimelineSongId } = useMusicPlayer();
+  const { blockPlayback } = useServiceThemes();
   const hasAudio = Boolean(song?.audioArquivo);
-  const showTimeline = Boolean(song && timelineSongId === song.id);
+  const showTimeline = Boolean(song && timelineSongId === song.id && !blockPlayback);
+
+  useEffect(() => {
+    if (blockPlayback && song && timelineSongId === song.id) setTimelineSongId(null);
+  }, [blockPlayback, setTimelineSongId, song, timelineSongId]);
 
   return (
     <button
       type="button"
       onClick={() => setTimelineSongId(showTimeline ? null : song.id)}
-      disabled={!hasAudio}
+      disabled={!hasAudio || blockPlayback}
       aria-expanded={showTimeline}
-      aria-label={hasAudio
-        ? showTimeline ? "Ocultar player de áudio" : "Abrir player de áudio"
-        : "Demonstração de áudio indisponível"}
+      aria-label={blockPlayback
+        ? "Prévia bloqueada neste horário"
+        : hasAudio
+          ? showTimeline ? "Ocultar player de áudio" : "Abrir player de áudio"
+          : "Demonstração de áudio indisponível"}
       className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 landscape-mobile:h-8 landscape-mobile:w-8 ${
         surface === "paper"
           ? "focus-visible:ring-pine"
           : "focus-visible:ring-white"
       } ${
-        !hasAudio
+        !hasAudio || blockPlayback
           ? surface === "paper"
             ? "cursor-not-allowed text-ink-soft/40"
             : "cursor-not-allowed text-white/35"
@@ -54,11 +62,12 @@ export function SongPreviewToggle({ song, surface = "pine" }) {
 
 export default function SongPreview({ song }) {
   const { currentSong, isPlaying: playerIsPlaying, currentTime, duration, timelineSongId, playSong, seek } = useMusicPlayer();
+  const { blockPlayback } = useServiceThemes();
   const timelineRef = useRef(null);
   const seekingRef = useRef(false);
   const isCurrentSong = Boolean(song && currentSong?.id === song.id);
   const isPlaying = isCurrentSong && playerIsPlaying;
-  const showTimeline = Boolean(song && timelineSongId === song.id);
+  const showTimeline = Boolean(song && timelineSongId === song.id && !blockPlayback);
   const audioTime = isCurrentSong ? currentTime : 0;
   const audioDuration = isCurrentSong ? duration : 0;
   const progressPercent =
@@ -116,7 +125,7 @@ export default function SongPreview({ song }) {
           <button
             type="button"
             onClick={() => playSong(song)}
-            disabled={!showTimeline}
+            disabled={!showTimeline || blockPlayback}
             aria-pressed={isPlaying}
             aria-label={isPlaying ? "Pausar música" : "Reproduzir música"}
             className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pine text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"

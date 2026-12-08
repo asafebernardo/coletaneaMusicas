@@ -150,6 +150,11 @@ export function MusicPlayerProvider({ children }) {
     }
   }, [startTrack]);
 
+  const pausePlayback = useCallback(() => {
+    autoAdvanceRef.current = false;
+    audioRef.current?.pause();
+  }, []);
+
   const seek = useCallback((nextTime) => {
     const audio = audioRef.current;
     if (!audio || !Number.isFinite(nextTime)) return;

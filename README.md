@@ -40,8 +40,6 @@ No PowerShell: `$env:NODE_ENV="production"; npm start`. O Node serve a API e a i
 
 Ao abrir o aplicativo com internet, as prévias disponíveis do catálogo são baixadas automaticamente em segundo plano, inclusive usando dados móveis. A preparação pode ocorrer enquanto o navegador instala o aplicativo. A instalação e os downloads são controlados pelo navegador e podem ser interrompidos: mantenha a página aberta e conectada até terminar. No iPhone ou iPad, pode ser necessário concluir o download ao abrir o aplicativo instalado. A tela de Playlists informa eventuais falhas e permite tentar novamente. Ao voltar a ficar online, o aplicativo verifica atualizações e tenta novamente os downloads incompletos.
 
-Ao iniciar o aplicativo instalado, uma tela apresenta a versão e o carregamento do aplicativo por 2,5 segundos. A preparação das prévias continua em segundo plano e não prolonga a abertura. A tela não aparece na versão web nem ao retornar ao aplicativo ainda aberto.
-
 Depois do download, as prévias podem ser reproduzidas sem conexão no mesmo navegador ou aplicativo instalado. O armazenamento depende do espaço disponível e pode ser removido pelo navegador ou pelo usuário. A primeira instalação, novas prévias e atualizações exigem internet; o aplicativo precisa ser servido via HTTPS ou localhost para permitir o uso offline.
 
 Categorias, Compartilhamento, Playlists e Temas são funcionalidades beta. Por padrão, o controle geral e Playlists vêm ativados; Categorias, Compartilhamento e Temas ficam desativados. Em Configurações > Funcionalidades Beta, é possível alterar essas escolhas. Desativar o controle geral desativa também todas as opções individuais. Preferências já salvas são preservadas. Temas permite organizar músicas em listas próprias, salvas apenas no dispositivo.
@@ -58,7 +56,7 @@ Em Configurações > Temas > Acessibilidade, “Tamanho dos menus” amplia text
 
 Na administração local, Configurações do ADM oferece a home experimental, desativada por padrão e disponível somente em desenvolvimento ou localhost. Ela apresenta listas de Letras e Vozes, mantém Cifras como “Em breve” e respeita a configuração beta de Playlists. A escolha é local ao dispositivo e não altera a home publicada.
 
-O menu Admin também oferece páginas vazias para Projeção, Cifras, Notificações, Cronologia e Modo Admin, reservadas para funcionalidades futuras.
+O menu Admin também oferece uma página vazia para Cifras, reservada para uma funcionalidade futura.
 
 A prévia iniciada na letra termina sem passar automaticamente para outra música. Na tela da letra, isso também se aplica à reprodução iniciada em Playlists.
 

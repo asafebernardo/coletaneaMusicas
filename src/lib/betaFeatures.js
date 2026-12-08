@@ -2,18 +2,11 @@ import { useEffect, useState } from "react";
 
 export const BETA_FEATURES_KEY = "coletanea-show-beta-features";
 export const BETA_SELECTION_KEY = "coletanea-beta-selection";
-export const BETA_FEATURES = [
-  { id: "categorias", label: "Categorias", description: "Encontre músicas por autor, álbum ou ano." },
-  { id: "temas", label: "Temas", description: "Organize músicas em listas próprias." },
-];
-const RETIRED_BETA_FEATURES = new Set(["previsualizacao", "compartilhamento"]);
+export const BETA_FEATURES = [];
+const RETIRED_BETA_FEATURES = new Set(["previsualizacao", "compartilhamento", "temas", "categorias"]);
 
 export const ADMIN_PLACEHOLDER_FEATURES = [
-  { id: "projecao", label: "Projeção" },
   { id: "cifras", label: "Cifras" },
-  { id: "notificacoes", label: "Notificações" },
-  { id: "cronologia", label: "Cronologia" },
-  { id: "modo-admin", label: "Modo Admin" },
 ];
 
 export function parseBetaSelection(value) {

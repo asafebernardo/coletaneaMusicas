@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { canManageSongs } from "@/lib/songs.js";
-import { useExperimentalHome } from "@/lib/experimentalHome.js";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
 
@@ -12,6 +10,7 @@ const barOff = "text-ink-soft hover:text-ink";
 
 const MORE_PATHS = new Set([
   "/mais",
+  "/projecao",
   "/categorias",
   "/compartilhamento",
   "/favoritos",
@@ -32,8 +31,6 @@ function pageRank(pathname) {
 }
 
 export default function HomeLayout() {
-  const canManage = canManageSongs() && !useMobileChrome();
-  const { visible: experimentalHome } = useExperimentalHome();
   const { pathname, state } = useLocation();
   const rank = pageRank(pathname);
   const previousRank = useRef(rank);
@@ -53,9 +50,8 @@ export default function HomeLayout() {
   const web = useIsWebLayout() && !useMobileChrome();
   const isPlaylistActive = pathname === "/previsualizacao";
   const isMoreActive = MORE_PATHS.has(pathname) ||
-    pathname.startsWith("/categorias/") || pathname.startsWith("/admin/") ||
-    pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/");
-  const isCatalog = !isMoreActive;
+    pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/") ||
+    pathname.startsWith("/admin/") || pathname.startsWith("/categorias/");
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -64,22 +60,7 @@ export default function HomeLayout() {
           <Outlet />
         </div>
       </div>
-
-      {web ? null : <div className="relative shrink-0">
-        {canManage && isCatalog && !(experimentalHome && pathname === "/") ? (
-          <div className="flex justify-end border-t border-line bg-card px-3 py-1">
-            <div className="inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5">
-              <Link
-                to="/musicas/nova"
-                className="inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-sm text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-              >
-                <PlusIcon />
-                Nova
-              </Link>
-            </div>
-          </div>
-        ) : null}
-
+      {web ? null : (
         <nav
           aria-label="Navegação principal"
           data-accent={accent}
@@ -114,7 +95,7 @@ export default function HomeLayout() {
             Mais+
           </NavLink>
         </nav>
-      </div>}
+      )}
     </div>
   );
 }
@@ -173,24 +154,6 @@ function PlaylistIcon() {
     >
       <path d="M4 6h9M4 11h7M4 16h6" />
       <path d="m16 13 5 3-5 3z" />
-    </svg>
-  );
-}
-
-function PlusIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-3.5 w-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M12 5v14" />
-      <path d="M5 12h14" />
     </svg>
   );
 }

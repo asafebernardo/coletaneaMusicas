@@ -3,7 +3,7 @@ import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-do
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
 import WebSidebar from "@/components/WebSidebar.jsx";
-import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
+import { useIsWebLayout, useMobileChrome, useWebApp } from "@/lib/webLayout.js";
 import { isStandaloneMode } from "@/lib/pwa.js";
 import { canManageSongs } from "@/lib/songs.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
@@ -20,8 +20,10 @@ import FavoritesPage from "@/pages/FavoritesPage.jsx";
 import LandingPage from "@/pages/LandingPage.jsx";
 import MissingPreviewsPage from "@/pages/MissingPreviewsPage.jsx";
 import PreviewsPage from "@/pages/PreviewsPage.jsx";
+import ProjectionPage from "@/pages/ProjectionPage.jsx";
+import AdminServiceThemesPage from "@/pages/AdminServiceThemesPage.jsx";
 import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
-import SettingsPage, { SettingsDetailPage } from "@/pages/SettingsPage.jsx";
+import SettingsPage, { AdminGeneralPage } from "@/pages/SettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
 import SongCategoriesPage from "@/pages/SongCategoriesPage.jsx";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage.jsx";
@@ -86,8 +88,9 @@ export default function App() {
           <Route path="/" element={canManage ? <AdminHome /> : <CatalogPage />} />
           <Route path="/catalogo/:mode" element={canManage ? <ExperimentalCatalog /> : <Navigate to="/" replace />} />
           <Route path="/mais" element={<CategoriesPage />} />
-          <Route path="/categorias" element={<SongCategoriesPage />} />
-          <Route path="/categorias/:type" element={<SongCategoriesPage />} />
+          <Route path="/projecao" element={<ProjectionRoute />} />
+          <Route path="/categorias" element={canManage ? <SongCategoriesPage /> : <Navigate to="/mais" replace />} />
+          <Route path="/categorias/:type" element={canManage ? <SongCategoriesPage /> : <Navigate to="/mais" replace />} />
           <Route path="/compartilhamento" element={<SharingPage />} />
           <Route path="/favoritos" element={<FavoritesPage />} />
           <Route path="/previsualizacao" element={<PreviewsPage />} />
@@ -103,6 +106,14 @@ export default function App() {
           <Route
             path="/admin/previews"
             element={canManage ? <MissingPreviewsPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/temas"
+            element={canManage ? <AdminServiceThemesPage /> : <Navigate to="/mais" replace />}
+          />
+          <Route
+            path="/admin/geral"
+            element={canManage ? <AdminGeneralPage /> : <Navigate to="/mais" replace />}
           />
           <Route
             path="/admin/configuracoes"
@@ -141,6 +152,17 @@ export default function App() {
             }
           />
           <Route
+            path="/admin/chat-ia"
+            element={canManage ? (
+              <AdminPlaceholderPage
+                title="Chat IA"
+                subtitle="Adição de letras automatizadas por IA"
+              />
+            ) : (
+              <Navigate to="/mais" replace />
+            )}
+          />
+          <Route
             path="/admin/download"
             element={
               canManage ? (
@@ -159,10 +181,11 @@ export default function App() {
               element={canManage ? <AdminPlaceholderPage title={feature.label} /> : <Navigate to="/mais" replace />}
             />
           ))}
-          <Route path="/instalar" element={<Navigate to="/configuracoes/geral" replace />} />
+          <Route path="/instalar" element={<Navigate to="/admin/geral" replace />} />
           <Route path="/sobre" element={<AppInfoPage />} />
           <Route path="/configuracoes" element={<SettingsPage />} />
-          <Route path="/configuracoes/:section" element={<SettingsDetailPage />} />
+          <Route path="/configuracoes/geral" element={<Navigate to="/admin/geral" replace />} />
+          <Route path="/configuracoes/:section" element={<Navigate to="/configuracoes" replace />} />
           <Route path="/temas" element={<SongThemesPage />} />
           <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
           <Route path="/temas/:themeId" element={<SongThemePage />} />
@@ -181,6 +204,12 @@ export default function App() {
       </Routes>
     </AppFrame>
   );
+}
+
+function ProjectionRoute() {
+  const web = useWebApp();
+  if (!web) return <Navigate to="/mais" replace />;
+  return <ProjectionPage />;
 }
 
 function PhoneSongForm() {

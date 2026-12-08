@@ -123,6 +123,24 @@ export function isMobileDevice() {
   return /macintosh/i.test(userAgent) && navigator.maxTouchPoints > 1;
 }
 
+async function detectInstalledApp() {
+  if (isStandaloneMode()) {
+    isInstalled = true;
+    notify();
+    return;
+  }
+  if (typeof navigator.getInstalledRelatedApps !== "function") return;
+  try {
+    const related = await navigator.getInstalledRelatedApps();
+    if (related.length > 0) {
+      isInstalled = true;
+      notify();
+    }
+  } catch (error) {
+    console.error("Falha ao verificar se o aplicativo está instalado:", error);
+  }
+}
+
 export function initPwa() {
   if (typeof window === "undefined") return;
   isInstalled = isStandaloneMode();
@@ -130,6 +148,7 @@ export function initPwa() {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event;
+    if (!isStandaloneMode()) isInstalled = false;
     notify();
   });
 
@@ -138,6 +157,13 @@ export function initPwa() {
     isInstalled = true;
     notify();
   });
+
+  const detect = () => {
+    detectInstalledApp();
+  };
+  if (document.readyState === "complete") detect();
+  else window.addEventListener("load", detect);
+  window.setTimeout(detect, 1500);
 }
 
 function subscribe(listener) {

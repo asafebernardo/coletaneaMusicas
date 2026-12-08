@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { QRCodeSVG } from "qrcode.react";
+import PageHeader from "@/components/PageHeader.jsx";
 
 const buttonClass =
   "inline-flex min-h-10 items-center justify-center rounded-xl bg-pine px-4 py-2 text-sm font-medium text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine";
@@ -45,16 +46,12 @@ export default function SharingPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to={returnToHome ? "/" : "/mais"}
-          aria-label={returnToHome ? "Voltar para Louvor" : "Voltar para Mais+"}
-          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-        >
-          <span aria-hidden className="text-xl leading-none">‹</span>
-        </Link>
-        <h1 className="min-w-0 truncate text-lg font-semibold">Compartilhar aplicativo</h1>
-      </header>
+      <PageHeader
+        title="Compartilhar aplicativo"
+        subtitle="Link e QR Code da coletânea"
+        backTo={returnToHome ? "/" : "/mais"}
+        backLabel={returnToHome ? "Voltar para Louvor" : "Voltar para Mais+"}
+      />
 
       <div className="p-4">
         <section className="rounded-2xl border border-line bg-paper/60 p-4">

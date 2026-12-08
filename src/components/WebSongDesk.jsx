@@ -10,6 +10,7 @@ import {
   useSongCatalog,
 } from "@/api/songs.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
+import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import { canManageSongs, getSongLyricAuthor } from "@/lib/songs.js";
 
 function formsEqual(left, right) {
@@ -30,6 +31,8 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   };
   const { openPreview } = usePhonePreview();
   const { songs, status, error: catalogError } = useSongCatalog();
+  const serviceWindow = useServiceThemes();
+  const listedSongs = filterServiceSongs(songs, serviceWindow);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [screen, setScreen] = useState("list");
@@ -51,10 +54,10 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const canUndo = undoCount > 0;
   const folded = query.trim().toLocaleLowerCase("pt-BR");
   const visibleSongs = folded
-    ? songs.filter((song) =>
+    ? listedSongs.filter((song) =>
         `${song.numero} ${song.titulo} ${getSongLyricAuthor(song)}`.toLocaleLowerCase("pt-BR").includes(folded),
       )
-    : songs;
+    : listedSongs;
 
   useEffect(() => {
     if (!confirmDelete) return undefined;
@@ -103,9 +106,25 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   useEffect(() => () => window.clearTimeout(undoTimerRef.current), []);
 
   useEffect(() => {
-    if (screen !== "read") return;
+    if (screen !== "read" && screen !== "view") return;
     if (!pathname.startsWith("/musicas/")) setScreen("list");
   }, [pathname, screen]);
+
+  useEffect(() => {
+    const match = pathname.match(/^\/musicas\/(\d+)$/);
+    if (!match) return;
+    const id = Number(match[1]);
+    if (Number(selectedId) === id && screen !== "list") return;
+    const song = songs.find((item) => Number(item.id) === id);
+    if (!song) return;
+    resetHistory();
+    setError("");
+    setConfirmDelete(false);
+    setSelectedId(song.id);
+    setForm(songFieldsFrom(song));
+    setTab("info");
+    setScreen(viewMode === "leitura" ? "read" : "view");
+  }, [pathname, songs, selectedId, screen, viewMode]);
 
   useEffect(() => {
     if (viewMode === "edicao") return;

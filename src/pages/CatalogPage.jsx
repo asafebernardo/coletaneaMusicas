@@ -7,6 +7,7 @@ import MarqueeText from "@/components/MarqueeText.jsx";
 import { useFavorites } from "@/lib/favorites.js";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { filterExperimentalSongs } from "@/lib/experimentalHome.js";
+import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import {
   canManageSongs,
   filterSongs,
@@ -19,15 +20,16 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const { songs, status, error } = useSongCatalog();
+  const serviceWindow = useServiceThemes();
   const searchInputRef = useRef(null);
   const shareDialogRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { visible: showCredits, error: creditsError } = useCreditsPreference();
 
   const filtered = useMemo(() => {
-    const matches = filterSongs(songs, query);
+    const matches = filterServiceSongs(filterSongs(songs, query), serviceWindow);
     return mode ? filterExperimentalSongs(matches, mode) : matches;
-  }, [songs, query, mode]);
+  }, [serviceWindow, songs, query, mode]);
 
   useEffect(() => {
     if (showSearch) {
@@ -139,6 +141,11 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
         </div>
       ) : null}
 
+      {serviceWindow.active ? (
+        <p className="border-b border-line bg-paper px-4 py-2 text-sm text-ink-soft">
+          Modo ceia ativado
+        </p>
+      ) : null}
       {favoriteError ? (
         <p role="alert" className="px-4 py-2 text-sm text-danger">
           {favoriteError}
@@ -157,7 +164,13 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
       ) : filtered.length === 0 ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">
-            {songs.length === 0 ? "Nenhuma música ainda" : mode && !query ? "Nenhuma música disponível" : "Nenhum resultado"}
+            {songs.length === 0
+              ? "Nenhuma música ainda"
+              : serviceWindow.active && filtered.length === 0 && !query
+                ? "Nenhuma música neste horário"
+                : mode && !query
+                  ? "Nenhuma música disponível"
+                  : "Nenhum resultado"}
           </p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
             {songs.length === 0

@@ -1,0 +1,73 @@
+import { forwardRef } from "react";
+import { Link } from "react-router-dom";
+import { useWebApp } from "@/lib/webLayout.js";
+
+export function useHeaderIconButtonClass() {
+  const web = useWebApp();
+  return (active = false) =>
+    web
+      ? `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+          active ? "bg-pine text-white shadow-sm" : "text-ink-soft hover:bg-paper hover:text-ink"
+        }`
+      : `inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
+          active ? "bg-white text-pine shadow-sm" : "text-white/90 hover:bg-white/15 hover:text-white"
+        }`;
+}
+
+const PageHeader = forwardRef(function PageHeader(
+  { title, subtitle, backTo, backLabel, badge, actions },
+  ref,
+) {
+  const web = useWebApp();
+  const showBack = Boolean(backTo) && !(web && (backTo === "/mais" || backTo === "/"));
+
+  if (web) {
+    return (
+      <header ref={ref} className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-card px-4">
+        {showBack ? (
+          <Link
+            to={backTo}
+            aria-label={backLabel}
+            className="-ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+          >
+            <span aria-hidden className="text-xl leading-none">‹</span>
+          </Link>
+        ) : null}
+        <div className="min-w-0 flex-1">
+          <h1 className="flex min-w-0 items-center gap-2 text-sm font-semibold leading-tight text-ink">
+            <span className="truncate">{title}</span>
+            {badge}
+          </h1>
+          {subtitle ? <p className="truncate text-xs text-ink-soft">{subtitle}</p> : null}
+        </div>
+        {actions}
+      </header>
+    );
+  }
+
+  return (
+    <header
+      ref={ref}
+      className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11"
+    >
+      {backTo ? (
+        <Link
+          to={backTo}
+          aria-label={backLabel}
+          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
+        >
+          <span aria-hidden className="text-xl leading-none">‹</span>
+        </Link>
+      ) : null}
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
+          {title}
+        </h1>
+        {badge}
+      </div>
+      {actions}
+    </header>
+  );
+});
+
+export default PageHeader;

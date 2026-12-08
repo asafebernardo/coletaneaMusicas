@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import BetaBadge from "@/components/BetaBadge.jsx";
+import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
 import { useSongThemes } from "@/lib/songThemes.js";
 
 export default function SongThemesPage() {
@@ -8,6 +8,7 @@ export default function SongThemesPage() {
   const [name, setName] = useState("");
   const nameInputRef = useRef(null);
   const { themes, error, isReady, createTheme } = useSongThemes();
+  const iconButtonClass = useHeaderIconButtonClass();
 
   useEffect(() => {
     if (showCreate) nameInputRef.current?.focus();
@@ -23,36 +24,23 @@ export default function SongThemesPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to="/mais"
-          aria-label="Voltar para Mais+"
-          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-        >
-          <span aria-hidden className="text-xl leading-none">
-            ‹
-          </span>
-        </Link>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-            Temas
-          </h1>
-          <BetaBadge />
-        </div>
-        <button
-          type="button"
-          onClick={() => setShowCreate((current) => !current)}
-          aria-expanded={showCreate}
-          aria-label={showCreate ? "Fechar criação de tema" : "Criar tema"}
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
-            showCreate
-              ? "bg-white text-pine shadow-sm"
-              : "text-white/90 hover:bg-white/15 hover:text-white"
-          }`}
-        >
-          <PlusIcon />
-        </button>
-      </header>
+      <PageHeader
+        title="Temas"
+        subtitle="Organize músicas em listas próprias"
+        backTo="/mais"
+        backLabel="Voltar para Mais+"
+        actions={(
+          <button
+            type="button"
+            onClick={() => setShowCreate((current) => !current)}
+            aria-expanded={showCreate}
+            aria-label={showCreate ? "Fechar criação de tema" : "Criar tema"}
+            className={iconButtonClass(showCreate)}
+          >
+            <PlusIcon />
+          </button>
+        )}
+      />
 
       {showCreate ? (
         <form

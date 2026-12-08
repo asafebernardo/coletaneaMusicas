@@ -1,7 +1,22 @@
 import { Link } from "react-router-dom";
+import PageHeader from "@/components/PageHeader.jsx";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 
 const ADMIN_OPTIONS = [
+  {
+    id: "explorar-categorias",
+    label: "Categorias",
+    description: "Músicas por autor, álbum e ano",
+    to: "/categorias",
+    icon: CollectionIcon,
+  },
+  {
+    id: "temas",
+    label: "Cadastro de temas",
+    description: "Dia, horário e letras disponíveis",
+    to: "/admin/temas",
+    icon: CalendarIcon,
+  },
   {
     id: "categorias",
     label: "Cadastro de categorias",
@@ -17,6 +32,13 @@ const ADMIN_OPTIONS = [
     icon: PendingAudioIcon,
   },
   {
+    id: "geral",
+    label: "Geral",
+    description: "Instalação, créditos e menu Versões",
+    to: "/admin/geral",
+    icon: GeneralIcon,
+  },
+  {
     id: "settings",
     label: "Configurações do ADM",
     description: "Ajustar a visualização padrão das músicas",
@@ -26,6 +48,7 @@ const ADMIN_OPTIONS = [
   {
     id: "cifrador",
     label: "Cifrador",
+    description: "Formatador de links do Cifraclub e Letramus",
     to: "/admin/cifrador",
     icon: ChordIcon,
   },
@@ -35,6 +58,13 @@ const ADMIN_OPTIONS = [
     description: "Baixar músicas em Word ou PDF",
     to: "/admin/download",
     icon: DownloadIcon,
+  },
+  {
+    id: "chat-ia",
+    label: "Chat IA",
+    description: "Adição de letras automatizadas por IA",
+    to: "/admin/chat-ia",
+    icon: ChatIcon,
   },
   ...ADMIN_PLACEHOLDER_FEATURES.map((feature) => ({
     ...feature,
@@ -46,20 +76,7 @@ const ADMIN_OPTIONS = [
 export default function AdminPage() {
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to="/mais"
-          aria-label="Voltar para Mais+"
-          className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-        >
-          <span aria-hidden className="text-xl leading-none">
-            ‹
-          </span>
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-          Admin
-        </h1>
-      </header>
+      <PageHeader title="Admin" subtitle="Ferramentas temporárias de administração" backTo="/mais" backLabel="Voltar para Mais+" />
 
       <ul>
         {ADMIN_OPTIONS.map((option) => {
@@ -98,6 +115,26 @@ export default function AdminPage() {
   );
 }
 
+function CollectionIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
+      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
+      <circle cx="7" cy="12" r="1" fill="currentColor" />
+      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
+    </svg>
+  );
+}
+
 function PendingAudioIcon() {
   return (
     <svg
@@ -114,6 +151,44 @@ function PendingAudioIcon() {
       <circle cx="6" cy="18" r="3" />
       <circle cx="18" cy="16" r="3" />
       <path d="M12 8v4m-2-2h4" />
+    </svg>
+  );
+}
+
+function CalendarIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
+      <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
+      <path d="M12 13.5v3M10.5 15h3" />
+    </svg>
+  );
+}
+
+function GeneralIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 7h3m4 0h9M4 17h9m4 0h3" />
+      <circle cx="9" cy="7" r="2" />
+      <circle cx="15" cy="17" r="2" />
     </svg>
   );
 }
@@ -151,6 +226,24 @@ function ChordIcon() {
       <rect x="4.5" y="3.5" width="15" height="17" rx="1.5" />
       <path d="M8 7.5h8M8 12h8M8 16.5h5" />
       <circle cx="15.5" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M5 16.5 3.5 20.5 8 18.2A8 8 0 1 0 5 16.5Z" />
+      <path d="M8.5 10.5h7M8.5 14h4" />
     </svg>
   );
 }

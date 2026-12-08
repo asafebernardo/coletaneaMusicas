@@ -1,6 +1,6 @@
 import { Link, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { useSongCatalog } from "@/api/songs.js";
-import BetaBadge from "@/components/BetaBadge.jsx";
+import PageHeader from "@/components/PageHeader.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import { CATEGORY_TYPES, categoryGroups } from "@/lib/categories.js";
 
@@ -15,20 +15,17 @@ export default function SongCategoriesPage() {
   const { songs, status, error } = useSongCatalog();
   const groups = selectedType ? categoryGroups(songs, selectedType.id) : [];
   const selected = key !== null ? groups.find((group) => group.key === key) : null;
-  const back = key !== null ? `/categorias/${type}` : selectedType ? "/categorias" : "/mais";
+  const back = key !== null ? `/categorias/${type}` : selectedType ? "/categorias" : "/admin";
   const title = key !== null ? selected?.label || "Categoria" : selectedType?.label || "Categorias";
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link to={back} aria-label="Voltar" className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-          <span aria-hidden className="text-xl leading-none">‹</span>
-        </Link>
-        <div className="flex min-w-0 flex-1 items-center gap-2">
-          <h1 className="min-w-0 truncate text-lg font-semibold">{title}</h1>
-          {!selectedType ? <BetaBadge /> : null}
-        </div>
-      </header>
+      <PageHeader
+        title={title}
+        subtitle={!selectedType ? "Músicas por autor, álbum e ano" : undefined}
+        backTo={back}
+        backLabel="Voltar"
+      />
       {!type ? (
         <ul>
           {CATEGORY_TYPES.map((item) => (

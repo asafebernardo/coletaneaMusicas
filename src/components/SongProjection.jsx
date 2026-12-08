@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { splitLyrics, stripRefrainLabel } from "@/components/Lyrics.jsx";
 import { fileToJpegDataUrl, getProjectionImageUrl, listProjectionImages, saveProjectionImage } from "@/api/projectionImages.js";
+import { WEB_LAYOUT_QUERY } from "@/lib/webLayout.js";
 
 const SLIDE_THEMES = [
   { id: "dark", label: "Escuro", stage: "bg-neutral-950 text-white", accent: "text-emerald-300", muted: "text-white/60", swatch: "bg-neutral-950" },
@@ -120,6 +121,33 @@ function buildSlidesFromSong(song, options) {
   return slides;
 }
 
+function readPortraitPhone() {
+  if (typeof window === "undefined") return false;
+  return !window.matchMedia(WEB_LAYOUT_QUERY).matches && window.matchMedia("(orientation: portrait)").matches;
+}
+
+function releaseLandscape() {
+  try {
+    screen.orientation?.unlock?.();
+  } catch {
+    /* ignore */
+  }
+}
+
+async function requestLandscapeStage(stage) {
+  try {
+    if (stage?.requestFullscreen) await stage.requestFullscreen();
+  } catch {
+    /* ignore */
+  }
+  if (window.matchMedia(WEB_LAYOUT_QUERY).matches) return;
+  try {
+    await screen.orientation?.lock?.("landscape");
+  } catch {
+    /* O navegador não girou a tela; o slide se acomoda na horizontal mesmo assim. */
+  }
+}
+
 function createSlide(label, text, kind = "estrofe", subtitle = "", image = "") {
   return {
     id: `slide-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
@@ -131,13 +159,13 @@ function createSlide(label, text, kind = "estrofe", subtitle = "", image = "") {
   };
 }
 
-export default function SongProjection({ form, readOnly = false, presentRef = null }) {
+export default function SongProjection({ form, readOnly = false, presentRef = null, presentationOnly = false, onClose = null, backgroundFile = "", backgroundCredit = "" }) {
   // Cópia da música no momento em que a aba abre. Os slides só alteram esta cópia.
   const [song] = useState(() => songFromForm(form));
   const [includeTitleSlide, setIncludeTitleSlide] = useState(true);
   const [repeatChorus, setRepeatChorus] = useState(() => song.cronologica);
   const [maxLinesPerSlide, setMaxLinesPerSlide] = useState(0);
-  const [themeId, setThemeId] = useState("dark");
+  const [themeId, setThemeId] = useState(backgroundFile ? "photo" : "dark");
   const [fontSizeId, setFontSizeId] = useState("md");
   const [align, setAlign] = useState("center");
   const [aspectRatio, setAspectRatio] = useState("16:9");
@@ -149,12 +177,26 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
   }));
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [dragFrom, setDragFrom] = useState(null);
-  const [presenting, setPresenting] = useState(false);
+  const [presenting, setPresenting] = useState(presentationOnly);
   const [imagePickerOpen, setImagePickerOpen] = useState(false);
   const stageRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  const [portraitPhone, setPortraitPhone] = useState(readPortraitPhone);
 
   const activeSlide = slides[activeSlideIndex] ?? slides[0] ?? null;
-  const theme = SLIDE_THEMES.find((item) => item.id === themeId) ?? SLIDE_THEMES[0];
+  const photoTheme = {
+    id: "photo",
+    label: "Foto",
+    stage: "bg-neutral-950 text-white",
+    accent: "text-white",
+    muted: "text-white/75",
+    swatch: "bg-neutral-950",
+  };
+  const theme = themeId === "photo"
+    ? photoTheme
+    : (SLIDE_THEMES.find((item) => item.id === themeId) ?? SLIDE_THEMES[0]);
+  const showPhoto = themeId === "photo" && Boolean(backgroundFile);
   const fontSize = FONT_SIZES.find((item) => item.id === fontSizeId) ?? FONT_SIZES[1];
 
   const regenerate = (custom = {}) => {
@@ -209,21 +251,46 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
     });
   };
 
+  useEffect(() => {
+    const portraitMedia = window.matchMedia("(orientation: portrait)");
+    const webMedia = window.matchMedia(WEB_LAYOUT_QUERY);
+    const sync = () => setPortraitPhone(!webMedia.matches && portraitMedia.matches);
+    sync();
+    portraitMedia.addEventListener("change", sync);
+    webMedia.addEventListener("change", sync);
+    return () => {
+      portraitMedia.removeEventListener("change", sync);
+      webMedia.removeEventListener("change", sync);
+    };
+  }, []);
+
   const openPresentation = () => {
     setPresenting(true);
     window.setTimeout(() => {
-      const stage = stageRef.current;
-      if (stage?.requestFullscreen) stage.requestFullscreen().catch(() => {});
+      requestLandscapeStage(stageRef.current);
     }, 20);
   };
 
   useImperativeHandle(presentRef, () => openPresentation, [presentRef]);
 
+  useEffect(() => {
+    if (!presentationOnly || !presenting) return undefined;
+    const timeout = window.setTimeout(() => {
+      requestLandscapeStage(stageRef.current);
+    }, 20);
+    return () => {
+      window.clearTimeout(timeout);
+      releaseLandscape();
+    };
+  }, [presentationOnly, presenting]);
+
   const closePresentation = () => {
+    releaseLandscape();
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
     setPresenting(false);
+    if (presentationOnly) onCloseRef.current?.();
   };
 
   useEffect(() => {
@@ -254,13 +321,14 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
   }, [presenting, slides.length]);
 
   const aspectClass = aspectRatio === "16:9" ? "aspect-video" : "aspect-[4/3]";
+  const rotateForLandscape = presenting && portraitPhone;
 
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper"
+      className={presentationOnly ? "contents" : "flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper"}
       onInput={(event) => event.stopPropagation()}
     >
-      {readOnly ? null : (
+      {presentationOnly || readOnly ? null : (
       <div className="flex shrink-0 flex-wrap items-center gap-1.5 border-b border-line px-2 py-2">
         <ToolButton onClick={addBlankSlide}>Novo slide</ToolButton>
         <ToolButton onClick={duplicateSlide} disabled={!activeSlide}>Duplicar</ToolButton>
@@ -299,6 +367,16 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
         </details>
         <span aria-hidden className="mx-1 h-5 w-px bg-line" />
         <div className="flex items-center gap-1" role="group" aria-label="Cor do slide">
+          {backgroundFile ? (
+            <button
+              type="button"
+              aria-label="Foto"
+              aria-pressed={themeId === "photo"}
+              onClick={() => setThemeId("photo")}
+              className={`h-5 w-5 rounded-full border bg-cover bg-center ${themeId === "photo" ? "ring-2 ring-pine ring-offset-2 ring-offset-paper" : "border-white/30"}`}
+              style={{ backgroundImage: `url("${getProjectionImageUrl(backgroundFile)}")` }}
+            />
+          ) : null}
           {SLIDE_THEMES.map((item) => (
             <button
               key={item.id}
@@ -339,7 +417,7 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
       </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
+      {presentationOnly ? null : <div className="flex min-h-0 flex-1">
         <div className="flex w-40 shrink-0 flex-col border-r border-line bg-card/70">
           <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2" aria-label="Slides">
             {slides.map((slide, index) => {
@@ -378,7 +456,7 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
                     className={`flex w-full items-start gap-1.5 rounded-lg p-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${selected ? "bg-pine/15" : "hover:bg-paper"} ${dragFrom === index ? "opacity-50" : ""}`}
                   >
                     <span className={`w-4 shrink-0 pt-1 text-right text-[10px] font-semibold ${selected ? "text-pine" : "text-ink-soft"}`}>{index + 1}</span>
-                    <SlideSurface slide={slide} theme={theme} aspectClass={aspectClass} showFooter={false} className="min-w-0 flex-1 shadow-sm" textClass="text-[0.45rem] leading-tight" />
+                    <SlideSurface slide={slide} theme={theme} aspectClass={aspectClass} showFooter={false} backgroundFile={showPhoto ? backgroundFile : ""} className="min-w-0 flex-1 shadow-sm" textClass="text-[0.45rem] leading-tight" />
                   </button>
                 </li>
               );
@@ -403,6 +481,7 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
                 align={align}
                 textClass={fontSize.editor}
                 editable={!readOnly}
+                backgroundFile={showPhoto ? backgroundFile : ""}
                 onTextChange={(text) => patchSlide(activeSlideIndex, { text })}
                 onSubtitleChange={(subtitle) => patchSlide(activeSlideIndex, { subtitle })}
                 className="shadow-2xl"
@@ -415,12 +494,15 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
                 ? activeSlide?.label || ""
                 : [activeSlide?.label, "arraste as miniaturas para reordenar"].filter(Boolean).join(" · ")}
             </p>
+            {showPhoto && backgroundCredit ? (
+              <p className="ml-auto max-w-[40%] truncate text-right">Foto de {backgroundCredit} no Pexels</p>
+            ) : null}
             <p className="pointer-events-none absolute inset-x-0 text-center">
               {slides.length ? activeSlideIndex + 1 : 0} de {slides.length}
             </p>
           </div>
         </div>
-      </div>
+      </div>}
 
       {presenting && activeSlide ? (
         <div
@@ -428,9 +510,32 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
           role="dialog"
           aria-modal="true"
           aria-label="Projeção"
-          className={`fixed inset-0 z-[80] flex ${theme.stage}`}
+          className={`fixed inset-0 z-[80] overflow-hidden ${theme.stage}`}
           onClick={() => setActiveSlideIndex((prev) => (prev < slides.length - 1 ? prev + 1 : prev))}
         >
+          <div
+            className={rotateForLandscape ? "absolute left-1/2 top-1/2 flex" : "absolute inset-0 flex"}
+            style={rotateForLandscape ? { width: "100dvh", height: "100dvw", transform: "translate(-50%, -50%) rotate(90deg)" } : undefined}
+          >
+            {showPhoto && !activeSlide.image ? (
+              <>
+                <img src={getProjectionImageUrl(backgroundFile)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+                <div className="pointer-events-none absolute inset-0 bg-black/55" />
+              </>
+            ) : null}
+            {activeSlide.image ? (
+              <img src={getProjectionImageUrl(activeSlide.image)} alt="" className="pointer-events-none absolute inset-0 m-auto max-h-full max-w-full object-contain" />
+            ) : null}
+            <div className={`relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-10 ${showPhoto ? "drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]" : ""} ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
+              {activeSlide.text ? <p className={`whitespace-pre-wrap font-medium leading-tight ${fontSize.full}`}>{activeSlide.text}</p> : null}
+              {activeSlide.subtitle ? <p className={`mt-4 text-xl ${theme.muted}`}>{activeSlide.subtitle}</p> : null}
+            </div>
+            {showFooter ? (
+              <div className={`pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm ${theme.muted}`}>
+                <p>{activeSlideIndex + 1} de {slides.length}</p>
+              </div>
+            ) : null}
+          </div>
           <button
             type="button"
             onClick={(event) => {
@@ -441,17 +546,8 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
           >
             Sair
           </button>
-          {activeSlide.image ? (
-            <img src={getProjectionImageUrl(activeSlide.image)} alt="" className="pointer-events-none absolute inset-0 m-auto max-h-full max-w-full object-contain" />
-          ) : null}
-          <div className={`relative mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-10 ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
-            {activeSlide.text ? <p className={`whitespace-pre-wrap font-medium leading-tight ${fontSize.full}`}>{activeSlide.text}</p> : null}
-            {activeSlide.subtitle ? <p className={`mt-4 text-xl ${theme.muted}`}>{activeSlide.subtitle}</p> : null}
-          </div>
-          {showFooter ? (
-            <div className={`pointer-events-none absolute inset-x-0 bottom-6 text-center text-sm ${theme.muted}`}>
-              <p>{activeSlideIndex + 1} de {slides.length}</p>
-            </div>
+          {rotateForLandscape ? (
+            <p className="pointer-events-none absolute inset-x-0 bottom-6 z-10 text-center text-sm">Gire o celular</p>
           ) : null}
         </div>
       ) : null}
@@ -635,17 +731,25 @@ function SlideSurface({
   align = "center",
   textClass = "",
   editable = false,
+  backgroundFile = "",
   onTextChange,
   onSubtitleChange,
   className = "",
 }) {
   const imageSlide = slide.kind === "imagem" && slide.image;
+  const photo = Boolean(backgroundFile) && !slide.image;
   return (
     <div className={`relative flex flex-col overflow-hidden rounded-md ${aspectClass} ${theme.stage} ${className}`}>
+      {photo ? (
+        <>
+          <img src={getProjectionImageUrl(backgroundFile)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" />
+          <div className="pointer-events-none absolute inset-0 bg-black/55" />
+        </>
+      ) : null}
       {slide.image ? (
         <img src={getProjectionImageUrl(slide.image)} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
       ) : null}
-      <div className={`relative flex min-h-0 flex-1 flex-col justify-center px-[7%] py-[8%] ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
+      <div className={`relative flex min-h-0 flex-1 flex-col justify-center px-[7%] py-[8%] ${photo ? "drop-shadow-[0_1px_6px_rgba(0,0,0,0.9)]" : ""} ${align === "center" ? "items-center text-center" : "items-start text-left"}`}>
         {imageSlide && !slide.text ? null : editable ? (
           <SlideText
             value={slide.text}
@@ -722,9 +826,9 @@ function SlideText({ value, onChange, className, placeholder }) {
 function ProjectorIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="2" y="7" width="13" height="9" rx="1.5" />
-      <circle cx="8.5" cy="11.5" r="2" />
-      <path d="M15 9.5 21 7.5v8L15 13.5" />
+      <rect x="3" y="4" width="18" height="11" rx="1.5" />
+      <path d="M12 15v3.5" />
+      <path d="M8 18.5h8" />
     </svg>
   );
 }

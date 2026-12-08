@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
+import PageHeader from "@/components/PageHeader.jsx";
 
 /**
  * Página "Informações" (em Mais+).
@@ -21,20 +21,7 @@ export default function AppInfoPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-        <Link
-          to="/mais"
-          aria-label="Voltar para Mais+"
-          className="inline-flex h-10 w-10 -ml-2 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-        >
-          <span aria-hidden className="text-xl leading-none">
-            ‹
-          </span>
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-          Informações
-        </h1>
-      </header>
+      <PageHeader title="Informações" subtitle="Sobre a coletânea e o aplicativo" backTo="/mais" backLabel="Voltar para Mais+" />
 
       <div className="flex flex-col items-center px-5 py-8 text-center">
         {/* Identidade e versão */}

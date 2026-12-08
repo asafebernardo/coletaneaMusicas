@@ -1,6 +1,5 @@
-import { Link, Navigate, useParams } from "react-router-dom";
 import InstallAppSettings from "@/components/InstallAppSettings.jsx";
-import { ADMIN_PLACEHOLDER_FEATURES, BETA_FEATURES, useBetaFeatures } from "@/lib/betaFeatures.js";
+import PageHeader from "@/components/PageHeader.jsx";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { MENU_SIZES, setMenuSize, useMenuSize } from "@/lib/menuSize.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
@@ -18,101 +17,28 @@ import {
   useTheme,
 } from "@/lib/theme.js";
 
-const SECTIONS = [
-  { id: "geral", label: "Geral", description: "Instalação, créditos e menu Versões", color: "text-violet-500" },
-  { id: "temas", label: "Temas", description: "Aparência, cores e acessibilidade", color: "text-voice-women" },
-  { id: "beta", label: "Funcionalidades Beta", description: "Ative e escolha funcionalidades em teste", color: "text-amber-400" },
-];
-
-const UPCOMING_BETA_FEATURES = [
-  "Cifrador",
-  "Download",
-  ...ADMIN_PLACEHOLDER_FEATURES.map((feature) => feature.label),
-];
-
-function SettingsHeader({ title, backTo, backLabel }) {
-  return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
-      <Link
-        to={backTo}
-        aria-label={backLabel}
-        className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-      >
-        <span aria-hidden className="text-xl leading-none">‹</span>
-      </Link>
-      <h1 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-        {title}
-      </h1>
-    </header>
-  );
+function SettingsHeader({ title, subtitle, backTo, backLabel }) {
+  return <PageHeader title={title} subtitle={subtitle} backTo={backTo} backLabel={backLabel} />;
 }
 
 export default function SettingsPage() {
   return (
     <>
-      <SettingsHeader title="Configurações" backTo="/mais" backLabel="Voltar para Mais+" />
-      <ul>
-        {SECTIONS.map((section) => (
-          <li key={section.id} className="border-b border-line/80 last:border-b-0">
-            <Link to={`/configuracoes/${section.id}`} className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 hover:bg-paper">
-              <span className={`flex w-[3ch] shrink-0 items-center justify-center self-center ${section.color}`}>
-                <SectionIcon id={section.id} />
-              </span>
-              <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
-              <span className="min-w-0 flex-1 self-center">
-                <span className="block text-[0.9375rem] font-medium text-ink">{section.label}</span>
-                <span className="mt-0.5 block text-xs text-ink-soft">{section.description}</span>
-              </span>
-              <span aria-hidden className="self-center text-lg text-ink-soft">›</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <SettingsHeader title="Configurações" subtitle="Aparência, cores e acessibilidade" backTo="/mais" backLabel="Voltar para Mais+" />
+      <div className="space-y-5 px-4 py-4">
+        <AppearanceSettings />
+        <AccessibilitySettings />
+      </div>
     </>
   );
 }
 
-function SectionIcon({ id }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      {id === "geral" ? (
-        <>
-          <path d="M4 7h3m4 0h9M4 17h9m4 0h3" />
-          <circle cx="9" cy="7" r="2" />
-          <circle cx="15" cy="17" r="2" />
-        </>
-      ) : null}
-      {id === "temas" ? (
-        <>
-          <path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.4-3.4 1.5 1.5 0 0 1 1.1-2.6H17a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z" />
-          <circle cx="7.5" cy="11" r=".8" />
-          <circle cx="10" cy="7.5" r=".8" />
-          <circle cx="14" cy="7.5" r=".8" />
-          <circle cx="17" cy="10" r=".8" />
-        </>
-      ) : null}
-      {id === "beta" ? (
-        <>
-          <path d="M9 3h6M10 3v6l-5 8.5A2.3 2.3 0 0 0 7 21h10a2.3 2.3 0 0 0 2-3.5L14 9V3M7.5 16h9" />
-          <path d="M10 13h.01M14 11.5h.01" />
-        </>
-      ) : null}
-    </svg>
-  );
-}
-
-export function SettingsDetailPage() {
-  const { section } = useParams();
-  if (section === "acessibilidade") return <Navigate to="/configuracoes/temas" replace />;
-  const selected = SECTIONS.find((item) => item.id === section);
-  if (!selected) return <Navigate to="/configuracoes" replace />;
+export function AdminGeneralPage() {
   return (
     <>
-      <SettingsHeader title={selected.label} backTo="/configuracoes" backLabel="Voltar para Configurações" />
+      <SettingsHeader title="Geral" subtitle="Instalação, créditos e menu Versões" backTo="/admin" backLabel="Voltar para Admin" />
       <div className="space-y-5 px-4 py-4">
-        {section === "geral" ? <GeneralSettings /> : null}
-        {section === "temas" ? <><AppearanceSettings /><AccessibilitySettings /></> : null}
-        {section === "beta" ? <BetaSettings /> : null}
+        <GeneralSettings />
       </div>
     </>
   );
@@ -237,37 +163,6 @@ function AccessibilitySettings() {
       <SwitchRow label="Modo de leitura" description="Tom âmbar que reduz a luz azul da tela" checked={readingMode} onChange={setReadingMode} />
       <SwitchRow label="Modo monocromático" description="Exibe todo o aplicativo em tons de cinza" checked={monochrome} onChange={setMonochrome} />
     </section>
-  );
-}
-
-function BetaSettings() {
-  const { visible, features, setVisible, setFeature, error } = useBetaFeatures();
-  return (
-    <>
-      <section className="border-b border-line/80 pb-5">
-        <SwitchRow label="Ativar funcionalidades beta" description="Permite escolher funcionalidades em teste. Ao desativar, todas as escolhas são zeradas." checked={visible} onChange={setVisible} />
-      </section>
-      <section className="space-y-5">
-        <h2 className="text-sm font-semibold text-ink">Funcionalidades disponíveis</h2>
-        {BETA_FEATURES.map((feature) => (
-          <SwitchRow
-            key={feature.id}
-            label={feature.label}
-            description={feature.description}
-            checked={visible && features[feature.id]}
-            disabled={!visible}
-            onChange={(enabled) => setFeature(feature.id, enabled)}
-          />
-        ))}
-      </section>
-      <section className="space-y-5 border-t border-line/80 pt-5">
-        <h2 className="text-sm font-semibold text-ink">Funcionalidades futuras</h2>
-        {UPCOMING_BETA_FEATURES.map((label) => (
-          <SwitchRow key={label} label={label} description="Em breve" checked={false} disabled upcoming />
-        ))}
-      </section>
-      {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-    </>
   );
 }
 

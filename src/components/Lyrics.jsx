@@ -139,6 +139,27 @@ function SongBody({ verses, chorus, lead, repeated, renderVerse, renderChorus })
   );
 }
 
+function SongCredit({ autor, ano, align }) {
+  const author = String(autor ?? "").trim();
+  const year = String(ano ?? "").trim();
+  if (!author && !year) return null;
+
+  return (
+    <p
+      className={`mt-2 flex w-full min-w-0 items-baseline text-[0.9em] font-medium italic leading-snug text-ink/80 ${
+        align === "left" ? "justify-start" : "justify-center"
+      }`}
+    >
+      {author ? (
+        <span className="min-w-0 truncate" title={author}>
+          {author}
+        </span>
+      ) : null}
+      {year ? <span className="shrink-0">{author ? ` · ${year}` : year}</span> : null}
+    </p>
+  );
+}
+
 export default function Lyrics({
   letra,
   refrao,
@@ -153,6 +174,9 @@ export default function Lyrics({
   showVoices,
   showChords,
   fontSize,
+  titulo = "",
+  autor = "",
+  ano = "",
 }) {
   const cleanRefrao = stripRefrainLabel(refrao);
   const lead = Boolean(refraoPrimeiro);
@@ -160,11 +184,17 @@ export default function Lyrics({
 
   return (
     <article
-      className={`space-y-6 px-5 py-6 font-lyric leading-relaxed ${
+      className={`space-y-7 px-5 pb-8 pt-7 font-lyric font-normal leading-[1.75] ${
         showChords ? "text-left" : "text-center"
       }`}
       style={{ fontSize: `${fontSize}px` }}
     >
+      {titulo ? (
+        <header className="min-w-0">
+          <h1 className="text-[1.4em] font-bold leading-snug">{titulo}</h1>
+          <SongCredit autor={autor} ano={ano} align={showChords ? "left" : "center"} />
+        </header>
+      ) : null}
       {showChords ? (
         <ChordedBody
           letra={letra}

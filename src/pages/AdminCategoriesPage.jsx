@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { createCategory, listCategories, useSongCatalog } from "@/api/songs.js";
+import PageHeader from "@/components/PageHeader.jsx";
 import { categoryOptions } from "@/lib/categories.js";
 
 const TYPES = [
@@ -52,12 +52,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm">
-        <Link to="/admin" aria-label="Voltar para Admin" className="-ml-2 inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-white/15">
-          <span aria-hidden className="text-xl">‹</span>
-        </Link>
-        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold">Cadastro de categorias</h1>
-      </header>
+      <PageHeader title="Cadastro de categorias" subtitle="Autores, álbuns e anos" backTo="/admin" backLabel="Voltar para Admin" />
       {error || songError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{error || songError}</p> : null}
       {!registered || status === "loading" ? (
         !error ? <p className="p-4 text-sm text-ink-soft">Carregando cadastros...</p> : null
