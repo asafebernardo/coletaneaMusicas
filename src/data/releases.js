@@ -11,6 +11,17 @@
  */
 export const RELEASES = [
   {
+    versao: "1.11.0",
+    data: "2026-12-08",
+    titulo: "Mesa web de leitura e edição com projeção",
+    commit: "9bbaf64",
+    notas: [
+      "Mesa web para leitura e edição de músicas com projeção de slides.",
+      "Redução do catálogo para as 10 primeiras músicas para testes sem alterar o site publicado.",
+      "Melhorias e novidades implementadas no catálogo, capas e áudios.",
+    ],
+  },
+  {
     versao: "1.10.0",
     data: "2026-12-06",
     titulo: "Créditos, Playlists e acessibilidade",
