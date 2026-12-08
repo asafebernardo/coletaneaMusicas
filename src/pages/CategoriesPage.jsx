@@ -12,6 +12,7 @@ const ICON_COLORS = {
   favoritos: "text-amber-400",
   informacoes: "text-voice-men",
   temas: "text-orange-500",
+  "categorias-temas": "text-violet-500",
   versoes: "text-emerald-500",
 };
 
@@ -22,6 +23,7 @@ const ICONS = {
   favoritos: StarIcon,
   informacoes: InfoIcon,
   temas: CollectionIcon,
+  "categorias-temas": CollectionIcon,
   versoes: VersionIcon,
 };
 
@@ -36,7 +38,7 @@ export default function CategoriesPage() {
 
   return (
     <>
-      <PageHeader title="Mais+" subtitle="Categorias, configurações e outras opções" backTo="/" backLabel="Voltar para a lista de músicas" />
+      <PageHeader title="Mais+" subtitle="Categorias, configurações e outras opções" />
 
       {versionsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{versionsError}</p> : null}
       <ul>

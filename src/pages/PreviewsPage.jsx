@@ -110,8 +110,6 @@ export default function PreviewsPage() {
         ref={headerRef}
         title="Playlists"
         subtitle="Ouça as músicas da coletânea"
-        backTo="/"
-        backLabel="Voltar para Louvor"
         actions={(
           <button
             type="button"

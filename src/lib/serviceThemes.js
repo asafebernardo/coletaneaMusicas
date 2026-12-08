@@ -3,6 +3,23 @@ import { useEffect, useMemo, useState } from "react";
 const SERVICE_THEMES_KEY = "coletanea-service-themes";
 const SERVICE_THEMES_EVENT = "coletanea-service-themes-changed";
 
+/**
+ * Tema padrão pré-cadastrado que será gravado no localStorage do usuário final
+ * quando não houver nenhum tema salvo. Ajuste weekday, start, end e songIds
+ * conforme a regra do seu ADM (exemplo abaixo: domingo, 08:00-12:00, música id 1).
+ */
+export const DEFAULT_SERVICE_THEMES = [
+  {
+    id: "default-domingo-manha",
+    name: "",
+    weekday: 0, // Domingo
+    start: "08:00",
+    end: "12:00",
+    songIds: [1],
+    blockPlayback: false,
+  },
+];
+
 export const WEEKDAYS = [
   { id: 0, label: "Domingo" },
   { id: 1, label: "Segunda-feira" },
@@ -65,9 +82,20 @@ export function parseServiceThemes(value) {
 
 export function readServiceThemes(storage = localStorage) {
   try {
-    return parseServiceThemes(storage.getItem(SERVICE_THEMES_KEY));
+    const value = storage.getItem(SERVICE_THEMES_KEY);
+    if (value == null || value === "") {
+      const themes = DEFAULT_SERVICE_THEMES;
+      // Persiste o tema padrão no localStorage do usuário final
+      try {
+        storage.setItem(SERVICE_THEMES_KEY, JSON.stringify(themes));
+      } catch {
+        // storage pode estar indisponível; segue retornando o default em memória
+      }
+      return themes;
+    }
+    return parseServiceThemes(value);
   } catch {
-    return [];
+    return DEFAULT_SERVICE_THEMES;
   }
 }
 

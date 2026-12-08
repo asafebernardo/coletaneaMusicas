@@ -31,6 +31,10 @@ import SongInfoPage from "@/pages/SongInfoPage.jsx";
 import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
 import SongThemesPage from "@/pages/SongThemesPage.jsx";
+import CategoriesThemesPage from "@/pages/CategoriesThemesPage.jsx";
+import StandardThemesPage from "@/pages/StandardThemesPage.jsx";
+import StandardThemePage from "@/pages/StandardThemePage.jsx";
+import StandardThemeAddPage from "@/pages/StandardThemeAddPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
 
@@ -189,6 +193,10 @@ export default function App() {
           <Route path="/temas" element={<SongThemesPage />} />
           <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
           <Route path="/temas/:themeId" element={<SongThemePage />} />
+          <Route path="/categorias-temas" element={<CategoriesThemesPage />} />
+          <Route path="/temas-padrao" element={<StandardThemesPage />} />
+          <Route path="/temas-padrao/:themeId/adicionar" element={<StandardThemeAddPage />} />
+          <Route path="/temas-padrao/:themeId" element={<StandardThemePage />} />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route

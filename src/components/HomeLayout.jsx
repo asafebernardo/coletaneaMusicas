@@ -18,6 +18,8 @@ const MORE_PATHS = new Set([
   "/versoes",
   "/configuracoes",
   "/temas",
+  "/categorias-temas",
+  "/temas-padrao",
   "/admin",
   "/admin/previews",
   "/admin/configuracoes",

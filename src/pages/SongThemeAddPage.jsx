@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import PageHeader from "@/components/PageHeader.jsx";
+import Lyrics from "@/components/Lyrics.jsx";
 import { listSongs, messageForSongError } from "@/api/songs.js";
 import { filterSongs } from "@/lib/songs.js";
 import { useSongThemes } from "@/lib/songThemes.js";
@@ -13,6 +14,7 @@ export default function SongThemeAddPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("loading");
   const [error, setError] = useState("");
+  const [expandedSongId, setExpandedSongId] = useState(null);
   const theme = themes.find((item) => item.id === themeId);
   const includedIds = useMemo(() => new Set(theme?.songIds || []), [theme?.songIds]);
   const filteredSongs = useMemo(() => filterSongs(songs, query), [songs, query]);
@@ -42,6 +44,10 @@ export default function SongThemeAddPage() {
     } else {
       addSong(theme.id, song.id);
     }
+  };
+
+  const toggleExpansion = (songId) => {
+    setExpandedSongId((current) => (current === songId ? null : songId));
   };
 
   return (
@@ -109,12 +115,16 @@ export default function SongThemeAddPage() {
             <ul>
               {filteredSongs.map((song) => {
                 const isAdded = includedIds.has(Number(song.id));
+                const isExpanded = expandedSongId === song.id;
                 return (
                   <li
                     key={song.id}
                     className="flex min-w-0 items-stretch border-b border-line/80 px-2 last:border-b-0"
                   >
-                    <div className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3">
+                    <div
+                      className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 cursor-pointer hover:bg-paper"
+                      onClick={() => toggleExpansion(song.id)}
+                    >
                       <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">
                         {String(song.numero).padStart(3, "0")}
                       </span>
@@ -123,6 +133,20 @@ export default function SongThemeAddPage() {
                         <MarqueeText text={song.titulo} className="text-[0.9375rem] font-medium" />
                       </span>
                     </div>
+                    {isExpanded ? (
+                      <div className="px-2 py-2 bg-paper/50 border-t border-line/50">
+                        <Lyrics
+                          letra={song.letra}
+                          refrao={song.refrao}
+                          titulo={song.titulo}
+                          autor={song.autor}
+                          ano={song.ano}
+                          showVoices={false}
+                          showChords={false}
+                          fontSize={16}
+                        />
+                      </div>
+                    ) : null}
                     <button
                       type="button"
                       onClick={() => toggleSong(song)}

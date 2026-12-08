@@ -92,7 +92,7 @@ function MoreItemIcon({ id }) {
   if (id === "configuracoes") return <SettingsIcon />;
   if (id === "favoritos") return <StarIcon />;
   if (id === "informacoes") return <InfoIcon />;
-  if (id === "temas") return <ThemeIcon />;
+  if (id === "categorias-temas") return <CollectionIcon />;
   if (id === "versoes") return <VersionIcon />;
   return <CollectionIcon />;
 }

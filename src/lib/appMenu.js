@@ -19,10 +19,10 @@ export const MORE_MENU = [
     to: "/favoritos",
   },
   {
-    id: "temas",
-    label: "Temas",
-    description: "Organize músicas em listas próprias",
-    to: "/temas",
+    id: "categorias-temas",
+    label: "Categorias",
+    description: "Temas personalizados e temas padrão",
+    to: "/categorias-temas",
   },
   {
     id: "configuracoes",

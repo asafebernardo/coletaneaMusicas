@@ -27,8 +27,8 @@ export default function SongThemesPage() {
       <PageHeader
         title="Temas"
         subtitle="Organize músicas em listas próprias"
-        backTo="/mais"
-        backLabel="Voltar para Mais+"
+        backTo="/categorias-temas"
+        backLabel="Voltar para Categorias"
         actions={(
           <button
             type="button"

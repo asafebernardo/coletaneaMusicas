@@ -1,8 +1,16 @@
+import { useState } from "react";
 import InstallAppSettings from "@/components/InstallAppSettings.jsx";
 import PageHeader from "@/components/PageHeader.jsx";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { MENU_SIZES, setMenuSize, useMenuSize } from "@/lib/menuSize.js";
+import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
+import {
+  readDefaultSongView,
+  readShowChronological,
+  writeDefaultSongView,
+  writeShowChronological,
+} from "@/lib/songs.js";
 import {
   ACCENT_OPTIONS,
   setAccent,
@@ -34,11 +42,20 @@ export default function SettingsPage() {
 }
 
 export function AdminGeneralPage() {
+  const { visible: experimentalHome, setVisible: setExperimentalHome, error: experimentalError } = useExperimentalHome();
+  const [defaultSongView, setDefaultSongView] = useState(readDefaultSongView);
+  const [showChronological, setShowChronological] = useState(readShowChronological);
+  const { visible, setVisible, error } = useVersionsPreference();
+  const { visible: showCredits, setVisible: setShowCredits, error: creditsError } = useCreditsPreference();
+
   return (
     <>
-      <SettingsHeader title="Geral" subtitle="Instalação, créditos e menu Versões" backTo="/admin" backLabel="Voltar para Admin" />
+      <SettingsHeader title="Geral" subtitle="Instalação, créditos, menu Versões e configurações do ADM" backTo="/admin" backLabel="Voltar para Admin" />
       <div className="space-y-5 px-4 py-4">
         <GeneralSettings />
+        <HomeExperimentalSettings />
+        <SongViewSettings defaultSongView={defaultSongView} setDefaultSongView={setDefaultSongView} />
+        <ChronologySettings />
       </div>
     </>
   );
@@ -162,6 +179,133 @@ function AccessibilitySettings() {
       <SwitchRow label="Alto contraste" description="Texto e bordas mais fortes para facilitar a leitura" checked={highContrast} onChange={setHighContrast} />
       <SwitchRow label="Modo de leitura" description="Tom âmbar que reduz a luz azul da tela" checked={readingMode} onChange={setReadingMode} />
       <SwitchRow label="Modo monocromático" description="Exibe todo o aplicativo em tons de cinza" checked={monochrome} onChange={setMonochrome} />
+    </section>
+  );
+}
+
+function HomeExperimentalSettings() {
+  const { visible: experimentalHome, setVisible: setExperimentalHome, error: experimentalError } = useExperimentalHome();
+  return (
+    <section className="mb-3 rounded-2xl border border-line bg-paper/60 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-ink">Home experimental</h2>
+          <p className="mt-0.5 text-xs text-ink-soft">
+            Substitui a lista inicial por atalhos. Disponível apenas na administração local.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-label="Home experimental"
+          aria-checked={experimentalHome}
+          onClick={() => setExperimentalHome(!experimentalHome)}
+          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${experimentalHome ? "bg-pine" : "bg-card"}`}
+        >
+          <span className={`inline-block h-5 w-5 rounded-full shadow transition-transform ${experimentalHome ? "translate-x-[1.5rem] bg-white" : "translate-x-1 bg-ink-soft"}`} />
+        </button>
+      </div>
+      {experimentalError ? <p role="alert" className="mt-3 text-sm text-danger">{experimentalError}</p> : null}
+    </section>
+  );
+}
+
+function SongViewSettings({ defaultSongView, setDefaultSongView }) {
+  const SONG_VIEWS = [
+    { value: "letra", label: "Letra" },
+    { value: "vozes", label: "Vozes" },
+    { value: "cifra", label: "Cifra" },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-line bg-paper/60 p-4">
+      <div className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">
+            Visualização padrão da música
+          </h2>
+          <p className="mt-0.5 text-xs text-ink-soft">
+            Usada ao abrir uma música; opções indisponíveis usam a visualização compatível.
+          </p>
+        </div>
+        <div
+          className="grid grid-cols-3 rounded-xl border border-line bg-card p-0.5"
+          role="group"
+          aria-label="Visualização padrão da música"
+        >
+          {SONG_VIEWS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={defaultSongView === value}
+              onClick={() => {
+                setDefaultSongView(value);
+                writeDefaultSongView(value);
+              }}
+              className={`h-9 rounded-lg px-2 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+                defaultSongView === value
+                  ? "bg-paper text-ink shadow-sm"
+                  : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ChronologySettings() {
+  const [showChronological, setShowChronological] = useState(readShowChronological);
+
+  return (
+    <section className="mt-3 rounded-2xl border border-line bg-paper/60 p-4">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="text-sm font-semibold text-ink">Cronologia</h2>
+          <p className="mt-0.5 text-xs text-ink-soft">
+            Repetir refrão depois de cada estrofe
+          </p>
+        </div>
+        <div
+          className="inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-card p-0.5"
+          role="group"
+          aria-label="Ordem cronológica"
+        >
+          <button
+            type="button"
+            aria-pressed={showChronological}
+            onClick={() => {
+              setShowChronological(true);
+              writeShowChronological(true);
+            }}
+            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+              showChronological
+                ? "bg-pine text-white shadow-sm"
+                : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            Ativada
+          </button>
+          <button
+            type="button"
+            aria-pressed={!showChronological}
+            onClick={() => {
+              setShowChronological(false);
+              writeShowChronological(false);
+            }}
+            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+              !showChronological
+                ? "bg-pine text-white shadow-sm"
+                : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            Desativada
+          </button>
+        </div>
+      </div>
     </section>
   );
 }

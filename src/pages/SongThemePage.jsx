@@ -73,8 +73,8 @@ export default function SongThemePage() {
       <PageHeader
         title={theme?.name || "Tema"}
         subtitle="Músicas deste tema"
-        backTo="/temas"
-        backLabel="Voltar para Temas"
+        backTo="/categorias-temas"
+        backLabel="Voltar para Categorias"
         actions={theme ? (
           <>
             <button

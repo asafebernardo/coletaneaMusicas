@@ -12,8 +12,8 @@ const ADMIN_OPTIONS = [
   },
   {
     id: "temas",
-    label: "Cadastro de temas",
-    description: "Dia, horário e letras disponíveis",
+    label: "Período de restrição",
+    description: "Período e horário de restrição de músicas",
     to: "/admin/temas",
     icon: CalendarIcon,
   },
@@ -26,7 +26,7 @@ const ADMIN_OPTIONS = [
   },
   {
     id: "previews",
-    label: "Pré-visualizações pendentes",
+    label: "Áudios pendentes",
     description: "Adicionar áudio às músicas sem prévia",
     to: "/admin/previews",
     icon: PendingAudioIcon,
@@ -34,16 +34,9 @@ const ADMIN_OPTIONS = [
   {
     id: "geral",
     label: "Geral",
-    description: "Instalação, créditos e menu Versões",
+    description: "Instalação, créditos, menu Versões e configurações do ADM",
     to: "/admin/geral",
     icon: GeneralIcon,
-  },
-  {
-    id: "settings",
-    label: "Configurações do ADM",
-    description: "Ajustar a visualização padrão das músicas",
-    to: "/admin/configuracoes",
-    icon: SettingsIcon,
   },
   {
     id: "cifrador",
