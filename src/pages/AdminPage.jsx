@@ -39,13 +39,6 @@ const ADMIN_OPTIONS = [
     icon: GeneralIcon,
   },
   {
-    id: "cifrador",
-    label: "Cifrador",
-    description: "Formatador de links do Cifraclub e Letramus",
-    to: "/admin/cifrador",
-    icon: ChordIcon,
-  },
-  {
     id: "importers",
     label: "Importers",
     description: "Importadores de músicas e cifras",
@@ -69,7 +62,7 @@ const ADMIN_OPTIONS = [
   ...ADMIN_PLACEHOLDER_FEATURES.map((feature) => ({
     ...feature,
     to: `/admin/${feature.id}`,
-    icon: feature.id === "cifras" ? ChordIcon : SettingsIcon,
+    icon: SettingsIcon,
   })),
 ];
 

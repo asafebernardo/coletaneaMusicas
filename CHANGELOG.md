@@ -2,12 +2,20 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.12.0 — 08/12/2026
+
+**Adicionado menu Importers no Admin**
+
+- Adiciona menu Importers no Admin com Main importer, Cifraclub importer e Letramus importer
+- Cria página ImportersPage com links para os importadores
+- Adiciona rotas /admin/importers e sub-rotas para cada importador
+- Alterado algumas configuracoes de menus e categorias.
+
 ## 1.11.0 — 08/12/2026
 
 **Mesa web de leitura e edição com projeção**
 
 - Mesa web para leitura e edição de músicas com projeção de slides.
-- Redução do catálogo para as 10 primeiras músicas para testes sem alterar o site publicado.
 - Melhorias e novidades implementadas no catálogo, capas e áudios.
 
 ## 1.10.0 — 06/12/2026

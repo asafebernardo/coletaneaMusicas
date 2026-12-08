@@ -5,9 +5,7 @@ export const BETA_SELECTION_KEY = "coletanea-beta-selection";
 export const BETA_FEATURES = [];
 const RETIRED_BETA_FEATURES = new Set(["previsualizacao", "compartilhamento", "temas", "categorias"]);
 
-export const ADMIN_PLACEHOLDER_FEATURES = [
-  { id: "cifras", label: "Cifras" },
-];
+export const ADMIN_PLACEHOLDER_FEATURES = [];
 
 export function parseBetaSelection(value) {
   const parsed = value === null ? {} : JSON.parse(value);
