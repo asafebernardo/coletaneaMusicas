@@ -4,7 +4,7 @@ import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.js
 import AlbumCover from "@/components/AlbumCover.jsx";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MiniPlayer, { PauseIcon, PlayIcon } from "@/components/MiniPlayer.jsx";
-import { filterSongs, getSongPerformer } from "@/lib/songs.js";
+import { filterSongs, getSongPerformer, getSongAuthor } from "@/lib/songs.js";
 import { formatTime } from "@/lib/formatTime.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
@@ -123,7 +123,7 @@ export default function PreviewsPage() {
         )}
       />
 
-      <main className="min-h-full bg-gradient-to-b from-pine/10 via-card to-card">
+      <main className="min-h-full bg-paper">
       {showOfflineStatus && (offlineAudio.status === "unsupported" || offlineAudio.status === "error") ? (
         <div className="border-b border-line bg-card px-4 py-2 text-sm text-ink-soft" role="alert">
           {offlineAudio.status === "unsupported" &&
@@ -331,7 +331,6 @@ export default function PreviewsPage() {
               const pending = previewIndex === undefined;
               const active = currentSong?.id === song.id;
               const isFavorite = favoriteIds.includes(Number(song.id));
-              const artist = showCredits ? getSongPerformer(song) : "";
               return (
                 <li key={song.id} className="border-b border-line/80 px-4 py-2.5 last:border-b-0">
                   <div className="flex min-h-11 items-center gap-3">
@@ -362,9 +361,9 @@ export default function PreviewsPage() {
                         <span className={`truncate text-[0.9375rem] font-medium ${pending ? "text-ink-soft" : active ? "text-pine" : ""}`}>
                           {song.titulo}
                         </span>
-                        {artist || song.album ? (
+                        {getSongAuthor(song) ? (
                           <span className="truncate text-xs text-ink-soft">
-                            {[artist, song.album].filter(Boolean).join(" · ")}
+                            {getSongAuthor(song)}
                           </span>
                         ) : null}
                         {pending ? (

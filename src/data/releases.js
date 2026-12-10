@@ -11,6 +11,18 @@
  */
 export const RELEASES = [
   {
+    versao: "1.12.0",
+    data: "2026-12-10",
+    titulo: "Prévias: autor da música e fundo padrão do app",
+    commit: "",
+    notas: [
+      "Prévias mostram o autor da música (campo autor) abaixo do título em vez do álbum.",
+      "Fundo da página de prévias alterado para o padrão do app (bg-paper), funcionando em temas claro e escuro.",
+      "Novas músicas com áudio e capa: Jesus em breve do céu virá! (89), Isaías 53 (97), Jesus é o rei da glória (98) e Incrível Graça (117).",
+      "Atualizada música Jesus Nazareno (47) com autor e informações completas.",
+    ],
+  },
+  {
     versao: "1.11.0",
     data: "2026-12-08",
     titulo: "Mesa web de leitura e edição com projeção",
