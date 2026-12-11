@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { getAudioUrl } from "@/api/songs.js";
 import { formatTime } from "@/lib/formatTime.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import { useServiceThemes } from "@/lib/serviceThemes.js";
@@ -6,7 +7,7 @@ import { useServiceThemes } from "@/lib/serviceThemes.js";
 export function SongPreviewToggle({ song, surface = "pine" }) {
   const { timelineSongId, setTimelineSongId } = useMusicPlayer();
   const { blockPlayback } = useServiceThemes();
-  const hasAudio = Boolean(song?.audioArquivo);
+  const hasAudio = Boolean(getAudioUrl(song?.audioArquivo));
   const showTimeline = Boolean(song && timelineSongId === song.id && !blockPlayback);
 
   useEffect(() => {
@@ -111,7 +112,7 @@ export default function SongPreview({ song }) {
     }
   };
 
-  if (!song?.audioArquivo) return null;
+  if (!getAudioUrl(song?.audioArquivo)) return null;
 
   return (
     <div

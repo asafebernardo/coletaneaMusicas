@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { getCoverUrl, useSongCatalog } from "@/api/songs.js";
+import { getAudioUrl, getCoverUrl, useSongCatalog } from "@/api/songs.js";
 import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
 import AlbumCover from "@/components/AlbumCover.jsx";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
@@ -48,7 +48,7 @@ export default function PreviewsPage() {
   const searchInputRef = useRef(null);
   const filteredSongs = useMemo(() => filterSongs(songs, query), [songs, query]);
   const previewSongs = useMemo(
-    () => filteredSongs.filter((song) => song.audioArquivo),
+    () => filteredSongs.filter((song) => getAudioUrl(song.audioArquivo)),
     [filteredSongs],
   );
   const previewIndexes = useMemo(
@@ -59,7 +59,7 @@ export default function PreviewsPage() {
     () => songs.find((song) => song.id === queuedSong?.id) || queuedSong,
     [songs, queuedSong],
   );
-  const hasPreviews = songs.some((song) => song.audioArquivo);
+  const hasPreviews = songs.some((song) => getAudioUrl(song.audioArquivo));
   const currentArtist = showCredits ? getSongPerformer(currentSong) : "";
   const iconButtonClass = useHeaderIconButtonClass();
 
@@ -193,7 +193,7 @@ export default function PreviewsPage() {
             <AlbumCover
               src={currentSong.capaArquivo ? getCoverUrl(currentSong.capaArquivo) : appLogo}
               title={currentSong.titulo}
-              alt={currentSong.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
+              alt={currentSong.capaArquivo ? undefined : "Logo Cantavi"}
               className="w-full"
             />
             <p className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent px-3 pb-3 pt-8 text-center text-[0.6875rem] font-semibold uppercase tracking-[0.18em] text-white">
@@ -286,7 +286,7 @@ export default function PreviewsPage() {
           <AlbumCover
             src={appLogo}
             title="Playlists"
-            alt="Logo Coletânea de Louvor"
+            alt="Logo Cantavi"
             className="mx-auto w-36 overflow-hidden rounded-2xl"
           />
           <p className="mt-4 text-sm text-ink-soft">
@@ -353,7 +353,7 @@ export default function PreviewsPage() {
                       <AlbumCover
                         src={song.capaArquivo ? getCoverUrl(song.capaArquivo) : appLogo}
                         title={song.titulo}
-                        alt={song.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
+                        alt={song.capaArquivo ? undefined : "Logo Cantavi"}
                         loading="lazy"
                         className="h-11 w-11 shrink-0 self-center overflow-hidden rounded-lg"
                       />

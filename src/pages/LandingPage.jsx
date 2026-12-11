@@ -1,5 +1,6 @@
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
 import { InstallHelp } from "@/components/InstallAppSettings.jsx";
+import { useI18n } from "@/lib/i18n.js";
 import { useInstallApp } from "@/lib/pwa.js";
 import { useIsWebLayout } from "@/lib/webLayout.js";
 
@@ -24,8 +25,9 @@ function WebLanding({
   isMobile,
   install,
 }) {
+  const { t } = useI18n();
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
-  const installLabel = isMobile ? "Instalar no dispositivo" : "Instalar no computador";
+  const installLabel = isMobile ? t("Instalar no dispositivo") : t("Instalar no computador");
   const canShowInstall = !isInstalled;
 
   return (
@@ -38,8 +40,8 @@ function WebLanding({
             className="h-11 w-11 rounded-xl border border-line bg-white object-cover"
           />
           <div className="min-w-0 text-left">
-            <p className="truncate text-sm font-semibold text-ink">{APP_DESCRIPTION.titulo}</p>
-            <p className="text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
+            <p className="truncate text-sm font-semibold text-ink">Cantavi</p>
+            <p className="text-xs text-ink-soft">{t("Versão {versao}", { versao: APP_DESCRIPTION.versao })}</p>
           </div>
         </header>
       )}
@@ -51,14 +53,12 @@ function WebLanding({
           alt="Logo Cantavi"
             className="h-16 w-16 rounded-2xl border border-line bg-white object-cover shadow-sm"
           />
-          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-ink">
-            {APP_DESCRIPTION.titulo}
-          </h1>
+          <h1 className="mt-5 text-3xl font-semibold tracking-tight text-ink">Cantavi</h1>
           <p className="mt-3 max-w-xl text-base leading-relaxed text-ink-soft">
-            {APP_DESCRIPTION.introducao}{" "}
+            {t("Letras, cifras e áudio para bandas e músicos.")}{" "}
             {canShowInstall
-              ? "No computador, use o site nesta janela ou instale para abrir como um aplicativo."
-              : "No computador, continue nesta janela."}
+              ? t("No computador, use o site nesta janela ou instale para abrir como um aplicativo.")
+              : t("No computador, continue nesta janela.")}
           </p>
           <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
 
@@ -71,9 +71,9 @@ function WebLanding({
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-paper text-pine">
                 <GlobeIcon />
               </span>
-              <span className="mt-4 text-base font-semibold text-ink">Usar no navegador</span>
+              <span className="mt-4 text-base font-semibold text-ink">{t("Usar no navegador")}</span>
               <span className="mt-1 text-sm leading-relaxed text-ink-soft">
-                Abre a coletânea nesta janela, com o menu lateral de Louvor, Playlists e Mais.
+                {t("Abre o repertório nesta janela, com o menu lateral de Músicas e Mais.")}
               </span>
             </button>
 
@@ -130,6 +130,7 @@ function PhoneLanding({
   isMobile,
   install,
 }) {
+  const { t } = useI18n();
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
   const canShowInstall = !isInstalled;
 
@@ -138,15 +139,15 @@ function PhoneLanding({
       <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-8 text-center">
         <img
           src={logoSrc}
-          alt="Logo Coletânea de Louvor"
+          alt="Logo Cantavi"
           className="h-20 w-20 shrink-0 rounded-2xl border border-line bg-white object-cover shadow-sm landscape-mobile:h-14 landscape-mobile:w-14"
         />
 
         <h2 className="mt-4 text-xl font-semibold text-ink landscape-mobile:mt-2 landscape-mobile:text-lg">
-          Coletânea de Louvor
+          Cantavi
         </h2>
         <p className="mt-1.5 max-w-xs text-sm leading-relaxed text-ink-soft">
-          Escolha como deseja utilizar a coletânea de músicas no seu dispositivo.
+          {t("Letras, cifras e áudio para bandas e músicos.")}
         </p>
         <p className="mt-2 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
 
@@ -158,7 +159,7 @@ function PhoneLanding({
               className="flex w-full items-center justify-center gap-2.5 rounded-2xl bg-pine px-4 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
             >
               <DownloadIcon />
-              <span>Baixar Coletânea de Louvor</span>
+              <span>{t("Baixar Cantavi")}</span>
             </button>
           ) : null}
           <button
@@ -167,7 +168,7 @@ function PhoneLanding({
             className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-line bg-paper px-4 py-3.5 text-sm font-semibold text-ink transition-colors hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
           >
             <GlobeIcon />
-            <span>Continuar</span>
+            <span>{t("Continuar")}</span>
           </button>
         </div>
 

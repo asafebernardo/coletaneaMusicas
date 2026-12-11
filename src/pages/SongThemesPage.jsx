@@ -27,7 +27,7 @@ export default function SongThemesPage() {
       <PageHeader
         title="Temas"
         subtitle="Organize músicas em listas próprias"
-        backTo="/categorias-temas"
+        backTo="/category-themes"
         backLabel="Voltar para Categorias"
         actions={(
           <button
@@ -105,7 +105,7 @@ export default function SongThemesPage() {
           {themes.map((theme) => (
             <li key={theme.id} className="border-b border-line/80 last:border-b-0">
               <Link
-                to={`/temas/${encodeURIComponent(theme.id)}`}
+                to={`/themes/${encodeURIComponent(theme.id)}`}
                 className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
               >
                 <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">

@@ -73,7 +73,7 @@ export default function MissingPreviewsPage() {
                 </span>
               </div>
               <Link
-                to={`/musicas/${song.id}/editar?aba=info&returnTo=%2Fadmin%2Fpreviews`}
+                to={`/songs/${song.id}/edit?aba=info&returnTo=%2Fadmin%2Fpreviews`}
                 aria-label={`Adicionar prévia para ${song.titulo}`}
                 className="inline-flex min-h-14 shrink-0 items-center justify-center rounded-lg px-3 text-sm font-medium text-pine hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
               >

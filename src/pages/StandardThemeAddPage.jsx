@@ -63,13 +63,13 @@ export default function StandardThemeAddPage() {
         <PageHeader
           title={theme?.name || "Tema"}
           subtitle="Músicas deste tema"
-          backTo={`/temas-padrao/${encodeURIComponent(themeId)}`}
+          backTo={`/standard-themes/${encodeURIComponent(themeId)}`}
           backLabel={`Voltar para o tema ${theme?.name || ""}`}
         />
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Apenas o administrador pode editar este tema.</p>
           <Link
-            to={`/temas-padrao/${encodeURIComponent(themeId)}`}
+            to={`/standard-themes/${encodeURIComponent(themeId)}`}
             className="mt-3 inline-block text-sm font-medium text-pine underline"
           >
             Voltar para o tema
@@ -84,7 +84,7 @@ export default function StandardThemeAddPage() {
       <PageHeader
         title="Adicionar músicas"
         subtitle={theme?.name || "Tema"}
-        backTo={`/temas-padrao/${encodeURIComponent(themeId)}`}
+        backTo={`/standard-themes/${encodeURIComponent(themeId)}`}
         backLabel={`Voltar para o tema ${theme?.name || ""}`}
       />
 
@@ -101,7 +101,7 @@ export default function StandardThemeAddPage() {
       ) : !theme ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Tema não encontrado</p>
-          <Link to="/temas-padrao" className="mt-3 inline-block text-sm font-medium text-pine underline">
+          <Link to="/standard-themes" className="mt-3 inline-block text-sm font-medium text-pine underline">
             Voltar para Temas padrão
           </Link>
         </div>

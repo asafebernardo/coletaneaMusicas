@@ -1,4 +1,6 @@
 import { useState, useSyncExternalStore } from "react";
+import { getActiveCommunity } from "./communities.js";
+import { communityAudioEnabled } from "./communityVersions.js";
 
 let deferredPrompt = null;
 let isInstalled = false;
@@ -26,7 +28,24 @@ export function useOfflineAudioStatus() {
   );
 }
 
+export function communityPreviewsEnabled() {
+  try {
+    return communityAudioEnabled(getActiveCommunity().id);
+  } catch {
+    return true;
+  }
+}
+
+export function clearOfflineAudio() {
+  setAudioStatus({ status: "ready", completed: 0, total: 0 });
+  audioRegistration?.active?.postMessage({ type: "CLEAR_AUDIO" });
+}
+
 export function syncOfflineAudio() {
+  if (!communityPreviewsEnabled()) {
+    clearOfflineAudio();
+    return;
+  }
   if (!audioRegistration?.active) {
     if (serviceWorkerUrl) registerOfflineSupport(serviceWorkerUrl);
     return;

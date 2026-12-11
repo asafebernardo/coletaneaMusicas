@@ -248,7 +248,7 @@ export default function DownloadPage() {
               ) : (
                 <div>
                   <h2 className="text-sm font-semibold text-ink">
-                    1. Baixar Coletânea de Louvor
+                    1. Baixar o repertório
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     Todas as músicas em PDF, com índice e numeração de páginas.

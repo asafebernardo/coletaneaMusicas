@@ -65,7 +65,7 @@ export default function SongThemePage() {
   };
 
   const removeCurrentTheme = () => {
-    if (theme && deleteTheme(theme.id)) navigate("/temas", { replace: true });
+    if (theme && deleteTheme(theme.id)) navigate("/themes", { replace: true });
   };
 
   return (
@@ -73,7 +73,7 @@ export default function SongThemePage() {
       <PageHeader
         title={theme?.name || "Tema"}
         subtitle="Músicas deste tema"
-        backTo="/categorias-temas"
+        backTo="/category-themes"
         backLabel="Voltar para Categorias"
         actions={theme ? (
           <>
@@ -104,7 +104,7 @@ export default function SongThemePage() {
               <TrashIcon />
             </button>
             <Link
-              to={`/temas/${encodeURIComponent(theme.id)}/adicionar`}
+              to={`/themes/${encodeURIComponent(theme.id)}/add`}
               aria-label="Adicionar músicas ao tema"
               className={iconButtonClass(false)}
             >
@@ -188,7 +188,7 @@ export default function SongThemePage() {
       ) : !theme ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Tema não encontrado</p>
-          <Link to="/temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
+          <Link to="/themes" className="mt-3 inline-block text-sm font-medium text-pine underline">
             Voltar para Temas
           </Link>
         </div>
@@ -219,7 +219,7 @@ export default function SongThemePage() {
                   className="flex min-w-0 items-stretch border-b border-line/80 px-2 last:border-b-0"
                 >
                   <Link
-                    to={`/musicas/${song.id}`}
+                    to={`/songs/${song.id}`}
                     className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 hover:bg-paper"
                   >
                     <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">

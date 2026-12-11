@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useLocation } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
+import AppQrCode from "@/components/AppQrCode.jsx";
 import PageHeader from "@/components/PageHeader.jsx";
 
 const buttonClass =
@@ -49,8 +49,8 @@ export default function SharingPage() {
       <PageHeader
         title="Compartilhar aplicativo"
         subtitle="Link e QR Code da coletânea"
-        backTo={returnToHome ? "/" : "/mais"}
-        backLabel={returnToHome ? "Voltar para Louvor" : "Voltar para Mais+"}
+        backTo={returnToHome ? "/" : "/more"}
+        backLabel={returnToHome ? "Voltar para Músicas" : "Voltar para Mais+"}
       />
 
       <div className="p-4">
@@ -60,7 +60,7 @@ export default function SharingPage() {
             Escaneie o QR Code ou envie o link para abrir o app e instalá-lo no celular.
           </p>
           <div className="mx-auto mt-4 w-fit rounded-xl bg-white p-3">
-            <QRCodeSVG value={appUrl} size={180} marginSize={4} title="QR Code para abrir o aplicativo" />
+            <AppQrCode value={appUrl} size={180} marginSize={4} title="QR Code para abrir o aplicativo" />
           </div>
           <p className="mt-3 break-all rounded-lg bg-card p-2 text-xs text-ink" aria-label="Link do aplicativo">{appUrl}</p>
           {localAddress ? (

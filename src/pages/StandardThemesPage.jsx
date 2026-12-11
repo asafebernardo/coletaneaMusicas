@@ -29,7 +29,7 @@ export default function StandardThemesPage() {
       <PageHeader
         title="Categoria padrão"
         subtitle="Temas padrão do aplicativo"
-        backTo="/categorias-temas"
+        backTo="/category-themes"
         backLabel="Voltar para Categorias"
         actions={canManage ? (
           <button
@@ -111,7 +111,7 @@ export default function StandardThemesPage() {
           {themes.map((theme) => (
             <li key={theme.id} className="border-b border-line/80 last:border-b-0">
               <Link
-                to={`/temas-padrao/${encodeURIComponent(theme.id)}`}
+                to={`/standard-themes/${encodeURIComponent(theme.id)}`}
                 className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
               >
                 <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">

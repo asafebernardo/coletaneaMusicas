@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { createSong, getSong, messageForSongError, updateSong } from "@/api/songs.js";
+import { getActiveCommunity } from "@/lib/communities.js";
+import { readDraftSong } from "@/lib/communityVersions.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
 
 const VALID_TABS = new Set(["letra", "arranjo", "cifra", "info"]);
@@ -28,6 +30,12 @@ export default function SongFormPage() {
     if (!editing) return undefined;
     if (!Number.isInteger(numericId)) {
       setStatus("missing");
+      return undefined;
+    }
+    const draft = readDraftSong(getActiveCommunity().id, numericId);
+    if (draft) {
+      setForm(songFieldsFrom(draft));
+      setStatus("ready");
       return undefined;
     }
     setStatus("loading");
@@ -58,10 +66,9 @@ export default function SongFormPage() {
     setSaving(true);
     setError("");
     try {
-      const saved = editing
-        ? await updateSong(numericId, songPayloadFrom(form))
-        : await createSong(songPayloadFrom(form));
-      navigate(returnTo || `/musicas/${saved.id}`, { replace: true });
+      if (editing) await updateSong(numericId, songPayloadFrom(form));
+      else await createSong(songPayloadFrom(form));
+      navigate("/admin/versioning", { replace: true });
     } catch (err) {
       setError(messageForSongError(err));
       setSaving(false);
@@ -72,7 +79,7 @@ export default function SongFormPage() {
     <div className="song-enter flex h-full min-h-0 flex-1 flex-col overflow-x-clip">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <Link
-          to={returnTo || (editing ? `/musicas/${id}` : "/")}
+          to={returnTo || (editing ? `/songs/${id}` : "/")}
           className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           aria-label="Voltar"
         >
@@ -115,10 +122,11 @@ export default function SongFormPage() {
           </div>
 
           <div className="shrink-0 border-t border-line bg-card px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] landscape-mobile:py-2">
+            <p className="mb-2 text-xs text-ink-soft">O salvamento entra no rascunho da comunidade. A coletânea muda quando a versão é gerada.</p>
             {error ? <p className="mb-2 text-sm text-danger">{error}</p> : null}
             <div className="flex justify-end gap-2">
               <Link
-                to={returnTo || (editing ? `/musicas/${id}` : "/")}
+                to={returnTo || (editing ? `/songs/${id}` : "/")}
                 className="inline-flex h-10 items-center rounded-lg border border-line px-3 text-sm hover:bg-paper"
               >
                 Cancelar

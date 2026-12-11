@@ -232,7 +232,7 @@ export function MusicPlayerProvider({ children }) {
 
   const handleEnded = () => {
     const nextIndex = indexRef.current + 1;
-    const songRoute = matchPath("/musicas/:id", pathname);
+    const songRoute = matchPath("/songs/:id", pathname);
     const showingSong = songRoute && Number.isInteger(Number(songRoute.params.id));
     if (autoAdvanceRef.current && !showingSong && nextIndex < queueRef.current.length) {
       startTrack(queueRef.current, nextIndex);

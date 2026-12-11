@@ -6,10 +6,12 @@ import ServicePlaybackLock from "@/components/ServicePlaybackLock.jsx";
 import { MusicPlayerProvider } from "@/lib/musicPlayer.jsx";
 import { initPwa, registerOfflineSupport } from "@/lib/pwa.js";
 import { initSongCatalog } from "@/api/songs.js";
+import { initI18n } from "@/lib/i18n.js";
 import { initTheme } from "@/lib/theme.js";
 import { initMenuSize } from "@/lib/menuSize.js";
 import "./index.css";
 
+initI18n();
 initTheme();
 initMenuSize();
 initPwa();

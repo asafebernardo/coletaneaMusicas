@@ -1,16 +1,20 @@
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader.jsx";
+import { useI18n } from "@/lib/i18n.js";
 import { moreMenuItems } from "@/lib/appMenu.js";
-import { canManageSongs } from "@/lib/songs.js";
-import { useMobileChrome, useWebApp } from "@/lib/webLayout.js";
+import { useWebApp } from "@/lib/webLayout.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
 
 const ICON_COLORS = {
   admin: "text-danger",
+  playlists: "text-pine",
+  comunidades: "text-teal-600",
   projecao: "text-sky-500",
   configuracoes: "text-violet-500",
   favoritos: "text-amber-400",
   informacoes: "text-voice-men",
+  "sobre-cantavi": "text-voice-men",
+  "sobre-comunidade": "text-teal-600",
   temas: "text-orange-500",
   "categorias-temas": "text-violet-500",
   versoes: "text-emerald-500",
@@ -18,27 +22,30 @@ const ICON_COLORS = {
 
 const ICONS = {
   admin: AdminIcon,
+  playlists: PlaylistIcon,
+  comunidades: CommunityIcon,
   projecao: ProjectionIcon,
   configuracoes: SettingsIcon,
   favoritos: StarIcon,
   informacoes: InfoIcon,
+  "sobre-cantavi": InfoIcon,
+  "sobre-comunidade": CommunityIcon,
   temas: CollectionIcon,
   "categorias-temas": CollectionIcon,
   versoes: VersionIcon,
 };
 
 export default function CategoriesPage() {
-  const canManage = canManageSongs() && !useMobileChrome();
+  const { t } = useI18n();
   const { visible: showVersions, error: versionsError } = useVersionsPreference();
   const availableOptions = moreMenuItems({
-    canManage,
     showVersions,
     showProjection: useWebApp(),
   });
 
   return (
     <>
-      <PageHeader title="Mais+" subtitle="Categorias, configurações e outras opções" />
+      <PageHeader title="Mais+" subtitle="Categorias e outras opções" />
 
       {versionsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{versionsError}</p> : null}
       <ul>
@@ -57,10 +64,10 @@ export default function CategoriesPage() {
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="flex min-w-0 items-center gap-2 text-[0.9375rem] font-medium text-ink">
-                      <span className="truncate">{option.label}</span>
+                      <span className="truncate">{t(option.label)}</span>
                     </span>
                     <span className="mt-0.5 block truncate text-xs leading-snug text-ink-soft">
-                      {option.description}
+                      {t(option.description)}
                     </span>
                   </span>
                   <span aria-hidden className="text-lg leading-none text-ink-soft">
@@ -73,6 +80,35 @@ export default function CategoriesPage() {
         })}
       </ul>
     </>
+  );
+}
+
+function PlaylistIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 6h9M4 11h7M4 16h6" />
+      <path d="m16 13 5 3-5 3z" />
+    </svg>
+  );
+}
+
+function CommunityIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="3" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
   );
 }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "coletanea-louvor-v10";
+const CACHE_NAME = "coletanea-louvor-v11";
 const AUDIO_CACHE = "coletanea-louvor-audios-v1";
 const BASE_URL = new URL("./", self.registration.scope);
 const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;
@@ -7,6 +7,7 @@ const PRECACHE_URLS = [
   "./index.html",
   "./manifest.webmanifest",
   "./logo.jpeg",
+  "./logo-coletanea.jpeg",
   "./icon-192.png",
   "./icon-512.png",
 ];
@@ -122,6 +123,10 @@ async function syncAudio(port) {
 }
 
 self.addEventListener("message", (event) => {
+  if (event.data?.type === "CLEAR_AUDIO") {
+    event.waitUntil(caches.delete(AUDIO_CACHE));
+    return;
+  }
   if (event.data?.type !== "SYNC_AUDIO" || !event.ports[0]) return;
   const port = event.ports[0];
   event.waitUntil(syncAudio(port).catch((error) => {

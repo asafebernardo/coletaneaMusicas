@@ -55,7 +55,7 @@ export default function SongThemeAddPage() {
       <PageHeader
         title="Adicionar músicas"
         subtitle={theme?.name || "Tema"}
-        backTo={`/temas/${encodeURIComponent(themeId)}`}
+        backTo={`/themes/${encodeURIComponent(themeId)}`}
         backLabel={`Voltar para o tema ${theme?.name || ""}`}
       />
 
@@ -74,7 +74,7 @@ export default function SongThemeAddPage() {
       ) : !theme ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Tema não encontrado</p>
-          <Link to="/temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
+          <Link to="/themes" className="mt-3 inline-block text-sm font-medium text-pine underline">
             Voltar para Temas
           </Link>
         </div>

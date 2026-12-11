@@ -46,7 +46,7 @@ export default function ProjectionPage() {
       <PageHeader
         title="Projeção"
         subtitle="Escolha uma música e apresente na tela"
-        backTo="/mais"
+        backTo="/more"
         backLabel="Voltar para Mais+"
         actions={(
           <button

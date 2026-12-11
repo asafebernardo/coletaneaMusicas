@@ -1,6 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { QRCodeSVG } from "qrcode.react";
+import CommunityUpdateNotice from "@/components/CommunityUpdateNotice.jsx";
+import SongListMenu from "@/components/SongListMenu.jsx";
+import { useActiveVisualTheme } from "@/lib/appThemes.js";
+import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
+import { useI18n } from "@/lib/i18n.js";
+import { catalogPath } from "@/lib/routes.js";
 import { useSongCatalog } from "@/api/songs.js";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
@@ -16,13 +21,16 @@ import {
 } from "@/lib/songs.js";
 
 export default function CatalogPage({ mode, preferenceError = "" }) {
+  const { t } = useI18n();
+  const community = useActiveCommunity();
+  const shellSubtitle = isBuiltInCommunity(community) ? t("Repertório") : community.nome;
   const canManage = canManageSongs();
+  const visualTheme = useActiveVisualTheme();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const { songs, status, error } = useSongCatalog();
   const serviceWindow = useServiceThemes();
   const searchInputRef = useRef(null);
-  const shareDialogRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { visible: showCredits, error: creditsError } = useCreditsPreference();
 
@@ -47,34 +55,32 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
 
   return (
     <>
-      <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11">
+      <header
+        style={visualTheme ? { backgroundColor: visualTheme.headerBgColor, borderColor: visualTheme.headerBgColor } : undefined}
+        className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11"
+      >
         {mode ? (
-          <Link to="/" aria-label="Voltar à home" className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8">
+          <Link to="/" aria-label={t("Voltar à home")} className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8">
             <span aria-hidden className="text-xl leading-none">‹</span>
           </Link>
         ) : null}
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-            {mode === "letras" ? "Letras" : mode === "vozes" ? "Vozes" : "Cantavi"}
-          </h1>
+          {mode ? (
+            <h1 className="truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
+              {mode === "letras" ? t("Letras") : t("Vozes")}
+            </h1>
+          ) : (
+            <>
+              <h1 className="truncate text-base font-semibold leading-tight text-white">Cantavi</h1>
+              <p className="truncate text-[0.6875rem] leading-tight text-white/80">{shellSubtitle}</p>
+            </>
+          )}
         </div>
-        {!mode ? (
-          <button
-            type="button"
-            onClick={() => shareDialogRef.current?.showModal()}
-            aria-label="Compartilhar aplicativo"
-            title="Compartilhar aplicativo"
-            aria-haspopup="dialog"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
-          >
-            <ShareIcon />
-          </button>
-        ) : null}
         <button
           type="button"
           onClick={toggleSearch}
           aria-expanded={showSearch}
-          aria-label={showSearch ? "Fechar pesquisa" : "Pesquisar música"}
+          aria-label={showSearch ? t("Fechar pesquisa") : t("Pesquisar música")}
           className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
             showSearch
               ? "bg-white text-pine shadow-sm"
@@ -83,43 +89,8 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
         >
           <SearchIcon />
         </button>
+        <SongListMenu variant="pine" attached />
       </header>
-
-      {!mode ? (
-        <dialog
-          ref={shareDialogRef}
-          aria-labelledby="share-qr-title"
-          aria-describedby="share-qr-tip"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) event.currentTarget.close();
-          }}
-          className="share-qr-dialog m-auto max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-2xl bg-card p-4 pt-1 text-ink shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
-        >
-          <div className="flex items-center justify-between gap-3">
-            <h2 id="share-qr-title" className="text-sm font-semibold">Compartilhar aplicativo</h2>
-            <button
-              type="button"
-              onClick={() => shareDialogRef.current?.close()}
-              aria-label="Fechar QR Code"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-xl text-ink-soft hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-            >
-              <span aria-hidden>×</span>
-            </button>
-          </div>
-          <div className="rounded-xl bg-white p-3">
-            <QRCodeSVG
-              value={new URL(import.meta.env.BASE_URL || "/", `${window.location.origin}/`).href}
-              size={320}
-              style={{ width: "min(75vw, 55dvh, 320px)", height: "auto" }}
-              marginSize={4}
-              title="QR Code para abrir o aplicativo"
-            />
-          </div>
-          <p id="share-qr-tip" className="mt-3 max-w-[320px] text-center text-xs text-ink-soft">
-            Aponte a câmera de outro celular para abrir o aplicativo.
-          </p>
-        </dialog>
-      ) : null}
 
       {showSearch ? (
         <div className="drop-in sticky top-14 z-10 border-b border-line bg-card px-4 py-2.5 shadow-sm landscape-mobile:top-11 landscape-mobile:py-1.5">
@@ -134,25 +105,26 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
                 setQuery("");
               }
             }}
-            placeholder="Número, título ou letra"
-            aria-label="Pesquisar música"
+            placeholder={t("Número, título ou letra")}
+            aria-label={t("Pesquisar música")}
             type="search"
           />
         </div>
       ) : null}
 
+      <CommunityUpdateNotice />
       {serviceWindow.active ? (
         <p className="border-b border-line bg-paper px-4 py-2 text-sm text-ink-soft">
-          Modo ceia ativado
+          {t("Modo ceia ativado")}
         </p>
       ) : null}
       {favoriteError ? (
         <p role="alert" className="px-4 py-2 text-sm text-danger">
-          {favoriteError}
+          {t(favoriteError)}
         </p>
       ) : null}
-      {creditsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{creditsError}</p> : null}
-      {preferenceError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{preferenceError}</p> : null}
+      {creditsError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{t(creditsError)}</p> : null}
+      {preferenceError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{t(preferenceError)}</p> : null}
       {status === "loading" ? (
         <div className="space-y-2 p-4" aria-hidden>
           {Array.from({ length: 5 }, (_, index) => (
@@ -160,26 +132,26 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
           ))}
         </div>
       ) : status === "error" ? (
-        <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
+        <p className="px-4 py-10 text-center text-sm text-ink-soft">{t(error)}</p>
       ) : filtered.length === 0 ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">
             {songs.length === 0
-              ? "Nenhuma música ainda"
+              ? t("Nenhuma música ainda")
               : serviceWindow.active && filtered.length === 0 && !query
-                ? "Nenhuma música neste horário"
+                ? t("Nenhuma música neste horário")
                 : mode && !query
-                  ? "Nenhuma música disponível"
-                  : "Nenhum resultado"}
+                  ? t("Nenhuma música disponível")
+                  : t("Nenhum resultado")}
           </p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
             {songs.length === 0
               ? canManage
-                ? "A coletânea começa com o catálogo local. Inclua a primeira letra em Nova."
-                : "Nenhuma música disponível no catálogo."
+                ? t("A coletânea começa com o catálogo local. Inclua a primeira letra em Nova.")
+                : t("Nenhuma música disponível no catálogo.")
               : mode && !query
-                ? "As músicas desta lista aparecerão aqui quando estiverem disponíveis."
-                : "Tente outro número, título ou trecho da letra."}
+                ? t("As músicas desta lista aparecerão aqui quando estiverem disponíveis.")
+                : t("Tente outro número, título ou trecho da letra.")}
           </p>
         </div>
       ) : (
@@ -190,8 +162,8 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
               className="flex min-w-0 items-stretch border-b border-line/80 px-2 last:border-b-0"
             >
               <Link
-                to={`/musicas/${song.id}`}
-                state={mode ? { categoryReturn: `/catalogo/${mode}`, viewMode: mode === "vozes" ? "vozes" : "letra" } : undefined}
+                to={`/songs/${song.id}`}
+                state={mode ? { categoryReturn: catalogPath(mode), viewMode: mode === "vozes" ? "vozes" : "letra" } : undefined}
                 className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 hover:bg-paper"
               >
                 <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">
@@ -231,26 +203,6 @@ function LyricExcerpt({ song, query }) {
       <span className="font-medium text-ink">{excerpt.match}</span>
       {excerpt.after}
     </p>
-  );
-}
-
-function ShareIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <circle cx="18" cy="5" r="3" />
-      <circle cx="6" cy="12" r="3" />
-      <circle cx="18" cy="19" r="3" />
-      <path d="m8.6 10.5 6.8-4M8.6 13.5l6.8 4" />
-    </svg>
   );
 }
 

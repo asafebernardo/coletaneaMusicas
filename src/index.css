@@ -31,8 +31,8 @@
 }
 
 :root[data-accent="azul"] {
-  --pine: 30 68 118;
-  --pine-dark: 21 50 89;
+  --pine: 37 99 235;
+  --pine-dark: 29 78 216;
 }
 
 :root[data-accent="laranja"] {
@@ -76,8 +76,8 @@
 }
 
 :root[data-theme="dark"][data-accent="azul"] {
-  --pine: 59 118 196;
-  --pine-dark: 42 91 158;
+  --pine: 37 99 235;
+  --pine-dark: 29 78 216;
 }
 
 :root[data-theme="dark"][data-accent="laranja"] {
@@ -216,6 +216,17 @@ textarea {
   }
 }
 
+@keyframes menu-drop {
+  from {
+    opacity: 0;
+    transform: scaleY(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
 @keyframes view-fade {
   from {
     opacity: 0;
@@ -333,6 +344,11 @@ textarea {
   animation: menu-pop 160ms ease-out both;
 }
 
+.menu-drop {
+  transform-origin: top right;
+  animation: menu-drop 160ms ease-out both;
+}
+
 .view-fade {
   animation: view-fade 180ms ease-out both;
 }
@@ -351,6 +367,7 @@ textarea {
   .page-back > :not(header),
   .drop-in,
   .menu-pop,
+  .menu-drop,
   .view-fade,
   .share-qr-dialog[open] {
     animation: none;

@@ -9,6 +9,7 @@ import { canManageSongs } from "@/lib/songs.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import AppInfoPage from "@/pages/AppInfoPage.jsx";
+import CantaviAboutPage from "@/pages/CantaviAboutPage.jsx";
 import AdminPage from "@/pages/AdminPage.jsx";
 import AdminPlaceholderPage from "@/pages/AdminPlaceholderPage.jsx";
 import CifradorPage from "@/pages/CifradorPage.jsx";
@@ -32,10 +33,13 @@ import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
 import SongThemesPage from "@/pages/SongThemesPage.jsx";
 import CategoriesThemesPage from "@/pages/CategoriesThemesPage.jsx";
+import CommunitiesPage from "@/pages/CommunitiesPage.jsx";
 import StandardThemesPage from "@/pages/StandardThemesPage.jsx";
 import StandardThemePage from "@/pages/StandardThemePage.jsx";
 import StandardThemeAddPage from "@/pages/StandardThemeAddPage.jsx";
 import ImportersPage from "@/pages/ImportersPage.jsx";
+import PlansPage from "@/pages/PlansPage.jsx";
+import CommunityVersionsPage from "@/pages/CommunityVersionsPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
 
@@ -78,7 +82,7 @@ export default function App() {
     <AppFrame navigation={web ? <WebSidebar /> : null}>
       <Routes>
         <Route
-          path="/inicio"
+          path="/start"
           element={
             <LandingPage
               embedded
@@ -91,68 +95,76 @@ export default function App() {
         />
         <Route element={<HomeLayout />}>
           <Route path="/" element={canManage ? <AdminHome /> : <CatalogPage />} />
-          <Route path="/catalogo/:mode" element={canManage ? <ExperimentalCatalog /> : <Navigate to="/" replace />} />
-          <Route path="/mais" element={<CategoriesPage />} />
-          <Route path="/projecao" element={<ProjectionRoute />} />
-          <Route path="/categorias" element={canManage ? <SongCategoriesPage /> : <Navigate to="/mais" replace />} />
-          <Route path="/categorias/:type" element={canManage ? <SongCategoriesPage /> : <Navigate to="/mais" replace />} />
-          <Route path="/compartilhamento" element={<SharingPage />} />
-          <Route path="/favoritos" element={<FavoritesPage />} />
-          <Route path="/previsualizacao" element={<PreviewsPage />} />
-          <Route path="/versoes" element={<VersionsPage />} />
+          <Route path="/catalog/:mode" element={canManage ? <ExperimentalCatalog /> : <Navigate to="/" replace />} />
+          <Route path="/more" element={<CategoriesPage />} />
+          <Route path="/projection" element={<ProjectionRoute />} />
+          <Route path="/categories" element={canManage ? <SongCategoriesPage /> : <Navigate to="/more" replace />} />
+          <Route path="/categories/:type" element={canManage ? <SongCategoriesPage /> : <Navigate to="/more" replace />} />
+          <Route path="/share" element={<SharingPage />} />
+          <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/previews" element={<PreviewsPage />} />
+          <Route path="/versions" element={<VersionsPage />} />
           <Route
             path="/admin"
-            element={canManage ? <AdminPage /> : <Navigate to="/mais" replace />}
+            element={canManage ? <AdminPage /> : <Navigate to="/more" replace />}
           />
           <Route
-            path="/admin/categorias"
-            element={canManage ? <AdminCategoriesPage /> : <Navigate to="/mais" replace />}
+            path="/admin/categories"
+            element={canManage ? <AdminCategoriesPage /> : <Navigate to="/more" replace />}
           />
           <Route
             path="/admin/previews"
-            element={canManage ? <MissingPreviewsPage /> : <Navigate to="/mais" replace />}
+            element={canManage ? <MissingPreviewsPage /> : <Navigate to="/more" replace />}
           />
           <Route
-            path="/admin/temas"
-            element={canManage ? <AdminServiceThemesPage /> : <Navigate to="/mais" replace />}
+            path="/admin/themes"
+            element={canManage ? <AdminServiceThemesPage /> : <Navigate to="/more" replace />}
           />
           <Route
-            path="/admin/geral"
-            element={canManage ? <AdminGeneralPage /> : <Navigate to="/mais" replace />}
+            path="/admin/general"
+            element={canManage ? <AdminGeneralPage /> : <Navigate to="/more" replace />}
           />
           <Route
-            path="/admin/configuracoes"
-            element={canManage ? <AdminSettingsPage /> : <Navigate to="/mais" replace />}
+            path="/admin/versioning"
+            element={canManage ? <CommunityVersionsPage /> : <Navigate to="/more" replace />}
           />
           <Route
-            path="/admin/cifrador"
+            path="/admin/plans"
+            element={canManage ? <PlansPage /> : <Navigate to="/more" replace />}
+          />
+          <Route
+            path="/admin/settings"
+            element={canManage ? <AdminSettingsPage /> : <Navigate to="/more" replace />}
+          />
+          <Route
+            path="/admin/chords"
             element={
-              canManage ? <CifradorPage /> : <Navigate to="/mais" replace />
+              canManage ? <CifradorPage /> : <Navigate to="/more" replace />
             }
           />
           <Route
-            path="/admin/cifrador/cifraclub"
+            path="/admin/chords/cifraclub"
             element={
               canManage ? (
                 <AdminPlaceholderPage
                   title="Cifraclub para Cifras"
-                  backTo="/admin/cifrador"
+                  backTo="/admin/chords"
                 />
               ) : (
-                <Navigate to="/mais" replace />
+                <Navigate to="/more" replace />
               )
             }
           />
           <Route
-            path="/admin/cifrador/letramus"
+            path="/admin/chords/letramus"
             element={
               canManage ? (
                 <AdminPlaceholderPage
                   title="Letramus para Cifras"
-                  backTo="/admin/cifrador"
+                  backTo="/admin/chords"
                 />
               ) : (
-                <Navigate to="/mais" replace />
+                <Navigate to="/more" replace />
               )
             }
           />
@@ -164,7 +176,7 @@ export default function App() {
                 subtitle="Adição de letras automatizadas por IA"
               />
             ) : (
-              <Navigate to="/mais" replace />
+              <Navigate to="/more" replace />
             )}
           />
           <Route
@@ -175,57 +187,97 @@ export default function App() {
                   <DownloadPage />
                 </Suspense>
               ) : (
-                <Navigate to="/mais" replace />
+                <Navigate to="/more" replace />
               )
             }
           />
           <Route
             path="/admin/importers"
-            element={canManage ? <ImportersPage /> : <Navigate to="/mais" replace />}
+            element={canManage ? <ImportersPage /> : <Navigate to="/more" replace />}
           />
           <Route
             path="/admin/importers/main"
-            element={canManage ? <AdminPlaceholderPage title="Main importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
+            element={canManage ? <AdminPlaceholderPage title="Main importer" backTo="/admin/importers" /> : <Navigate to="/more" replace />}
           />
           <Route
             path="/admin/importers/cifraclub"
-            element={canManage ? <AdminPlaceholderPage title="Cifraclub importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
+            element={canManage ? <AdminPlaceholderPage title="Cifraclub importer" backTo="/admin/importers" /> : <Navigate to="/more" replace />}
           />
           <Route
             path="/admin/importers/letramus"
-            element={canManage ? <AdminPlaceholderPage title="Letramus importer" backTo="/admin/importers" /> : <Navigate to="/mais" replace />}
+            element={canManage ? <AdminPlaceholderPage title="Letramus importer" backTo="/admin/importers" /> : <Navigate to="/more" replace />}
           />
           {ADMIN_PLACEHOLDER_FEATURES.map((feature) => (
             <Route
               key={feature.id}
               path={`/admin/${feature.id}`}
-              element={canManage ? <AdminPlaceholderPage title={feature.label} /> : <Navigate to="/mais" replace />}
+              element={canManage ? <AdminPlaceholderPage title={feature.label} /> : <Navigate to="/more" replace />}
             />
           ))}
-          <Route path="/instalar" element={<Navigate to="/admin/geral" replace />} />
-          <Route path="/sobre" element={<AppInfoPage />} />
-          <Route path="/configuracoes" element={<SettingsPage />} />
-          <Route path="/configuracoes/geral" element={<Navigate to="/admin/geral" replace />} />
-          <Route path="/configuracoes/:section" element={<Navigate to="/configuracoes" replace />} />
-          <Route path="/temas" element={<SongThemesPage />} />
-          <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
-          <Route path="/temas/:themeId" element={<SongThemePage />} />
-          <Route path="/categorias-temas" element={<CategoriesThemesPage />} />
-          <Route path="/temas-padrao" element={<StandardThemesPage />} />
-          <Route path="/temas-padrao/:themeId/adicionar" element={<StandardThemeAddPage />} />
-          <Route path="/temas-padrao/:themeId" element={<StandardThemePage />} />
+          <Route path="/install" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/communities" element={<CommunitiesPage />} />
+          <Route path="/about" element={<Navigate to="/about/community" replace />} />
+          <Route path="/about/community" element={<AppInfoPage />} />
+          <Route path="/about/cantavi" element={<CantaviAboutPage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+          <Route path="/settings/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/settings/:section" element={<Navigate to="/settings" replace />} />
+          <Route path="/themes" element={<SongThemesPage />} />
+          <Route path="/themes/:themeId/add" element={<SongThemeAddPage />} />
+          <Route path="/themes/:themeId" element={<SongThemePage />} />
+          <Route path="/category-themes" element={<CategoriesThemesPage />} />
+          <Route path="/standard-themes" element={<StandardThemesPage />} />
+          <Route path="/standard-themes/:themeId/add" element={<StandardThemeAddPage />} />
+          <Route path="/standard-themes/:themeId" element={<StandardThemePage />} />
+          <Route path="/inicio" element={<Navigate to="/start" replace />} />
+          <Route path="/mais" element={<Navigate to="/more" replace />} />
+          <Route path="/projecao" element={<Navigate to="/projection" replace />} />
+          <Route path="/compartilhamento" element={<Navigate to="/share" replace />} />
+          <Route path="/favoritos" element={<Navigate to="/favorites" replace />} />
+          <Route path="/previsualizacao" element={<Navigate to="/previews" replace />} />
+          <Route path="/versoes" element={<Navigate to="/versions" replace />} />
+          <Route path="/comunidades" element={<Navigate to="/communities" replace />} />
+          <Route path="/configuracoes/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/configuracoes/:section" element={<Navigate to="/settings" replace />} />
+          <Route path="/configuracoes" element={<Navigate to="/settings" replace />} />
+          <Route path="/sobre/comunidade" element={<Navigate to="/about/community" replace />} />
+          <Route path="/sobre/cantavi" element={<Navigate to="/about/cantavi" replace />} />
+          <Route path="/sobre" element={<Navigate to="/about/community" replace />} />
+          <Route path="/categorias-temas" element={<Navigate to="/category-themes" replace />} />
+          <Route path="/categorias/:type" element={<LegacyParam to={(params) => `/categories/${params.type}`} />} />
+          <Route path="/categorias" element={<Navigate to="/categories" replace />} />
+          <Route path="/temas-padrao/:themeId/adicionar" element={<LegacyParam to={(params) => `/standard-themes/${params.themeId}/add`} />} />
+          <Route path="/temas-padrao/:themeId" element={<LegacyParam to={(params) => `/standard-themes/${params.themeId}`} />} />
+          <Route path="/temas-padrao" element={<Navigate to="/standard-themes" replace />} />
+          <Route path="/temas/:themeId/adicionar" element={<LegacyParam to={(params) => `/themes/${params.themeId}/add`} />} />
+          <Route path="/temas/:themeId" element={<LegacyParam to={(params) => `/themes/${params.themeId}`} />} />
+          <Route path="/temas" element={<Navigate to="/themes" replace />} />
+          <Route path="/catalogo/:mode" element={<LegacyCatalog />} />
+          <Route path="/musicas/nova" element={<Navigate to="/songs/new" replace />} />
+          <Route path="/musicas/:id/editar" element={<LegacyParam to={(params) => `/songs/${params.id}/edit`} />} />
+          <Route path="/musicas/:id/info" element={<LegacyParam to={(params) => `/songs/${params.id}/info`} />} />
+          <Route path="/musicas/:id" element={<LegacyParam to={(params) => `/songs/${params.id}`} />} />
+          <Route path="/admin/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/admin/categorias" element={<Navigate to="/admin/categories" replace />} />
+          <Route path="/admin/temas" element={<Navigate to="/admin/themes" replace />} />
+          <Route path="/admin/versionamento" element={<Navigate to="/admin/versioning" replace />} />
+          <Route path="/admin/planos" element={<Navigate to="/admin/plans" replace />} />
+          <Route path="/admin/configuracoes" element={<Navigate to="/admin/settings" replace />} />
+          <Route path="/admin/cifrador/*" element={<Navigate to="/admin/chords" replace />} />
+          <Route path="/admin/cifrador" element={<Navigate to="/admin/chords" replace />} />
+          <Route path="/instalar" element={<Navigate to="/admin/general" replace />} />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route
-          path="/musicas/nova"
+          path="/songs/new"
           element={canManage ? <PhoneSongForm /> : <Navigate to="/" replace />}
         />
         <Route
-          path="/musicas/:id/editar"
+          path="/songs/:id/edit"
           element={canManage ? <PhoneSongForm /> : <Navigate to="/" replace />}
         />
-        <Route path="/musicas/:id/info" element={<SongInfoPage />} />
-        <Route path="/musicas/:id" element={<SongPage />} />
+        <Route path="/songs/:id/info" element={<SongInfoPage />} />
+        <Route path="/songs/:id" element={<SongPage />} />
       </Routes>
     </AppFrame>
   );
@@ -233,14 +285,14 @@ export default function App() {
 
 function ProjectionRoute() {
   const web = useWebApp();
-  if (!web) return <Navigate to="/mais" replace />;
+  if (!web) return <Navigate to="/more" replace />;
   return <ProjectionPage />;
 }
 
 function PhoneSongForm() {
   const preview = useMobileChrome();
   const { id } = useParams();
-  if (preview) return <Navigate to={id ? `/musicas/${id}` : "/"} replace />;
+  if (preview) return <Navigate to={id ? `/songs/${id}` : "/"} replace />;
   return <SongFormPage />;
 }
 
@@ -252,6 +304,18 @@ function AdminHome() {
 function ExperimentalCatalog() {
   const { visible, error } = useExperimentalHome();
   const { mode } = useParams();
-  if (!visible || !["letras", "vozes"].includes(mode)) return <Navigate to="/" replace />;
-  return <CatalogPage mode={mode} preferenceError={error} />;
+  const internal = mode === "lyrics" ? "letras" : mode === "voices" ? "vozes" : "";
+  if (!visible || !internal) return <Navigate to="/" replace />;
+  return <CatalogPage mode={internal} preferenceError={error} />;
+}
+
+function LegacyParam({ to }) {
+  const params = useParams();
+  return <Navigate to={to(params)} replace />;
+}
+
+function LegacyCatalog() {
+  const { mode } = useParams();
+  const next = mode === "letras" ? "lyrics" : mode === "vozes" ? "voices" : mode;
+  return <Navigate to={`/catalog/${next}`} replace />;
 }

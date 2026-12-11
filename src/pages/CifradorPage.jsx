@@ -5,12 +5,12 @@ const CIFRADOR_OPTIONS = [
   {
     id: "cifraclub",
     label: "Cifraclub para Cifras",
-    to: "/admin/cifrador/cifraclub",
+    to: "/admin/chords/cifraclub",
   },
   {
     id: "letramus",
     label: "Letramus para Cifras",
-    to: "/admin/cifrador/letramus",
+    to: "/admin/chords/letramus",
   },
 ];
 

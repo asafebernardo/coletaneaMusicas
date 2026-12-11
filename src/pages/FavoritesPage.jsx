@@ -42,7 +42,7 @@ export default function FavoritesPage() {
       <PageHeader
         title="Favoritos"
         subtitle="Músicas que você marcou como favoritas"
-        backTo="/mais"
+        backTo="/more"
         backLabel="Voltar para Mais+"
         actions={(
           <button
@@ -109,7 +109,7 @@ export default function FavoritesPage() {
           {favoriteSongs.map((song) => (
             <li key={song.id} className="flex min-w-0 items-stretch border-b border-line/80 px-2 last:border-b-0">
               <Link
-                to={`/musicas/${song.id}`}
+                to={`/songs/${song.id}`}
                 className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 hover:bg-paper"
               >
                 <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">

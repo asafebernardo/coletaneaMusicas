@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader.jsx";
+import { useI18n } from "@/lib/i18n.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 
 const ADMIN_OPTIONS = [
@@ -7,21 +8,21 @@ const ADMIN_OPTIONS = [
     id: "explorar-categorias",
     label: "Categorias",
     description: "Músicas por autor, álbum e ano",
-    to: "/categorias",
+    to: "/categories",
     icon: CollectionIcon,
   },
   {
     id: "temas",
     label: "Período de restrição",
     description: "Período e horário de restrição de músicas",
-    to: "/admin/temas",
+    to: "/admin/themes",
     icon: CalendarIcon,
   },
   {
     id: "categorias",
     label: "Cadastro de categorias",
     description: "Autores, álbuns e anos",
-    to: "/admin/categorias",
+    to: "/admin/categories",
     icon: SettingsIcon,
   },
   {
@@ -35,8 +36,22 @@ const ADMIN_OPTIONS = [
     id: "geral",
     label: "Geral",
     description: "Instalação, créditos, menu Versões e configurações do ADM",
-    to: "/admin/geral",
+    to: "/admin/general",
     icon: GeneralIcon,
+  },
+  {
+    id: "versionamento",
+    label: "Versionamento",
+    description: "Notas e publicação da comunidade aberta",
+    to: "/admin/versioning",
+    icon: VersionIcon,
+  },
+  {
+    id: "planos",
+    label: "Planos",
+    description: "Cadastro de planos",
+    to: "/admin/plans",
+    icon: PlansIcon,
   },
   {
     id: "importers",
@@ -67,9 +82,10 @@ const ADMIN_OPTIONS = [
 ];
 
 export default function AdminPage() {
+  const { t } = useI18n();
   return (
     <>
-      <PageHeader title="Admin" subtitle="Ferramentas temporárias de administração" backTo="/mais" backLabel="Voltar para Mais+" />
+      <PageHeader title="Admin" subtitle="Ferramentas temporárias de administração" backTo="/more" backLabel="Voltar para Mais+" />
 
       <ul>
         {ADMIN_OPTIONS.map((option) => {
@@ -87,11 +103,11 @@ export default function AdminPage() {
                 <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[0.9375rem] font-medium text-ink">
-                      {option.label}
+                      {t(option.label)}
                     </span>
                     {option.description ? (
                       <span className="mt-0.5 block truncate text-xs leading-snug text-ink-soft">
-                        {option.description}
+                        {t(option.description)}
                       </span>
                     ) : null}
                   </span>
@@ -163,6 +179,43 @@ function CalendarIcon() {
       <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
       <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
       <path d="M12 13.5v3M10.5 15h3" />
+    </svg>
+  );
+}
+
+function PlansIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M8 9h8M8 12.5h8M8 16h5" />
+    </svg>
+  );
+}
+
+function VersionIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M12 8v4l2.5 1.5" />
+      <path d="M4.5 12a7.5 7.5 0 1 0 1.8-4.9" />
+      <path d="M4 4.5V8h3.5" />
     </svg>
   );
 }

@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { Link } from "react-router-dom";
+import { useI18n } from "@/lib/i18n.js";
 import { useWebApp } from "@/lib/webLayout.js";
 
 export function useHeaderIconButtonClass() {
@@ -19,7 +20,11 @@ const PageHeader = forwardRef(function PageHeader(
   ref,
 ) {
   const web = useWebApp();
-  const showBack = Boolean(backTo) && !(web && (backTo === "/mais" || backTo === "/"));
+  const { t } = useI18n();
+  const titleText = t(title);
+  const subtitleText = subtitle ? t(subtitle) : "";
+  const backText = backLabel ? t(backLabel) : "";
+  const showBack = Boolean(backTo) && !(web && (backTo === "/more" || backTo === "/"));
 
   if (web) {
     return (
@@ -27,7 +32,7 @@ const PageHeader = forwardRef(function PageHeader(
         {showBack ? (
           <Link
             to={backTo}
-            aria-label={backLabel}
+            aria-label={backText}
             className="-ml-2 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-ink hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
           >
             <span aria-hidden className="text-xl leading-none">‹</span>
@@ -35,10 +40,10 @@ const PageHeader = forwardRef(function PageHeader(
         ) : null}
         <div className="min-w-0 flex-1">
           <h1 className="flex min-w-0 items-center gap-2 text-sm font-semibold leading-tight text-ink">
-            <span className="truncate">{title}</span>
+            <span className="truncate">{titleText}</span>
             {badge}
           </h1>
-          {subtitle ? <p className="truncate text-xs text-ink-soft">{subtitle}</p> : null}
+          {subtitleText ? <p className="truncate text-xs text-ink-soft">{subtitleText}</p> : null}
         </div>
         {actions}
       </header>
@@ -53,7 +58,7 @@ const PageHeader = forwardRef(function PageHeader(
       {backTo ? (
         <Link
           to={backTo}
-          aria-label={backLabel}
+          aria-label={backText}
           className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
         >
           <span aria-hidden className="text-xl leading-none">‹</span>
@@ -61,7 +66,7 @@ const PageHeader = forwardRef(function PageHeader(
       ) : null}
       <div className="flex min-w-0 flex-1 items-center gap-2">
         <h1 className="min-w-0 truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-          {title}
+          {titleText}
         </h1>
         {badge}
       </div>

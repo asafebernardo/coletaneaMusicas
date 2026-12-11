@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
+import { useI18n } from "@/lib/i18n.js";
 import { moreMenuItems } from "@/lib/appMenu.js";
-import { canManageSongs } from "@/lib/songs.js";
+import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 
 const itemClass =
@@ -8,11 +9,13 @@ const itemClass =
 
 export default function WebSidebar() {
   const { pathname } = useLocation();
-  const canManage = canManageSongs();
+  const { t } = useI18n();
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
-  const more = moreMenuItems({ canManage, showAll: true });
+  const more = moreMenuItems({ showAll: true });
+  const community = useActiveCommunity();
+  const shellName = isBuiltInCommunity(community) ? "Cantavi" : community.nome;
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
   return (
@@ -27,39 +30,32 @@ export default function WebSidebar() {
           className="h-10 w-10 rounded-xl border border-line bg-white object-cover"
         />
         <span className="min-w-0">
-          <span className="block truncate text-sm font-semibold text-ink">Coletânea de Louvor</span>
-          <span className="block text-xs text-ink-soft">Versão web</span>
+          <span className="block truncate text-sm font-semibold text-ink">{shellName}</span>
+          <span className="block text-xs text-ink-soft">{t("Versão web")}</span>
         </span>
       </Link>
 
-      <nav aria-label="Navegação principal" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
+      <nav aria-label={t("Navegação principal")} className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4">
         <div className="space-y-1">
           <SidebarLink
             to="/"
-            label="Louvor"
-            active={pathname === "/" || pathname.startsWith("/musicas") || pathname.startsWith("/catalogo")}
+            label={t("Músicas")}
+            active={pathname === "/" || pathname.startsWith("/songs") || pathname.startsWith("/catalog")}
             activeColor={activeColor}
             icon={<PraiseIcon />}
-          />
-          <SidebarLink
-            to="/previsualizacao"
-            label="Playlists"
-            active={pathname === "/previsualizacao"}
-            activeColor={activeColor}
-            icon={<PlaylistIcon />}
           />
         </div>
 
         <div>
           <p className="px-3 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-soft">
-            Mais
+            {t("Mais")}
           </p>
           <div className="space-y-1">
             {more.map((option) => (
               <SidebarLink
                 key={option.id}
                 to={option.to}
-                label={option.label}
+                label={t(option.label)}
                 active={pathname === option.to || pathname.startsWith(`${option.to}/`)}
                 activeColor={activeColor}
                 icon={<MoreItemIcon id={option.id} />}
@@ -87,14 +83,28 @@ function SidebarLink({ to, label, active, activeColor, icon }) {
 }
 
 function MoreItemIcon({ id }) {
+  if (id === "playlists") return <PlaylistIcon />;
+  if (id === "comunidades") return <CommunityIcon />;
   if (id === "admin") return <AdminIcon />;
   if (id === "projecao") return <ProjectionIcon />;
   if (id === "configuracoes") return <SettingsIcon />;
   if (id === "favoritos") return <StarIcon />;
-  if (id === "informacoes") return <InfoIcon />;
+  if (id === "informacoes" || id === "sobre-cantavi") return <InfoIcon />;
+  if (id === "sobre-comunidade") return <CommunityIcon />;
   if (id === "categorias-temas") return <CollectionIcon />;
   if (id === "versoes") return <VersionIcon />;
   return <CollectionIcon />;
+}
+
+function CommunityIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+      <circle cx="9" cy="7" r="3" />
+      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  );
 }
 
 function ProjectionIcon() {

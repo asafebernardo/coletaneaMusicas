@@ -1,5 +1,18 @@
 import { canManageSongs, withNumbers } from "@/lib/songs.js";
 import { createCatalogStore } from "@/lib/catalogStore.js";
+import {
+  getActiveCommunity,
+  isCommunityReady,
+  readCommunitySongs,
+} from "@/lib/communities.js";
+import {
+  applyCommunityRelease,
+  communityAudioEnabled,
+  readAppliedCommunitySongs,
+  readCommunityRelease,
+  readEditableSongs,
+  stageCommunityEdit,
+} from "@/lib/communityVersions.js";
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
@@ -13,6 +26,11 @@ const basePrefix = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
 export function getAudioUrl(audioArquivo) {
   const safe = String(audioArquivo ?? "").trim();
   if (!safe) return "";
+  try {
+    if (!communityAudioEnabled(getActiveCommunity().id)) return "";
+  } catch {
+    /* sem armazenamento, a prévia continua disponível */
+  }
   return `${basePrefix}/data/audios/${encodeURIComponent(safe)}`;
 }
 
@@ -35,6 +53,7 @@ async function readStaticCatalog() {
 }
 
 async function readCachedCatalog() {
+  if (getActiveCommunity().origem === "local") return null;
   if (canManageSongs() || !("caches" in window)) return null;
   const url = new URL(`${basePrefix}/data/songs.json`, window.location.origin).href;
   const response = await caches.match(url, { ignoreVary: true });
@@ -55,8 +74,21 @@ const catalogStore = createCatalogStore({
 });
 
 export function initSongCatalog() {
+  const active = getActiveCommunity();
+  const release = readCommunityRelease(active.id);
+  if (release.pendente && release.atualizacao === "automatica") {
+    try {
+      applyCommunityRelease(active.id);
+    } catch (error) {
+      console.error("Falha ao aplicar a versão da comunidade:", error);
+    }
+  }
   catalogStore.ensureLoaded();
   window.addEventListener("online", catalogStore.refresh);
+}
+
+export function reloadSongCatalog() {
+  return catalogStore.refresh();
 }
 
 export function useSongCatalog() {
@@ -109,10 +141,71 @@ async function getStaticSong(id) {
   return found;
 }
 
-export async function listSongs() {
-  if (!canManageSongs()) {
-    return readStaticCatalog();
+export function applySongCatalog(songs) {
+  catalogStore.replaceSongs(songs);
+}
+
+export async function loadCommunitySource(community, { signal, onBytes } = {}) {
+  if (community?.origem !== "catalogo") {
+    onBytes?.(1);
+    return readCommunitySongs(community?.id);
   }
+  if (canManageSongs()) {
+    try {
+      onBytes?.(0.08);
+      const songs = await request("/api/songs", { signal });
+      onBytes?.(1);
+      return songs;
+    } catch (error) {
+      if (error?.name === "AbortError") throw error;
+    }
+  }
+  return fetchStaticCatalog(signal, onBytes);
+}
+
+async function fetchStaticCatalog(signal, onBytes) {
+  const response = await fetch(`${basePrefix}/data/songs.json`, { signal });
+  if (!response.ok) throw new Error("erro_interno");
+  if (!response.body) {
+    const data = await response.json();
+    if (!Array.isArray(data)) throw new Error("erro_interno");
+    onBytes?.(1);
+    return data;
+  }
+  const total = Number(response.headers.get("content-length")) || 0;
+  const reader = response.body.getReader();
+  const chunks = [];
+  let received = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    received += value.byteLength;
+    onBytes?.(total > 0 ? Math.min(1, received / total) : 0.5);
+  }
+  onBytes?.(1);
+  const bytes = new Uint8Array(received);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  const data = JSON.parse(new TextDecoder().decode(bytes));
+  if (!Array.isArray(data)) throw new Error("erro_interno");
+  return data;
+}
+
+function localCatalogSongs() {
+  const active = getActiveCommunity();
+  if (!isCommunityReady(active.id)) throw new Error("comunidade_nao_baixada");
+  return readCommunitySongs(active.id);
+}
+
+async function sourceSongs(active) {
+  const applied = readAppliedCommunitySongs(active.id);
+  if (applied) return applied;
+  if (active.origem === "local") return localCatalogSongs();
+  if (!canManageSongs()) return readStaticCatalog();
   try {
     return await request("/api/songs");
   } catch {
@@ -120,7 +213,37 @@ export async function listSongs() {
   }
 }
 
+async function songsForEdit(active) {
+  const editable = readEditableSongs(active.id);
+  if (editable) return editable;
+  if (active.origem === "local") return localCatalogSongs();
+  if (!canManageSongs()) return readStaticCatalog();
+  try {
+    return await request("/api/songs");
+  } catch {
+    return readStaticCatalog();
+  }
+}
+
+function hasMedia(song) {
+  return Boolean(song?.audioDataUrl || song?.capaDataUrl || song?.removeAudio || song?.removeCapa);
+}
+
+export async function listSongs() {
+  return sourceSongs(getActiveCommunity());
+}
+
 export async function getSong(id) {
+  if (getActiveCommunity().origem === "local") {
+    const songs = withNumbers(localCatalogSongs());
+    const song = songs.find((item) => Number(item.id) === Number(id));
+    if (!song) {
+      const notFound = new Error("nao_encontrada");
+      notFound.status = 404;
+      throw notFound;
+    }
+    return song;
+  }
   const cached = catalogStore.getSnapshot();
   if (cached.status === "ready") {
     const song = cached.songs.find((item) => Number(item.id) === Number(id));
@@ -140,12 +263,20 @@ export async function getSong(id) {
 }
 
 export async function createSong(song) {
-  const created = await request("/api/songs", {
-    method: "POST",
-    body: JSON.stringify(song),
+  const active = getActiveCommunity();
+  const fallback = await songsForEdit(active);
+  let payload = song;
+  if (active.origem !== "local" && hasMedia(song)) {
+    payload = await request("/api/songs", {
+      method: "POST",
+      body: JSON.stringify(song),
+    });
+  }
+  return stageCommunityEdit(active.id, {
+    fallbackSongs: fallback,
+    tipo: "criada",
+    song: payload,
   });
-  catalogStore.updateSongs((songs) => [...songs, created]);
-  return created;
 }
 
 export function listCategories() {
@@ -161,21 +292,32 @@ export async function createCategory(category) {
 }
 
 export async function updateSong(id, song) {
-  const updated = await request(`/api/songs/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(song),
+  const active = getActiveCommunity();
+  const fallback = await songsForEdit(active);
+  let payload = { ...song, id: Number(id) };
+  if (active.origem !== "local" && hasMedia(song)) {
+    payload = await request(`/api/songs/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(song),
+    });
+  }
+  return stageCommunityEdit(active.id, {
+    fallbackSongs: fallback,
+    tipo: "alterada",
+    song: { ...payload, id: Number(id) },
   });
-  catalogStore.updateSongs((songs) => [
-    ...songs.filter((item) => Number(item.id) !== Number(id)),
-    updated,
-  ]);
-  return updated;
 }
 
 export async function deleteSong(id) {
-  const result = await request(`/api/songs/${id}`, { method: "DELETE" });
-  catalogStore.updateSongs((songs) => songs.filter((item) => Number(item.id) !== Number(id)));
-  return result;
+  const active = getActiveCommunity();
+  const fallback = await songsForEdit(active);
+  const current = fallback.find((item) => Number(item.id) === Number(id));
+  stageCommunityEdit(active.id, {
+    fallbackSongs: fallback,
+    tipo: "removida",
+    song: current || { id: Number(id), titulo: "" },
+  });
+  return null;
 }
 
 export function messageForSongError(error) {
@@ -192,6 +334,14 @@ export function messageForSongError(error) {
       return "Arquivo de capa inválido.";
     case "nao_encontrada":
       return "Não encontrado.";
+    case "midia_comunidade":
+      return "Nesta comunidade, salve a letra e a cifra. Áudio e capa ficam na coletânea principal.";
+    case "comunidade_nao_baixada":
+      return "Abra a comunidade depois que as músicas, letras e cifras terminarem de baixar.";
+    case "comunidade_cheia":
+      return "Não há espaço neste dispositivo para salvar a comunidade.";
+    case "versao_cheia":
+      return "Não há espaço neste dispositivo para guardar a alteração da comunidade.";
     default:
       return "Não foi possível concluir esta ação.";
   }

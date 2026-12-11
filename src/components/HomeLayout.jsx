@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { useI18n } from "@/lib/i18n.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
 
@@ -9,26 +10,30 @@ const barOn = "text-pine";
 const barOff = "text-ink-soft hover:text-ink";
 
 const MORE_PATHS = new Set([
-  "/mais",
-  "/projecao",
-  "/categorias",
-  "/compartilhamento",
-  "/favoritos",
-  "/sobre",
-  "/versoes",
-  "/configuracoes",
-  "/temas",
-  "/categorias-temas",
-  "/temas-padrao",
+  "/more",
+  "/projection",
+  "/categories",
+  "/share",
+  "/favorites",
+  "/previews",
+  "/about",
+  "/about/cantavi",
+  "/about/community",
+  "/communities",
+  "/versions",
+  "/settings",
+  "/themes",
+  "/category-themes",
+  "/standard-themes",
   "/admin",
   "/admin/previews",
-  "/admin/configuracoes",
-  "/inicio",
+  "/admin/settings",
+  "/start",
 ]);
 
 function pageRank(pathname) {
   if (pathname === "/") return 0;
-  if (pathname === "/mais") return 1;
+  if (pathname === "/more") return 1;
   return 1 + pathname.split("/").filter(Boolean).length;
 }
 
@@ -46,14 +51,15 @@ export default function HomeLayout() {
   useEffect(() => {
     previousRank.current = rank;
   }, [rank]);
+  const { t } = useI18n();
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
   const web = useIsWebLayout() && !useMobileChrome();
-  const isPlaylistActive = pathname === "/previsualizacao";
   const isMoreActive = MORE_PATHS.has(pathname) ||
-    pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/") ||
-    pathname.startsWith("/admin/") || pathname.startsWith("/categorias/");
+    pathname.startsWith("/themes/") || pathname.startsWith("/settings/") ||
+    pathname.startsWith("/admin/") || pathname.startsWith("/categories/") ||
+    pathname.startsWith("/about");
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
@@ -64,37 +70,28 @@ export default function HomeLayout() {
       </div>
       {web ? null : (
         <nav
-          aria-label="Navegação principal"
+          aria-label={t("Navegação principal")}
           data-accent={accent}
-          className="grid shrink-0 grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+          className="grid shrink-0 grid-cols-2 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <NavLink
             to="/"
             end
             className={({ isActive }) => `${barItem} ${isActive ? barOn : barOff}`}
             style={({ isActive }) => (isActive ? { color: activeColor } : undefined)}
-            aria-label="Louvor"
+            aria-label={t("Músicas")}
           >
             <PraiseIcon />
-            Louvor
+            {t("Músicas")}
           </NavLink>
           <NavLink
-            to="/previsualizacao"
-            className={() => `${barItem} ${isPlaylistActive ? barOn : barOff}`}
-            style={() => (isPlaylistActive ? { color: activeColor } : undefined)}
-            aria-label="Playlists"
-          >
-            <PlaylistIcon />
-            Playlists
-          </NavLink>
-          <NavLink
-            to="/mais"
+            to="/more"
             className={() => `${barItem} ${isMoreActive ? barOn : barOff}`}
             style={() => (isMoreActive ? { color: activeColor } : undefined)}
-            aria-label="Mais+"
+            aria-label={t("Mais+")}
           >
             <MoreIcon />
-            Mais+
+            {t("Mais+")}
           </NavLink>
         </nav>
       )}
@@ -138,24 +135,6 @@ function MoreIcon() {
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
       <path d="M17.5 14v7" />
       <path d="M14 17.5h7" />
-    </svg>
-  );
-}
-
-function PlaylistIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 6h9M4 11h7M4 16h6" />
-      <path d="m16 13 5 3-5 3z" />
     </svg>
   );
 }

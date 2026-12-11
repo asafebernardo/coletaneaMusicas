@@ -15,7 +15,7 @@ export default function SongCategoriesPage() {
   const { songs, status, error } = useSongCatalog();
   const groups = selectedType ? categoryGroups(songs, selectedType.id) : [];
   const selected = key !== null ? groups.find((group) => group.key === key) : null;
-  const back = key !== null ? `/categorias/${type}` : selectedType ? "/categorias" : "/admin";
+  const back = key !== null ? `/categories/${type}` : selectedType ? "/categories" : "/admin";
   const title = key !== null ? selected?.label || "Categoria" : selectedType?.label || "Categorias";
 
   return (
@@ -30,7 +30,7 @@ export default function SongCategoriesPage() {
         <ul>
           {CATEGORY_TYPES.map((item) => (
             <li key={item.id}>
-              <Link to={`/categorias/${item.id}`} className={rowClass}>
+              <Link to={`/categories/${item.id}`} className={rowClass}>
                 <span className="flex min-w-0 flex-1 items-center gap-3">
                   <span className="flex w-[3ch] shrink-0 items-center justify-center text-pine">
                     <CategoryIcon type={item.id} />
@@ -56,7 +56,7 @@ export default function SongCategoriesPage() {
           <ul>
             {selected.songs.map((song) => (
               <li key={song.id}>
-                <Link to={`/musicas/${song.id}`} state={{ categoryReturn: location.pathname + location.search }} className={rowClass}>
+                <Link to={`/songs/${song.id}`} state={{ categoryReturn: location.pathname + location.search }} className={rowClass}>
                   <span className="w-[3ch] shrink-0 text-right text-[0.9375rem] font-medium tabular-nums">{String(song.numero).padStart(3, "0")}</span>
                   <span aria-hidden className="self-stretch w-px bg-ink-soft/35" />
                   <MarqueeText text={song.titulo} className="min-w-0 flex-1 text-[0.9375rem] font-medium" />
@@ -71,7 +71,7 @@ export default function SongCategoriesPage() {
         <ul>
           {groups.map((group) => (
             <li key={group.key}>
-              <Link to={`/categorias/${type}?${new URLSearchParams({ grupo: group.key })}`} className={rowClass}>
+              <Link to={`/categories/${type}?${new URLSearchParams({ grupo: group.key })}`} className={rowClass}>
                 <span className="min-w-0">
                   <span className="block truncate text-[0.9375rem] font-medium">{group.label}</span>
                   <span className="block truncate text-xs text-ink-soft">

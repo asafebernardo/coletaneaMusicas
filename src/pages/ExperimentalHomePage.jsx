@@ -1,27 +1,29 @@
 import { Link } from "react-router-dom";
 import { APP_DESCRIPTION } from "@/data/appDescription.js";
+import { useI18n } from "@/lib/i18n.js";
 import { useIsWebLayout } from "@/lib/webLayout.js";
 
 const options = [
-  { id: "letras", label: "Letras", description: "Consulte as letras dos louvores.", to: "/catalogo/letras" },
-  { id: "vozes", label: "Vozes", description: "Encontre músicas com arranjos de vozes.", to: "/catalogo/vozes" },
-  { id: "cifras", label: "Cifras", description: "Consulte cifras dos louvores.", unavailable: "Em breve" },
-  { id: "playlists", label: "Playlists", description: "Ouça as músicas e suas melodias.", to: "/previsualizacao" },
+  { id: "letras", label: "Letras", description: "Consulte as letras das músicas.", to: "/catalog/lyrics" },
+  { id: "vozes", label: "Vozes", description: "Encontre músicas com arranjos de vozes.", to: "/catalog/voices" },
+  { id: "cifras", label: "Cifras", description: "Consulte as cifras das músicas.", unavailable: "Em breve" },
+  { id: "playlists", label: "Playlists", description: "Ouça as músicas e suas melodias.", to: "/previews" },
 ];
 
 export default function ExperimentalHomePage() {
+  const { t } = useI18n();
   const web = useIsWebLayout();
   return (
     <main className="px-4 pb-6 pt-5">
       <div className="text-center">
         <img
           src={`${import.meta.env.BASE_URL || "/"}logo.jpeg`}
-          alt="Logo Coletânea de Louvor"
+          alt="Logo Cantavi"
           className="mx-auto h-20 w-20 rounded-2xl border border-line bg-white object-cover shadow-sm"
         />
-        <h1 className="mt-3 text-lg font-semibold text-ink">{APP_DESCRIPTION.titulo}</h1>
-        <p className="mt-1 text-xs text-ink-soft">Versão {APP_DESCRIPTION.versao}</p>
-        <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{APP_DESCRIPTION.introducao}</p>
+        <h1 className="mt-3 text-lg font-semibold text-ink">Cantavi</h1>
+        <p className="mt-1 text-xs text-ink-soft">{t("Versão {versao}", { versao: APP_DESCRIPTION.versao })}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm text-ink-soft">{t("Letras, cifras e áudio para bandas e músicos.")}</p>
       </div>
       <nav aria-label="Acessos da home" className={`mt-5 grid gap-3 ${web ? "grid-cols-4" : "grid-cols-2"}`}>
         {options.map((option) => {
@@ -29,9 +31,9 @@ export default function ExperimentalHomePage() {
           const content = (
             <>
               <HomeIcon id={option.id} />
-              <span className="mt-2 block text-sm font-semibold">{option.label}</span>
-              <span className="mt-1 block text-xs text-ink-soft">{option.description}</span>
-              {unavailable ? <span className="mt-2 block text-xs font-medium text-ink-soft">{unavailable}</span> : null}
+              <span className="mt-2 block text-sm font-semibold">{t(option.label)}</span>
+              <span className="mt-1 block text-xs text-ink-soft">{t(option.description)}</span>
+              {unavailable ? <span className="mt-2 block text-xs font-medium text-ink-soft">{t(unavailable)}</span> : null}
             </>
           );
           const className = "min-h-32 rounded-2xl border border-line bg-paper p-4 text-left text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine";

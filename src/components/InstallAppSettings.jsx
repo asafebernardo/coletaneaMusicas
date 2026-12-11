@@ -1,12 +1,14 @@
 import { Link } from "react-router-dom";
+import { useI18n } from "@/lib/i18n.js";
 import { useInstallApp } from "@/lib/pwa.js";
 import { useIsWebLayout } from "@/lib/webLayout.js";
 
 export function InstallHelp({ isMobile, compact = false }) {
+  const { t } = useI18n();
   return (
     <div className={compact ? "px-1 text-xs leading-relaxed text-ink" : "text-xs leading-relaxed text-ink"}>
       <p className="font-semibold text-ink">
-        {isMobile ? "Como instalar neste navegador:" : "Como instalar neste computador:"}
+        {isMobile ? t("Como instalar neste navegador:") : t("Como instalar neste computador:")}
       </p>
       <ol className={`list-decimal space-y-0.5 pl-4 text-ink-soft ${compact ? "" : "space-y-1"}`}>
         {isMobile ? (
@@ -27,7 +29,7 @@ export function InstallHelp({ isMobile, compact = false }) {
               menu (<strong className="text-ink">⋮</strong>).
             </li>
             <li>
-              Escolha <strong className="text-ink">Instalar Coletânea de Louvor</strong>.
+              {t("Escolha")} <strong className="text-ink">{t("Instalar Cantavi")}</strong>.
             </li>
           </>
         )}
@@ -95,7 +97,7 @@ export default function InstallAppSettings() {
               </p>
             </div>
             <Link
-              to="/inicio"
+              to="/start"
               className="inline-flex h-9 shrink-0 items-center rounded-full bg-pine px-4 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
             >
               Escolher

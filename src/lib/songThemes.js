@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { COMMUNITY_EVENT, communityStorageKey } from "./communities.js";
 
 const SONG_THEMES_KEY = "coletanea-song-themes";
 const SONG_THEMES_EVENT = "coletanea-song-themes-changed";
@@ -15,7 +16,7 @@ function createThemeId() {
 
 export function readSongThemes() {
   try {
-    const stored = localStorage.getItem(SONG_THEMES_KEY);
+    const stored = localStorage.getItem(communityStorageKey(SONG_THEMES_KEY));
     if (stored == null) return [];
     const parsed = JSON.parse(stored);
     if (!Array.isArray(parsed)) throw new Error("theme_storage_invalid");
@@ -49,7 +50,7 @@ function updateSongThemes(update) {
   if (next === current) return current;
 
   try {
-    localStorage.setItem(SONG_THEMES_KEY, JSON.stringify(next));
+    localStorage.setItem(communityStorageKey(SONG_THEMES_KEY), JSON.stringify(next));
   } catch {
     throw new Error("theme_storage_write");
   }
@@ -174,9 +175,11 @@ export function useSongThemes() {
   useEffect(() => {
     refresh();
     window.addEventListener(SONG_THEMES_EVENT, refresh);
+    window.addEventListener(COMMUNITY_EVENT, refresh);
     window.addEventListener("storage", refresh);
     return () => {
       window.removeEventListener(SONG_THEMES_EVENT, refresh);
+      window.removeEventListener(COMMUNITY_EVENT, refresh);
       window.removeEventListener("storage", refresh);
     };
   }, [refresh]);

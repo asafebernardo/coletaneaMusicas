@@ -1,22 +1,26 @@
 /**
- * Dados e textos exibidos na página "Informações" (acessada pelo menu Mais+).
+ * Textos de apresentação.
  *
- * Estrutura:
- * - titulo: Nome principal do aplicativo exibido abaixo da logo.
- * - versao: Versão atual do aplicativo (vem de releases.js).
- * - subtitulo: Título do card principal de apresentação.
- * - boasVindas: Saudação inicial em destaque.
- * - introducao: Parágrafo de apresentação do propósito do aplicativo.
- * - versiculo: Citação bíblica estilizada em destaque (texto + referência).
- * - mensagem: Parágrafos sobre o propósito ministerial e teocêntrico do louvor.
- * - direitosAutorais: Nota de reconhecimento e respeito aos direitos autorais.
+ * APP_DESCRIPTION é o Sobre da comunidade Coletânea de Louvor (id padrao).
+ * CANTAVI_ABOUT é o Sobre do aplicativo Cantavi.
+ * A versão numérica vem de releases.js e aparece no Sobre do Cantavi.
  */
 import { APP_VERSION } from "./releases.js";
+
+export const CANTAVI_ABOUT = {
+  titulo: "Cantavi",
+  versao: APP_VERSION,
+  subtitulo: "O aplicativo",
+  aplicativo:
+    "Cantavi é o aplicativo da coletânea. Ele reúne o site, a versão para computador e, no futuro, o aplicativo para celular.",
+  comunidades:
+    "Cada comunidade tem o próprio hinário, com letras, cifras e vozes.",
+};
 
 export const APP_DESCRIPTION = {
   titulo: "Coletânea de Louvor",
   versao: APP_VERSION,
-  subtitulo: "Sobre o aplicativo",
+  subtitulo: "Sobre a comunidade",
   boasVindas: "Seja muito bem-vindo(a)!",
   introducao:
     "Este aplicativo foi criado com carinho para auxiliar na consulta de cifras e letras de louvores cristãos.",

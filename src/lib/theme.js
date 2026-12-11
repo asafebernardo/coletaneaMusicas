@@ -30,12 +30,12 @@ export const ACCENT_OPTIONS = [
   {
     id: "azul",
     label: "Azul",
-    swatch: "#1e4476",
-    darkSwatch: "#3b76c4",
-    pine: "30 68 118",
-    pineDark: "21 50 89",
-    darkPine: "59 118 196",
-    darkPineDark: "42 91 158",
+    swatch: "#2563eb",
+    darkSwatch: "#2563eb",
+    pine: "37 99 235",
+    pineDark: "29 78 216",
+    darkPine: "37 99 235",
+    darkPineDark: "29 78 216",
   },
   {
     id: "laranja",

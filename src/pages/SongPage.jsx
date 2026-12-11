@@ -6,7 +6,10 @@ import Lyrics from "@/components/Lyrics.jsx";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import SongPreview, { SongPreviewToggle } from "@/components/SongPreview.jsx";
 import SongProjection from "@/components/SongProjection.jsx";
-import SongScroll from "@/components/SongScroll.jsx";
+import ThemeBackground from "@/components/ThemeBackground.jsx";
+import { useActiveVisualTheme } from "@/lib/appThemes.js";
+import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
+import { useI18n } from "@/lib/i18n.js";
 import TransposeBar from "@/components/TransposeBar.jsx";
 import {
   detectSongKey,
@@ -30,13 +33,16 @@ import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { songHasVoices } from "@/lib/voices.js";
 
 export default function SongPage({ songId, projectionStage = false }) {
+  const { t } = useI18n();
+  const community = useActiveCommunity();
+  const shellSubtitle = isBuiltInCommunity(community) ? t("Repertório") : community.nome;
   const { id: routeId } = useParams();
   const id = songId != null ? String(songId) : routeId;
   const location = useLocation();
   const navigate = useNavigate();
   const returnPath = location.state?.categoryReturn;
   const categoryReturn = typeof returnPath === "string" &&
-    (returnPath.startsWith("/categorias/") || ["/catalogo/letras", "/catalogo/vozes"].includes(returnPath))
+    (returnPath.startsWith("/categories/") || ["/catalog/lyrics", "/catalog/voices"].includes(returnPath))
     ? returnPath : "/";
   const requestedView = ["letra", "vozes"].includes(location.state?.viewMode) ? location.state.viewMode : null;
   const numericId = Number(id);
@@ -52,6 +58,7 @@ export default function SongPage({ songId, projectionStage = false }) {
   const [selectedKey, setSelectedKey] = useState("");
   const [leaving, setLeaving] = useState(false);
   const [songMenuOpen, setSongMenuOpen] = useState(false);
+  const visualTheme = useActiveVisualTheme();
   const presentRef = useRef(null);
   const songMenuRef = useRef(null);
   const { songs } = useSongCatalog();
@@ -170,9 +177,11 @@ export default function SongPage({ songId, projectionStage = false }) {
     <div
       className={`${leaving ? "song-leave" : "song-enter"} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}
     >
-      <header className={projectionStage
+      <header
+        style={!projectionStage && visualTheme ? { backgroundColor: visualTheme.headerBgColor, borderColor: visualTheme.headerBgColor } : undefined}
+        className={projectionStage
         ? "relative z-20 flex shrink-0 items-center gap-3 border-b border-line bg-paper pl-2 pr-3"
-        : "relative z-20 flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11"}>
+        : "relative z-20 flex min-h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:min-h-11"}>
         <div className={`flex min-w-0 flex-1 items-center gap-1 ${projectionStage ? "py-2" : "w-full"}`}>
           <Link
             to={categoryReturn}
@@ -183,7 +192,7 @@ export default function SongPage({ songId, projectionStage = false }) {
                 ? "text-ink hover:bg-card focus-visible:ring-pine"
                 : "text-white/85 hover:bg-white/15 hover:text-white focus-visible:ring-white"
             }`}
-            aria-label="Voltar à lista"
+            aria-label={t("Voltar à lista")}
           >
             <span aria-hidden className="text-xl leading-none">
               ‹
@@ -210,8 +219,10 @@ export default function SongPage({ songId, projectionStage = false }) {
                 {String(song.numero).padStart(3, "0")}
               </p>
             ) : (
-              <p className={`text-sm font-medium ${projectionStage ? "text-ink" : "text-white"}`}>Cantavi</p>
-              <p className={`text-xs ${projectionStage ? "text-ink/70" : "text-white/70"}`}>Coletânea de Louvor</p>
+              <div className="min-w-0">
+                <p className={`truncate text-sm font-medium leading-tight ${projectionStage ? "text-ink" : "text-white"}`}>Cantavi</p>
+                <p className={`truncate text-[0.6875rem] leading-tight ${projectionStage ? "text-ink/70" : "text-white/80"}`}>{shellSubtitle}</p>
+              </div>
             )}
           </div>
           {projectionStage && song && !songBlocked ? (
@@ -238,7 +249,7 @@ export default function SongPage({ songId, projectionStage = false }) {
               <button
                 type="button"
                 className={headerIcon}
-                aria-label="Mais opções"
+                aria-label={t("Mais opções")}
                 aria-expanded={songMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setSongMenuOpen((current) => !current)}
@@ -249,45 +260,45 @@ export default function SongPage({ songId, projectionStage = false }) {
                 <div role="menu" className="menu-pop absolute right-0 top-full z-30 mt-1 w-52 rounded-2xl border border-line bg-card p-1.5 text-ink shadow-lg">
                   {originalAuthor ? (
                     <Link
-                      to={`/musicas/${song.id}/info`}
+                      to={`/songs/${song.id}/info`}
                       state={{ categoryReturn, viewMode: requestedView }}
                       role="menuitem"
                       className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                      aria-label="Dados da música"
+                      aria-label={t("Dados da música")}
                       onClick={() => setSongMenuOpen(false)}
                     >
                       <InfoIcon />
-                      Dados da música
+                      {t("Dados da música")}
                     </Link>
                   ) : null}
                   <button
                     type="button"
                     role="menuitem"
                     className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Aumentar letra"
+                    aria-label={t("Aumentar letra")}
                     disabled={fontSize >= fontLimits.max}
                     onClick={() => changeFont(2)}
                   >
                     <FontLargerIcon />
-                    Aumentar letra
+                    {t("Aumentar letra")}
                   </button>
                   <button
                     type="button"
                     role="menuitem"
                     className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label="Diminuir letra"
+                    aria-label={t("Diminuir letra")}
                     disabled={fontSize <= fontLimits.min}
                     onClick={() => changeFont(-2)}
                   >
                     <FontSmallerIcon />
-                    Diminuir letra
+                    {t("Diminuir letra")}
                   </button>
                   <button
                     type="button"
                     role="menuitem"
                     className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${activeVoices ? "text-pine" : ""}`}
                     aria-pressed={activeVoices}
-                    aria-label={hasVoices ? "Alternar letra e vozes" : "Vozes indisponíveis"}
+                    aria-label={hasVoices ? t("Alternar letra e vozes") : t("Vozes indisponíveis")}
                     disabled={!hasVoices || lockLyricsToVoices}
                     onClick={() => {
                       setShowChords(false);
@@ -297,11 +308,11 @@ export default function SongPage({ songId, projectionStage = false }) {
                     }}
                   >
                     <VoicesIcon />
-                    {hasVoices ? "Vozes" : "Vozes indisponíveis"}
+                    {hasVoices ? t("Vozes") : t("Vozes indisponíveis")}
                   </button>
                   {canManage ? serviceWindow.themes.map((theme) => {
                     const included = theme.songIds.includes(Number(song.id));
-                    const action = included ? "Remover do tema" : "Adicionar ao tema";
+                    const action = included ? t("Remover do tema") : t("Adicionar ao tema");
                     const schedule = serviceThemeSchedule(theme);
                     return (
                       <button
@@ -356,7 +367,7 @@ export default function SongPage({ songId, projectionStage = false }) {
           />
         </div>
       ) : (
-      <SongScroll>
+      <ThemeBackground>
         {status === "loading" ? (
           <div className="space-y-3 p-5" aria-hidden>
             <div className="h-4 w-2/3 animate-pulse rounded bg-paper" />
@@ -364,18 +375,18 @@ export default function SongPage({ songId, projectionStage = false }) {
           </div>
         ) : status === "missing" ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-base font-medium">Música não encontrada</p>
+            <p className="text-base font-medium">{t("Música não encontrada")}</p>
             <Link to="/" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
-              Voltar à lista
+              {t("Voltar à lista")}
             </Link>
           </div>
         ) : status === "error" ? (
-          <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
+          <p className="px-4 py-10 text-center text-sm text-ink-soft">{t(error)}</p>
         ) : songBlocked ? (
           <div className="px-6 py-16 text-center">
-            <p className="text-base font-medium">Música indisponível neste horário</p>
+            <p className="text-base font-medium">{t("Música indisponível neste horário")}</p>
             <p className="mx-auto mt-2 max-w-xs text-sm text-ink-soft">
-              Ela volta a aparecer quando o tema terminar.
+              {t("Ela volta a aparecer quando o tema terminar.")}
             </p>
           </div>
         ) : (
@@ -410,7 +421,7 @@ export default function SongPage({ songId, projectionStage = false }) {
         {isCurrentSong && playbackError ? (
           <p role="alert" className="px-4 pb-4 text-sm text-danger">{playbackError}</p>
         ) : null}
-      </SongScroll>
+      </ThemeBackground>
       )}
 
       {projectionStage ? null : <div className="relative shrink-0">

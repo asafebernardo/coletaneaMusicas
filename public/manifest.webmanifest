@@ -1,7 +1,7 @@
 {
   "name": "Cantavi",
-  "short_name": "Cantavi","
-  "description": "Coletânea de músicas cristãs para usar no navegador ou instalar no computador e no celular.",
+  "short_name": "Cantavi",
+  "description": "Repertório de músicas para bandas e músicos, no navegador ou instalado no computador e no celular.",
   "lang": "pt-BR",
   "start_url": "./?pwa=1",
   "scope": "./",

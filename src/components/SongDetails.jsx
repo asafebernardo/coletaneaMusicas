@@ -1,3 +1,4 @@
+import { getAudioUrl } from "@/api/songs.js";
 import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 
 const dash = (value) => String(value ?? "").trim() || "—";
@@ -16,7 +17,7 @@ export default function SongDetailsFull({ song, showHeading = true }) {
       rows: [
         ["Grupo/Banda", dash(getSongPerformer(song))],
         ["Ano da prévia", dash(song.anoPrevia)],
-        ["Prévia", dash(song.audioNome || (song.audioArquivo ? "Disponível" : ""))],
+        ["Prévia", dash(getAudioUrl(song.audioArquivo) ? (song.audioNome || "Disponível") : "")],
       ],
     },
     {

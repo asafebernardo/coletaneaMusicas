@@ -13,7 +13,7 @@ export default function MiniPlayer({ song, isPlaying, currentTime, duration, onP
         <AlbumCover
           src={song.capaArquivo ? getCoverUrl(song.capaArquivo) : appLogo}
           title={song.titulo}
-          alt={song.capaArquivo ? undefined : "Logo Coletânea de Louvor"}
+          alt={song.capaArquivo ? undefined : "Logo Cantavi"}
           className="h-11 w-11 shrink-0 overflow-hidden rounded-lg"
         />
         <div className="min-w-0 flex-1">

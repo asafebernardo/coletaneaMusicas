@@ -7,13 +7,13 @@ export default function CategoriesThemesPage() {
       <PageHeader
         title="Categorias"
         subtitle="Temas personalizados e temas padrão"
-        backTo="/mais"
+        backTo="/more"
         backLabel="Voltar para Mais+"
       />
       <ul>
         <li className="border-b border-line/80 last:border-b-0">
           <Link
-            to="/temas"
+            to="/themes"
             className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
           >
             <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-orange-500">
@@ -37,7 +37,7 @@ export default function CategoriesThemesPage() {
         </li>
         <li className="border-b border-line/80 last:border-b-0">
           <Link
-            to="/temas-padrao"
+            to="/standard-themes"
             className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
           >
             <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">

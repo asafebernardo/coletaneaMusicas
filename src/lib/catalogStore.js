@@ -60,6 +60,11 @@ export function createCatalogStore({ loadCached, loadFresh, normalize, messageFo
     }
   }
 
+  function replaceSongs(songs) {
+    revision += 1;
+    publish({ songs: normalize(songs), status: "ready", error: "" });
+  }
+
   return {
     subscribe(listener) {
       listeners.add(listener);
@@ -69,5 +74,6 @@ export function createCatalogStore({ loadCached, loadFresh, normalize, messageFo
     ensureLoaded,
     refresh,
     updateSongs,
+    replaceSongs,
   };
 }

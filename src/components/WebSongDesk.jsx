@@ -10,15 +10,18 @@ import {
   useSongCatalog,
 } from "@/api/songs.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
+import SongListMenu from "@/components/SongListMenu.jsx";
 import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import { canManageSongs, getSongLyricAuthor } from "@/lib/songs.js";
+import { getActiveCommunity } from "@/lib/communities.js";
+import { readDraftSong } from "@/lib/communityVersions.js";
 
 function formsEqual(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
 }
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none ring-pine focus:ring-2 disabled:opacity-70";
+  "min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none ring-pine focus:ring-2 disabled:opacity-70";
 
 export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const canManage = canManageSongs();
@@ -107,11 +110,11 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
 
   useEffect(() => {
     if (screen !== "read" && screen !== "view") return;
-    if (!pathname.startsWith("/musicas/")) setScreen("list");
+    if (!pathname.startsWith("/songs/")) setScreen("list");
   }, [pathname, screen]);
 
   useEffect(() => {
-    const match = pathname.match(/^\/musicas\/(\d+)$/);
+    const match = pathname.match(/^\/songs\/(\d+)$/);
     if (!match) return;
     const id = Number(match[1]);
     if (Number(selectedId) === id && screen !== "list") return;
@@ -127,6 +130,13 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   }, [pathname, songs, selectedId, screen, viewMode]);
 
   useEffect(() => {
+    if (viewMode !== "edicao" || selectedId == null) return;
+    const draft = readDraftSong(getActiveCommunity().id, selectedId);
+    if (!draft) return;
+    setForm(songFieldsFrom(draft));
+  }, [viewMode, selectedId]);
+
+  useEffect(() => {
     if (viewMode === "edicao") return;
     if (screen === "create") setScreen("list");
     else if (screen === "view") setScreen(selectedId != null ? "read" : "list");
@@ -140,7 +150,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setForm(songFieldsFrom(song));
     setTab("info");
     setScreen(viewMode === "leitura" ? "read" : "view");
-    navigate(`/musicas/${song.id}`);
+    navigate(`/songs/${song.id}`);
   };
 
   const backToList = () => {
@@ -209,17 +219,13 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setError("");
     try {
       if (screen === "create") {
-        const saved = await createSong(songPayloadFrom(form));
-        setSelectedId(saved.id);
-        setForm(songFieldsFrom(saved));
-        setScreen("view");
+        await createSong(songPayloadFrom(form));
         markSaved();
-        navigate(`/musicas/${saved.id}`);
+        navigate("/admin/versioning");
       } else if (selected) {
-        const saved = await updateSong(selected.id, songPayloadFrom(form));
-        setForm(songFieldsFrom(saved));
+        await updateSong(selected.id, songPayloadFrom(form));
         markSaved();
-        navigate(`/musicas/${selected.id}`, { replace: true });
+        navigate("/admin/versioning");
       }
     } catch (err) {
       setError(messageForSongError(err));
@@ -235,11 +241,8 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     try {
       await deleteSong(selected.id);
       resetHistory();
-      setSelectedId(null);
-      setForm(structuredClone(emptySongForm));
-      setScreen("list");
       setConfirmDelete(false);
-      navigate("/", { replace: true });
+      navigate("/admin/versioning");
     } catch (err) {
       setError(messageForSongError(err));
     } finally {
@@ -292,7 +295,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
               ) : null}
             </div>
           </header>
-          <div className="shrink-0 p-3">
+          <div className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line px-3 py-3">
             <input
               className={inputClass}
               value={query}
@@ -301,6 +304,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
               aria-label="Buscar música"
               type="search"
             />
+            <SongListMenu attached />
           </div>
           {catalogError ? <p className="px-3 text-sm text-danger">{catalogError}</p> : null}
           <ul className="min-h-0 flex-1 overflow-y-auto">

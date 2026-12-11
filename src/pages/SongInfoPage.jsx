@@ -12,7 +12,7 @@ export default function SongInfoPage() {
   const navigate = useNavigate();
   const numericId = Number(id);
   const idOk = Number.isInteger(numericId);
-  const returnToPlaylist = location.state?.returnTo === "/previsualizacao";
+  const returnToPlaylist = location.state?.returnTo === "/previews";
   const [song, setSong] = useState(null);
   const [status, setStatus] = useState(idOk ? "loading" : "missing");
   const [error, setError] = useState("");
@@ -55,7 +55,7 @@ export default function SongInfoPage() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     event.preventDefault();
     setLeaving(true);
-    leaveTimeout.current = window.setTimeout(() => navigate(`/musicas/${numericId}`, {
+    leaveTimeout.current = window.setTimeout(() => navigate(`/songs/${numericId}`, {
       state: { categoryReturn: location.state?.categoryReturn, viewMode: location.state?.viewMode },
     }), 200);
   };
@@ -65,7 +65,7 @@ export default function SongInfoPage() {
       <header className="flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <div className="flex w-full items-center gap-1">
           <Link
-            to={returnToPlaylist ? "/previsualizacao" : idOk ? `/musicas/${numericId}` : "/"}
+            to={returnToPlaylist ? "/previews" : idOk ? `/songs/${numericId}` : "/"}
             state={{ categoryReturn: location.state?.categoryReturn, viewMode: location.state?.viewMode }}
             onClick={returnToSong}
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8"
