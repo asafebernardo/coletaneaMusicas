@@ -36,7 +36,7 @@ export default function SharingPage() {
   const shareApp = async () => {
     clearFeedback();
     try {
-      await navigator.share({ title: "Coletânea de Louvor", url: appUrl });
+      await navigator.share({ title: "Cantavi", url: appUrl });
     } catch (shareError) {
       if (shareError.name === "AbortError") return;
       console.error("Falha ao compartilhar aplicativo:", shareError);

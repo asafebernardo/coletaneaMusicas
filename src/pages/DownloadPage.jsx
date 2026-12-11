@@ -126,7 +126,7 @@ export default function DownloadPage() {
     setIsDownloading(true);
     try {
       if (mode === "collection") {
-        saveBlob(preview.blob, "Coletanea-de-Louvor.pdf");
+        saveBlob(preview.blob, "Cantavi.pdf");
       } else if (format === "pdf") {
         saveBlob(preview.blob, `${safeFilePart(preview.models[0].title)}.pdf`);
       } else {

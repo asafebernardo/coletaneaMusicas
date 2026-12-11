@@ -109,7 +109,7 @@ export function createSingleSongPdfDefinition(model) {
 
 export function createCollectionPdfDefinition(models) {
   const content = [
-    { text: "Coletânea de Louvor", style: "bookTitle" },
+    { text: "Cantavi", style: "bookTitle" },
     {
       toc: {
         id: "song-index",
@@ -124,7 +124,7 @@ export function createCollectionPdfDefinition(models) {
     addPdfSongContent(content, model, true, true);
   });
 
-  return pdfDefinition(content, "Coletânea de Louvor", models[0]?.fontSize ?? 18);
+  return pdfDefinition(content, "Cantavi", models[0]?.fontSize ?? 18);
 }
 
 export function createPdfBlob(definition) {

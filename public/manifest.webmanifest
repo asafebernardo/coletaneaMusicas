@@ -1,6 +1,6 @@
 {
-  "name": "Coletânea de Louvor",
-  "short_name": "Coletânea",
+  "name": "Cantavi",
+  "short_name": "Cantavi","
   "description": "Coletânea de músicas cristãs para usar no navegador ou instalar no computador e no celular.",
   "lang": "pt-BR",
   "start_url": "./?pwa=1",

@@ -210,7 +210,8 @@ export default function SongPage({ songId, projectionStage = false }) {
                 {String(song.numero).padStart(3, "0")}
               </p>
             ) : (
-              <p className={`text-sm font-medium ${projectionStage ? "text-ink" : "text-white"}`}>Coletânea</p>
+              <p className={`text-sm font-medium ${projectionStage ? "text-ink" : "text-white"}`}>Cantavi</p>
+              <p className={`text-xs ${projectionStage ? "text-ink/70" : "text-white/70"}`}>Coletânea de Louvor</p>
             )}
           </div>
           {projectionStage && song && !songBlocked ? (

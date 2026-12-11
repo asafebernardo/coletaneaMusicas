@@ -55,7 +55,7 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
         ) : null}
         <div className="min-w-0 flex-1">
           <h1 className="truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-            {mode === "letras" ? "Letras" : mode === "vozes" ? "Vozes" : "Coletânea de Louvor"}
+            {mode === "letras" ? "Letras" : mode === "vozes" ? "Vozes" : "Cantavi"}
           </h1>
         </div>
         {!mode ? (

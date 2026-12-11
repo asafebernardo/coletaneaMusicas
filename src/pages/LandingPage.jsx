@@ -48,7 +48,7 @@ function WebLanding({
         <div className="w-full max-w-3xl">
           <img
             src={logoSrc}
-            alt="Logo Coletânea de Louvor"
+          alt="Logo Cantavi"
             className="h-16 w-16 rounded-2xl border border-line bg-white object-cover shadow-sm"
           />
           <h1 className="mt-5 text-3xl font-semibold tracking-tight text-ink">

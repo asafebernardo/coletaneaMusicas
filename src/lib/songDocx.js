@@ -90,7 +90,7 @@ export function createSingleSongDocxBlob(model) {
   });
 
   const document = new Document({
-    creator: "Coletânea de Louvor",
+    creator: "Cantavi",
     title: model.title,
     sections: [
       {
