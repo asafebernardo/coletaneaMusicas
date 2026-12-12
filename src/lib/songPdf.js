@@ -18,6 +18,14 @@ function addPdfSongContent(content, model, includeIndex, pageBreak) {
     ...(includeIndex ? { tocItem: "song-index" } : {}),
     ...(pageBreak ? { pageBreak: "before" } : {}),
   });
+  if (model.authorLine) {
+    content.push({
+      text: model.authorLine,
+      style: "songAuthor",
+      alignment: model.mode === "cifra" ? "left" : "center",
+      margin: [0, 0, 0, 16],
+    });
+  }
 
   const alignment = model.mode === "cifra" ? "left" : "center";
   model.blocks.forEach((block) => {
@@ -53,6 +61,7 @@ function pdfDefinition(content, title, fontSize) {
     info: { title },
     pageSize: "A4",
     pageMargins: [48, 48, 48, 48],
+    background: () => "#ffffff",
     footer: (currentPage, pageCount) => ({
       text: `Página ${currentPage} de ${pageCount}`,
       alignment: "center",
@@ -83,6 +92,11 @@ function pdfDefinition(content, title, fontSize) {
         bold: true,
         fontSize: 15,
         margin: [0, 0, 0, 20],
+      },
+      songAuthor: {
+        alignment: "center",
+        fontSize: 11,
+        italics: true,
       },
       refrainLabel: {
         alignment: "center",

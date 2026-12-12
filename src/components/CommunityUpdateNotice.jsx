@@ -8,8 +8,10 @@ import {
   readCommunityRelease,
 } from "@/lib/communityVersions.js";
 import { clearOfflineAudio, syncOfflineAudio } from "@/lib/pwa.js";
+import { useShowVersionNotes } from "@/lib/versionsPreference.js";
 
 export default function CommunityUpdateNotice() {
+  const showVersionNotes = useShowVersionNotes();
   const [tick, setTick] = useState(0);
   const [error, setError] = useState("");
   const active = useMemo(() => getActiveCommunity(), [tick]);

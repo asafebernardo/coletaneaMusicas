@@ -3,6 +3,12 @@ import { en } from "../locales/en.js";
 import { es } from "../locales/es.js";
 
 export const LANGUAGE_KEY = "coletanea-language";
+export const LANGUAGE_OPTIONS = [
+  { value: "device", labelKey: "Do dispositivo" },
+  { value: "pt", label: "Português" },
+  { value: "en", label: "English" },
+  { value: "es", label: "Español" },
+];
 const SUPPORTED = new Set(["pt", "en", "es"]);
 
 let preference = "device";

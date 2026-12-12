@@ -1,17 +1,5 @@
 export const MORE_MENU = [
   {
-    id: "playlists",
-    label: "Playlists",
-    description: "Ouça as músicas e suas melodias.",
-    to: "/previews",
-  },
-  {
-    id: "comunidades",
-    label: "Comunidades",
-    description: "Código, QR Code, criar e trocar",
-    to: "/communities",
-  },
-  {
     id: "favoritos",
     label: "Favoritos",
     description: "Músicas que você marcou como favoritas",
@@ -20,8 +8,22 @@ export const MORE_MENU = [
   {
     id: "categorias-temas",
     label: "Categorias",
-    description: "Temas personalizados e temas padrão",
+    description: "Dados da música, minhas listas e listas da comunidade",
     to: "/category-themes",
+  },
+  {
+    id: "comunidades",
+    label: "Comunidades",
+    description: "Conectadas, minhas comunidades e configurações",
+    readerDescription: "Código, QR Code e trocar de comunidade",
+    to: "/communities",
+  },
+  {
+    id: "sobre-comunidade",
+    label: "Sobre a comunidade",
+    description: "Informações e notas da comunidade aberta",
+    to: "/about/community",
+    hiddenFromMenu: true,
   },
   {
     id: "projecao",
@@ -35,13 +37,72 @@ export const MORE_MENU = [
     description: "Adições ao app e à comunidade",
     to: "/versions",
   },
+  {
+    id: "configuracoes",
+    label: "Configurações",
+    description: "Geral, temas e acessibilidade",
+    to: "/settings",
+  },
 ];
 
-export function moreMenuItems({ showVersions, showProjection = false, showAll = false }) {
-  if (showAll) return MORE_MENU;
-  return MORE_MENU.filter(
+export const MORE_MENU_SECTIONS = [
+  {
+    id: "repertorio",
+    title: "Repertório",
+    itemIds: ["favoritos", "categorias-temas"],
+  },
+  {
+    id: "comunidade",
+    title: "Comunidade",
+    itemIds: ["comunidades"],
+  },
+  {
+    id: "apresentacao",
+    title: "Apresentação",
+    itemIds: ["projecao"],
+  },
+  {
+    id: "app",
+    title: "Aplicativo",
+    itemIds: ["versoes", "configuracoes"],
+  },
+];
+
+export function moreMenuDescription(option, { readOnlyCommunity = false } = {}) {
+  if (readOnlyCommunity && option.readerDescription) return option.readerDescription;
+  return option.description;
+}
+
+export function moreMenuItems({
+  showVersions,
+  showProjection = false,
+  showAll = false,
+  showAdmin = false,
+} = {}) {
+  const base = showAll
+    ? MORE_MENU
+    : MORE_MENU.filter(
+        (option) =>
+          (option.id !== "versoes" || showVersions) &&
+          (option.id !== "projecao" || showProjection),
+      );
+  return base.filter(
     (option) =>
-      (option.id !== "versoes" || showVersions) &&
-      (option.id !== "projecao" || showProjection),
+      !option.hiddenFromMenu &&
+      (!option.adminOnly || showAdmin),
   );
+}
+
+export function groupedMoreMenuItems(options = {}) {
+  const items = moreMenuItems(options);
+  const byId = Object.fromEntries(items.map((item) => [item.id, item]));
+  const { showAdmin = false } = options;
+
+  return MORE_MENU_SECTIONS.filter((section) => !section.adminOnly || showAdmin)
+    .map((section) => ({
+      id: section.id,
+      title: section.title,
+      items: section.itemIds.map((id) => byId[id]).filter(Boolean),
+    }))
+    .filter((section) => section.items.length > 0);
 }

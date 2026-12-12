@@ -25,8 +25,8 @@ export default function SongThemesPage() {
   return (
     <>
       <PageHeader
-        title="Temas"
-        subtitle="Organize músicas em listas próprias"
+        title="Minhas listas"
+        subtitle="Listas que você cria neste aparelho"
         backTo="/category-themes"
         backLabel="Voltar para Categorias"
         actions={(
@@ -34,7 +34,7 @@ export default function SongThemesPage() {
             type="button"
             onClick={() => setShowCreate((current) => !current)}
             aria-expanded={showCreate}
-            aria-label={showCreate ? "Fechar criação de tema" : "Criar tema"}
+            aria-label={showCreate ? "Fechar criação de lista" : "Criar lista"}
             className={iconButtonClass(showCreate)}
           >
             <PlusIcon />
@@ -47,12 +47,12 @@ export default function SongThemesPage() {
           onSubmit={submitTheme}
           className="drop-in space-y-3 border-b border-line bg-card p-4"
         >
-          <label htmlFor="song-theme-name" className="block text-sm font-medium text-ink">
-            Nome do tema
+          <label htmlFor="song-list-name" className="block text-sm font-medium text-ink">
+            Nome da lista
           </label>
           <input
             ref={nameInputRef}
-            id="song-theme-name"
+            id="song-list-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
             maxLength={80}
@@ -75,7 +75,7 @@ export default function SongThemesPage() {
               disabled={!name.trim()}
               className="inline-flex h-9 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Criar tema
+              Criar lista
             </button>
           </div>
         </form>
@@ -95,9 +95,9 @@ export default function SongThemesPage() {
         </div>
       ) : themes.length === 0 ? (
         <div className="px-6 py-16 text-center">
-          <p className="text-base font-medium">Nenhum tema criado</p>
+          <p className="text-base font-medium">Nenhuma lista criada</p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
-            Toque em + para criar um tema e organizar músicas.
+            Toque em + para criar uma lista e organizar músicas.
           </p>
         </div>
       ) : (

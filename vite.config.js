@@ -60,7 +60,8 @@ function sendStoreResult(res, result, successStatus = 200) {
   sendJson(res, successStatus, result.song ?? result);
 }
 
-function localSongsApiPlugin() {
+function localSongsApiPlugin(env) {
+  const embedCatalog = env.VITE_EMBED_CATALOG !== "false";
   return {
     name: "coletanea-local-songs-api",
     configureServer(server) {
@@ -180,31 +181,35 @@ function localSongsApiPlugin() {
       const distDir = path.join(root, "dist");
       const distDataDir = path.join(distDir, "data");
       await mkdir(distDataDir, { recursive: true });
-      await copyFile(
-        path.join(root, "data", "songs.json"),
-        path.join(distDataDir, "songs.json"),
-      );
-      try {
-        await cp(
-          path.join(root, "data", "audios"),
-          path.join(distDataDir, "audios"),
-          {
-            recursive: true,
-          },
+      if (embedCatalog) {
+        await copyFile(
+          path.join(root, "data", "songs.json"),
+          path.join(distDataDir, "songs.json"),
         );
-      } catch {
-        /* data/audios may not exist yet */
       }
-      try {
-        await cp(
-          path.join(root, "data", "capas"),
-          path.join(distDataDir, "capas"),
-          {
-            recursive: true,
-          },
-        );
-      } catch {
-        /* data/capas may not exist yet */
+      if (embedCatalog) {
+        try {
+          await cp(
+            path.join(root, "data", "audios"),
+            path.join(distDataDir, "audios"),
+            {
+              recursive: true,
+            },
+          );
+        } catch {
+          /* data/audios may not exist yet */
+        }
+        try {
+          await cp(
+            path.join(root, "data", "capas"),
+            path.join(distDataDir, "capas"),
+            {
+              recursive: true,
+            },
+          );
+        } catch {
+          /* data/capas may not exist yet */
+        }
       }
       try {
         await cp(
@@ -249,9 +254,8 @@ export default defineConfig(({ mode }) => {
         "@": path.resolve(root, "./src"),
       },
     },
-    plugins: [react(), localSongsApiPlugin()],
+    plugins: [react(), localSongsApiPlugin(env)],
     server: {
-      host: true,
       port: 5174,
       strictPort: true,
       proxy: {

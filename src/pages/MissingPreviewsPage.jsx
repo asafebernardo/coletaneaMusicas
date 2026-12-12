@@ -33,7 +33,7 @@ export default function MissingPreviewsPage() {
 
   return (
     <>
-      <PageHeader title="Pré-visualizações pendentes" subtitle="Adicionar áudio às músicas sem prévia" backTo="/admin" backLabel="Voltar para Admin" />
+      <PageHeader title="Pré-visualizações pendentes" subtitle="Adicionar áudio às músicas sem prévia" backTo="/communities" backLabel="Voltar para Comunidades" />
 
       <p className="px-4 py-2 text-xs text-ink-soft">
         Ao salvar uma prévia, a música deixa esta lista.

@@ -27,8 +27,8 @@ export default function StandardThemesPage() {
   return (
     <>
       <PageHeader
-        title="Categoria padrão"
-        subtitle="Temas padrão do aplicativo"
+        title="Listas da comunidade"
+        subtitle="Repertórios sugeridos pela administração"
         backTo="/category-themes"
         backLabel="Voltar para Categorias"
         actions={canManage ? (
@@ -36,7 +36,7 @@ export default function StandardThemesPage() {
             type="button"
             onClick={() => setShowCreate((current) => !current)}
             aria-expanded={showCreate}
-            aria-label={showCreate ? "Fechar criação de tema" : "Criar tema"}
+            aria-label={showCreate ? "Fechar criação de lista" : "Criar lista"}
             className={iconButtonClass(showCreate)}
           >
             <PlusIcon />
@@ -50,7 +50,7 @@ export default function StandardThemesPage() {
           className="drop-in space-y-3 border-b border-line bg-card p-4"
         >
           <label htmlFor="standard-theme-name" className="block text-sm font-medium text-ink">
-            Nome do tema
+            Nome da lista
           </label>
           <input
             ref={nameInputRef}
@@ -77,7 +77,7 @@ export default function StandardThemesPage() {
               disabled={!name.trim()}
               className="inline-flex h-9 items-center rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-50"
             >
-              Criar tema
+              Criar lista
             </button>
           </div>
         </form>
@@ -95,14 +95,14 @@ export default function StandardThemesPage() {
         </div>
       ) : themes.length === 0 ? (
         <div className="px-6 py-16 text-center">
-          <p className="text-base font-medium">Nenhum tema padrão criado</p>
+          <p className="text-base font-medium">Nenhuma lista da comunidade</p>
           {canManage ? (
             <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
-              Toque em + para criar um tema padrão.
+              Toque em + para criar uma lista da comunidade.
             </p>
           ) : (
             <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
-              O administrador ainda não criou temas padrão.
+              A administração ainda não publicou listas para esta comunidade.
             </p>
           )}
         </div>

@@ -1,6 +1,7 @@
 export const paths = {
   home: "/",
   start: "/start",
+  catalog: "/catalog",
   more: "/more",
   projection: "/projection",
   categories: "/categories",
@@ -20,7 +21,7 @@ export const paths = {
   adminCategories: "/admin/categories",
   adminPreviews: "/admin/previews",
   adminThemes: "/admin/themes",
-  adminGeneral: "/admin/general",
+  adminGeneral: "/settings/geral",
   adminVersioning: "/admin/versioning",
   adminPlans: "/admin/plans",
   adminSettings: "/admin/settings",

@@ -79,7 +79,7 @@ export default function SongFormPage() {
     <div className="song-enter flex h-full min-h-0 flex-1 flex-col overflow-x-clip">
       <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-1 border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
         <Link
-          to={returnTo || (editing ? `/songs/${id}` : "/")}
+          to={returnTo || (editing ? `/songs/${id}` : "/catalog")}
           className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           aria-label="Voltar"
         >
@@ -101,7 +101,7 @@ export default function SongFormPage() {
       ) : status === "missing" ? (
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-16 text-center">
           <p className="text-base font-medium">Música não encontrada</p>
-          <Link to="/" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
+          <Link to="/catalog" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
             Voltar à lista
           </Link>
         </div>
@@ -126,7 +126,7 @@ export default function SongFormPage() {
             {error ? <p className="mb-2 text-sm text-danger">{error}</p> : null}
             <div className="flex justify-end gap-2">
               <Link
-                to={returnTo || (editing ? `/songs/${id}` : "/")}
+                to={returnTo || (editing ? `/songs/${id}` : "/catalog")}
                 className="inline-flex h-10 items-center rounded-lg border border-line px-3 text-sm hover:bg-paper"
               >
                 Cancelar

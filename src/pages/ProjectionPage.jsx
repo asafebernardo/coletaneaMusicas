@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { createPortal } from "react-dom";
 import SongProjection from "@/components/SongProjection.jsx";
 import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
@@ -34,6 +35,13 @@ export default function ProjectionPage() {
   }, [showSearch]);
 
   const toggleSearch = () => {
+  useEffect(() => {
+    const openSongId = state?.openSongId;
+    if (!openSongId || songs.length === 0) return;
+    const match = songs.find((song) => Number(song.id) === Number(openSongId));
+    if (match) setSelected(match);
+  }, [state?.openSongId, songs]);
+
     setShowSearch((current) => {
       const next = !current;
       if (!next) setQuery("");

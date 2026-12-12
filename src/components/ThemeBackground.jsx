@@ -1,5 +1,6 @@
 import SongScroll from "@/components/SongScroll.jsx";
 import { svgDataUri, useActiveVisualTheme } from "@/lib/appThemes.js";
+import { useAccessibilityPrefs } from "@/lib/accessibilityPrefs.js";
 
 function channels(hex) {
   return [
@@ -9,14 +10,15 @@ function channels(hex) {
   ].join(" ");
 }
 
-function textStyle(hex) {
+function textStyle(hex, colorblind = false) {
   const ink = channels(hex);
-  const light = (0.2126 * Number(ink.split(" ")[0]) + 0.7152 * Number(ink.split(" ")[1]) + 0.0722 * Number(ink.split(" ")[2])) / 255 >= 0.55;
+  const [red, green, blue] = ink.split(" ").map(Number);
+  const light = (0.2126 * red + 0.7152 * green + 0.0722 * blue) / 255 >= 0.55;
   return {
     color: `rgb(${ink})`,
     "--ink": ink,
     "--ink-soft": light ? "214 214 214" : "90 84 74",
-    ...(light
+    ...(colorblind || light
       ? {
           "--pine": "167 214 184",
           "--voice-men": "147 197 253",
@@ -28,6 +30,9 @@ function textStyle(hex) {
 
 export default function ThemeBackground({ children }) {
   const theme = useActiveVisualTheme();
+  const { colorblindType } = useAccessibilityPrefs();
+  const colorblind = colorblindType && colorblindType !== "off";
+
   if (!theme) {
     return (
       <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
@@ -39,12 +44,12 @@ export default function ThemeBackground({ children }) {
   return (
     <div
       className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
-      style={{ backgroundColor: theme.pageBgColor, ...textStyle(theme.textColor || "#ffffff") }}
+      style={{ backgroundColor: theme.pageBgColor, ...textStyle(theme.textColor || "#ffffff", colorblind) }}
     >
       {theme.patternSvg ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
+          className="visual-theme-pattern pointer-events-none absolute inset-0"
           style={{
             backgroundImage: `url("${svgDataUri(theme.patternSvg)}")`,
             backgroundRepeat: "repeat",
@@ -70,15 +75,15 @@ export default function ThemeBackground({ children }) {
       {theme.footerOrnamentSvg ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-[5]"
-          dangerouslySetInnerHTML={{ __html: theme.footerOrnamentSvg }}
+          className="visual-theme-ornament pointer-events-none absolute inset-x-0 bottom-0 z-[5] h-24 bg-bottom bg-no-repeat"
+          style={{
+            backgroundImage: `url("${svgDataUri(theme.footerOrnamentSvg)}")`,
+            backgroundSize: "100% auto",
+            opacity: 0.35,
+          }}
         />
       ) : null}
-      <div className="relative z-10 flex min-h-0 flex-1 flex-col">
-        <SongScroll>
-          <div className={theme.footerOrnamentSvg ? "pb-16" : undefined}>{children}</div>
-        </SongScroll>
-      </div>
+      <SongScroll>{children}</SongScroll>
     </div>
   );
 }

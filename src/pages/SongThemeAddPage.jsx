@@ -56,7 +56,7 @@ export default function SongThemeAddPage() {
         title="Adicionar músicas"
         subtitle={theme?.name || "Tema"}
         backTo={`/themes/${encodeURIComponent(themeId)}`}
-        backLabel={`Voltar para o tema ${theme?.name || ""}`}
+        backLabel={`Voltar para a lista ${theme?.name || ""}`}
       />
 
       {themeError ? (

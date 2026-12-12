@@ -17,7 +17,7 @@ const CIFRADOR_OPTIONS = [
 export default function CifradorPage() {
   return (
     <>
-      <PageHeader title="Cifrador" subtitle="Converter cifras de outros sites" backTo="/admin" backLabel="Voltar para Admin" />
+      <PageHeader title="Cifrador" subtitle="Converter cifras de outros sites" backTo="/communities" backLabel="Voltar para Comunidades" />
 
       <ul>
         {CIFRADOR_OPTIONS.map((option) => (

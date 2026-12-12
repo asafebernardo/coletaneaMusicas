@@ -1,8 +1,15 @@
 import { Link, useLocation } from "react-router-dom";
+import { useAdminUiViewToggle } from "@/components/AdminUiPreviewFab.jsx";
 import { useI18n } from "@/lib/i18n.js";
-import { moreMenuItems } from "@/lib/appMenu.js";
+import { useCanAdministerCommunity } from "@/lib/communityAccess.js";
+import { groupedMoreMenuItems } from "@/lib/appMenu.js";
+import { MoreMenuIcon } from "@/components/MoreMenuIcon.jsx";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import { useVersionsPreference } from "@/lib/versionsPreference.js";
+import HomeEntryIcon from "@/components/HomeEntryIcon.jsx";
 import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
-import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
+import { homeNavIsActive, useHomeNav } from "@/lib/experimentalHome.js";
+import { getAccentHex, useAccent, useResolvedTheme } from "@/lib/theme.js";
 
 const itemClass =
   "flex h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine";
@@ -10,11 +17,21 @@ const itemClass =
 export default function WebSidebar() {
   const { pathname } = useLocation();
   const { t } = useI18n();
-  const theme = useTheme();
+  const theme = useResolvedTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
-  const more = moreMenuItems({ showAll: true });
+  const canAdminister = useCanAdministerCommunity();
+  const showAdminMenu = useShowsAdminUi();
+  const { adminView, onToggle } = useAdminUiViewToggle();
+  const { visible: showVersionNotes } = useVersionsPreference();
+  const moreSections = groupedMoreMenuItems({
+    showAll: true,
+    showProjection: true,
+    showAdmin: showAdminMenu,
+    showVersions: showVersionNotes,
+  });
   const community = useActiveCommunity();
+  const homeNav = useHomeNav();
   const shellName = isBuiltInCommunity(community) ? "Cantavi" : community.nome;
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
@@ -39,31 +56,63 @@ export default function WebSidebar() {
         <div className="space-y-1">
           <SidebarLink
             to="/"
-            label={t("Músicas")}
-            active={pathname === "/" || pathname.startsWith("/songs") || pathname.startsWith("/catalog")}
+            label={t("Início")}
+            active={pathname === "/"}
             activeColor={activeColor}
-            icon={<PraiseIcon />}
+            icon={<HomeIcon />}
+          />
+          <SidebarLink
+            to={homeNav.to}
+            label={t(homeNav.label)}
+            active={homeNavIsActive(pathname, homeNav.to)}
+            activeColor={activeColor}
+            icon={<HomeEntryIcon id={homeNav.id} />}
           />
         </div>
 
-        <div>
-          <p className="px-3 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-soft">
-            {t("Mais")}
-          </p>
-          <div className="space-y-1">
-            {more.map((option) => (
-              <SidebarLink
-                key={option.id}
-                to={option.to}
-                label={t(option.label)}
-                active={pathname === option.to || pathname.startsWith(`${option.to}/`)}
-                activeColor={activeColor}
-                icon={<MoreItemIcon id={option.id} />}
-              />
-            ))}
+        {moreSections.map((section) => (
+          <div key={section.id}>
+            <p className="px-3 pb-1 text-[0.6875rem] font-semibold uppercase tracking-wide text-ink-soft">
+              {t(section.title)}
+            </p>
+            <div className="space-y-1">
+              {section.items.map((option) => (
+                <SidebarLink
+                  key={option.id}
+                  to={option.to}
+                  label={t(option.label)}
+                  active={pathname === option.to || pathname.startsWith(`${option.to}/`)}
+                  activeColor={activeColor}
+                  icon={<MoreMenuIcon id={option.id} />}
+                />
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
       </nav>
+
+      {canAdminister ? (
+        <div className="shrink-0 border-t border-line px-3 py-3">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-pressed={adminView}
+            className="flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-line bg-paper px-3 text-left text-sm font-medium text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+            aria-label={
+              adminView
+                ? t("Alternar para visualização de cliente")
+                : t("Alternar para visualização de administrador")
+            }
+          >
+            <span className="truncate">
+              {adminView ? t("Visualização de administrador") : t("Visualização de cliente")}
+            </span>
+            <span className="shrink-0 rounded-full bg-card px-2 py-0.5 text-[0.6875rem] font-semibold text-ink-soft">
+              {adminView ? t("Cliente") : t("Admin")}
+            </span>
+          </button>
+        </div>
+      ) : null}
     </aside>
   );
 }
@@ -82,121 +131,14 @@ function SidebarLink({ to, label, active, activeColor, icon }) {
   );
 }
 
-function MoreItemIcon({ id }) {
-  if (id === "playlists") return <PlaylistIcon />;
-  if (id === "comunidades") return <CommunityIcon />;
-  if (id === "admin") return <AdminIcon />;
-  if (id === "projecao") return <ProjectionIcon />;
-  if (id === "configuracoes") return <SettingsIcon />;
-  if (id === "favoritos") return <StarIcon />;
-  if (id === "informacoes" || id === "sobre-cantavi") return <InfoIcon />;
-  if (id === "sobre-comunidade") return <CommunityIcon />;
-  if (id === "categorias-temas") return <CollectionIcon />;
-  if (id === "versoes") return <VersionIcon />;
-  return <CollectionIcon />;
-}
-
-function CommunityIcon() {
+function HomeIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-      <circle cx="9" cy="7" r="3" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      <path d="M4 10.5 12 4l8 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20z" />
+      <path d="M9.5 21.5v-7h5v7" />
     </svg>
   );
 }
 
-function ProjectionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="11" rx="1.5" />
-      <path d="M12 15v3.5" />
-      <path d="M8 18.5h8" />
-    </svg>
-  );
-}
 
-function PraiseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
-    </svg>
-  );
-}
-
-function PlaylistIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 6h9M4 11h7M4 16h6" />
-      <path d="m16 13 5 3-5 3z" />
-    </svg>
-  );
-}
-
-function CollectionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
-      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
-      <circle cx="7" cy="12" r="1" fill="currentColor" />
-      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
-    </svg>
-  );
-}
-
-function InfoIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5" />
-      <circle cx="12" cy="8" r="0.8" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function ThemeIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H10l2 2h5.5A2.5 2.5 0 0 1 20 9.5v7A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5Z" />
-    </svg>
-  );
-}
-
-function VersionIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7v5l3 2" />
-    </svg>
-  );
-}
-
-function StarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m12 3.5 2.64 5.35 5.91.86-4.28 4.17 1.01 5.89L12 16.99l-5.28 2.78 1.01-5.89-4.28-4.17 5.91-.86L12 3.5Z" />
-    </svg>
-  );
-}
-
-function AdminIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M12 3 4.5 6v5.5c0 4.5 3.2 7.7 7.5 9.5 4.3-1.8 7.5-5 7.5-9.5V6L12 3Z" />
-      <path d="m9 12 2 2 4-4" />
-    </svg>
-  );
-}
-
-function SettingsIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="3" />
-      <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" />
-    </svg>
-  );
-}
 

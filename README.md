@@ -26,6 +26,28 @@ npm run dev:all
 
 `npm run dev` sobe só o Vite. `npm run dev:server` sobe só a API. As portas ficam fora das do ICER (5173 e 3001) para os dois poderem rodar ao mesmo tempo.
 
+### Catálogo dinâmico (Postgres)
+
+Por padrão o app usa `data/songs.json` no build (GitHub Pages). Para testar a arquitetura com banco:
+
+```bash
+docker compose up -d
+cp env.example .env
+```
+
+No `.env`, defina pelo menos `DATABASE_URL=postgres://cantavi:cantavi@127.0.0.1:5432/cantavi`, `ADMIN_TOKEN` e `VITE_DYNAMIC_CATALOG=true`.
+
+```bash
+npm run db:migrate
+npm run db:seed
+npm run dev:all
+```
+
+- Leitores: `GET /api/communities/padrao/catalog`
+- Administração: token em Admin → Configurações do ADM (mesmo valor de `ADMIN_TOKEN`)
+
+Detalhes em [docs/arquitetura.md](docs/arquitetura.md). **Planos e limites de compartilhamento** ainda não estão implementados.
+
 ## Produção local
 
 ```bash

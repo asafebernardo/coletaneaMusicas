@@ -1,5 +1,9 @@
+import { fetchPublishedCatalog } from "@/api/communitiesApi.js";
+import { adminAuthHeaders } from "@/lib/adminAuth.js";
+import { getApiPrefix, isDynamicCatalogEnabled } from "@/lib/apiBase.js";
 import { canManageSongs, withNumbers } from "@/lib/songs.js";
 import { createCatalogStore } from "@/lib/catalogStore.js";
+import { DEFAULT_COMMUNITY_ID } from "@/lib/communities.js";
 import {
   getActiveCommunity,
   isCommunityReady,
@@ -22,6 +26,7 @@ import { useEffect, useSyncExternalStore } from "react";
  */
 
 const basePrefix = (import.meta.env.BASE_URL || "/").replace(/\/$/, "");
+const apiPrefix = getApiPrefix();
 
 export function getAudioUrl(audioArquivo) {
   const safe = String(audioArquivo ?? "").trim();
@@ -31,13 +36,15 @@ export function getAudioUrl(audioArquivo) {
   } catch {
     /* sem armazenamento, a prévia continua disponível */
   }
-  return `${basePrefix}/data/audios/${encodeURIComponent(safe)}`;
+  const mediaPrefix = isDynamicCatalogEnabled() ? apiPrefix : basePrefix;
+  return `${mediaPrefix}/data/audios/${encodeURIComponent(safe)}`;
 }
 
 export function getCoverUrl(capaArquivo) {
   const safe = String(capaArquivo ?? "").trim();
   if (!safe) return "";
-  return `${basePrefix}/data/capas/${encodeURIComponent(safe)}`;
+  const mediaPrefix = isDynamicCatalogEnabled() ? apiPrefix : basePrefix;
+  return `${mediaPrefix}/data/capas/${encodeURIComponent(safe)}`;
 }
 
 async function readStaticCatalog() {
@@ -201,10 +208,19 @@ function localCatalogSongs() {
   return readCommunitySongs(active.id);
 }
 
+async function readRemotePublishedCatalog(communityId) {
+  const payload = await fetchPublishedCatalog(communityId);
+  return payload.songs;
+}
+
 async function sourceSongs(active) {
   const applied = readAppliedCommunitySongs(active.id);
   if (applied) return applied;
   if (active.origem === "local") return localCatalogSongs();
+  if (active.origem === "servidor") return readRemotePublishedCatalog(active.id);
+  if (isDynamicCatalogEnabled() && !canManageSongs()) {
+    return readRemotePublishedCatalog(active.id);
+  }
   if (!canManageSongs()) return readStaticCatalog();
   try {
     return await request("/api/songs");
@@ -217,6 +233,10 @@ async function songsForEdit(active) {
   const editable = readEditableSongs(active.id);
   if (editable) return editable;
   if (active.origem === "local") return localCatalogSongs();
+  if (active.origem === "servidor") return readRemotePublishedCatalog(active.id);
+  if (isDynamicCatalogEnabled() && !canManageSongs()) {
+    return readRemotePublishedCatalog(active.id);
+  }
   if (!canManageSongs()) return readStaticCatalog();
   try {
     return await request("/api/songs");
@@ -234,16 +254,6 @@ export async function listSongs() {
 }
 
 export async function getSong(id) {
-  if (getActiveCommunity().origem === "local") {
-    const songs = withNumbers(localCatalogSongs());
-    const song = songs.find((item) => Number(item.id) === Number(id));
-    if (!song) {
-      const notFound = new Error("nao_encontrada");
-      notFound.status = 404;
-      throw notFound;
-    }
-    return song;
-  }
   const cached = catalogStore.getSnapshot();
   if (cached.status === "ready") {
     const song = cached.songs.find((item) => Number(item.id) === Number(id));

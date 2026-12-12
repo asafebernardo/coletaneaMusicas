@@ -28,8 +28,8 @@ export default function ImportersPage() {
       <PageHeader
         title="Importers"
         subtitle="Importadores de músicas e cifras"
-        backTo="/admin"
-        backLabel="Voltar para Admin"
+        backTo="/communities"
+        backLabel="Voltar para Comunidades"
       />
       <ul>
         {IMPORTERS_OPTIONS.map((option) => (

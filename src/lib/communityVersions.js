@@ -1,4 +1,4 @@
-import { getActiveCommunity, listCommunities, writeCommunityCatalog } from "./communities.js";
+import { getActiveCommunity, isBuiltInCommunity, listCommunities, writeCommunityCatalog } from "./communities.js";
 
 export const COMMUNITY_VERSION_EVENT = "coletanea-community-version-changed";
 
@@ -45,6 +45,7 @@ function emit() {
 function emptyState() {
   return {
     incluirAudio: true,
+    compartilhamentoHabilitado: false,
     atualizacao: "manual",
     aplicada: "",
     origem: null,
@@ -198,6 +199,7 @@ export function readCommunityRelease(id, storage) {
   const latest = state.versoes.at(-1) || null;
   return {
     incluirAudio: state.incluirAudio !== false,
+    compartilhamentoHabilitado: Boolean(state.compartilhamentoHabilitado),
     atualizacao: state.atualizacao === "automatica" ? "automatica" : "manual",
     aplicada: state.aplicada || "",
     versaoAtual: latest?.versao || "",
@@ -220,6 +222,21 @@ export function setCommunityAudioDownloads(id, enabled, storage) {
   state.incluirAudio = Boolean(enabled);
   write(communityId, state, storage);
   return null;
+}
+
+export function setCommunitySharingEnabled(id, enabled, storage) {
+  const communityId = activeId(id, storage);
+  const state = read(communityId, storage);
+  state.compartilhamentoHabilitado = Boolean(enabled);
+  write(communityId, state, storage);
+  return null;
+}
+
+/** Código e QR Code visíveis na coletânea principal ou quando o admin liberar. */
+export function isCommunitySharingVisible(community, _release, storage) {
+  if (!community) return false;
+  if (isBuiltInCommunity(community)) return true;
+  return Boolean(read(community.id, storage).compartilhamentoHabilitado);
 }
 
 export function setCommunityUpdateMode(id, mode, storage) {
@@ -400,5 +417,65 @@ export function messageForCommunityVersionError(error) {
       return "Não encontrado.";
     default:
       return "Não foi possível atualizar a versão da comunidade.";
+  }
+}
+
+const PADRAO_ID = "padrao";
+
+/** Músicas criadas ou editadas na coletânea principal antes de existir comunidade local. */
+export function collectLegacyPersonalSongsFromPadrao(storage) {
+  const state = read(PADRAO_ID, storage);
+  const songs = new Map();
+  for (const change of state.rascunho.alteracoes) {
+    if (change.tipo === "removida") continue;
+    if (change.song) songs.set(Number(change.song.id), storedSong(change.song));
+  }
+  const origemIds = new Set(
+    (Array.isArray(state.origem) ? state.origem : []).map((song) => Number(song.id)),
+  );
+  if (Array.isArray(state.rascunho.musicas)) {
+    for (const song of state.rascunho.musicas) {
+      if (!origemIds.has(Number(song.id))) {
+        songs.set(Number(song.id), storedSong(song));
+      }
+    }
+  }
+  if (songs.size === 0 && Array.isArray(state.aplicado) && Array.isArray(state.origem)) {
+    const origemById = new Map(state.origem.map((song) => [Number(song.id), song]));
+    for (const song of state.aplicado) {
+      const base = origemById.get(Number(song.id));
+      if (!base || !sameValue(storedSong(base), storedSong(song))) {
+        songs.set(Number(song.id), storedSong(song));
+      }
+    }
+  }
+  return [...songs.values()];
+}
+
+/** Move preferências e rascunho da coletânea principal para a primeira comunidade do usuário. */
+export function absorbPadraoPersonalStateIntoCommunity(newCommunityId, storage) {
+  const store = storageOf(storage);
+  const padraoState = read(PADRAO_ID, storage);
+  const nextState = {
+    ...emptyState(),
+    incluirAudio: padraoState.incluirAudio,
+    compartilhamentoHabilitado: padraoState.compartilhamentoHabilitado,
+    atualizacao: padraoState.atualizacao,
+  };
+  write(newCommunityId, nextState, storage);
+  store.setItem(`${PREFIX}${PADRAO_ID}`, JSON.stringify(emptyState()));
+
+  const scopedKeys = [
+    "coletanea-song-themes",
+    "coletanea-standard-themes",
+    "coletanea-favorites",
+  ];
+  for (const base of scopedKeys) {
+    const fromKey = base;
+    const toKey = `${base}:${newCommunityId}`;
+    const value = store.getItem(fromKey);
+    if (value == null) continue;
+    if (!store.getItem(toKey)) store.setItem(toKey, value);
+    store.removeItem(fromKey);
   }
 }

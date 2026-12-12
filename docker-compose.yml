@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cantavi
+      POSTGRES_PASSWORD: cantavi
+      POSTGRES_DB: cantavi
+    ports:
+      - "5432:5432"
+    volumes:
+      - cantavi_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cantavi -d cantavi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  cantavi_pg:

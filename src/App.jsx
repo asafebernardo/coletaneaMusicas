@@ -1,13 +1,12 @@
-import { lazy, Suspense, useState } from "react";
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
 import WebSidebar from "@/components/WebSidebar.jsx";
 import { useIsWebLayout, useMobileChrome, useWebApp } from "@/lib/webLayout.js";
-import { isStandaloneMode } from "@/lib/pwa.js";
-import { canManageSongs } from "@/lib/songs.js";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import { useShowVersionNotes } from "@/lib/versionsPreference.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
-import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import AppInfoPage from "@/pages/AppInfoPage.jsx";
 import CantaviAboutPage from "@/pages/CantaviAboutPage.jsx";
 import AdminPage from "@/pages/AdminPage.jsx";
@@ -15,16 +14,25 @@ import AdminPlaceholderPage from "@/pages/AdminPlaceholderPage.jsx";
 import CifradorPage from "@/pages/CifradorPage.jsx";
 import CatalogPage from "@/pages/CatalogPage.jsx";
 import ExperimentalHomePage from "@/pages/ExperimentalHomePage.jsx";
+import OnboardingPage from "@/pages/OnboardingPage.jsx";
+import { useOnboarding } from "@/lib/onboarding.js";
 import CategoriesPage from "@/pages/CategoriesPage.jsx";
 import SharingPage from "@/pages/SharingPage.jsx";
 import FavoritesPage from "@/pages/FavoritesPage.jsx";
-import LandingPage from "@/pages/LandingPage.jsx";
 import MissingPreviewsPage from "@/pages/MissingPreviewsPage.jsx";
 import PreviewsPage from "@/pages/PreviewsPage.jsx";
 import ProjectionPage from "@/pages/ProjectionPage.jsx";
 import AdminServiceThemesPage from "@/pages/AdminServiceThemesPage.jsx";
-import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
-import SettingsPage, { AdminGeneralPage } from "@/pages/SettingsPage.jsx";
+import SettingsPage, {
+  SettingsAccessibilityPage,
+  SettingsGeneralPage,
+  SettingsThemesPage,
+} from "@/pages/SettingsPage.jsx";
+import CommunitiesConnectedPage from "@/pages/CommunitiesConnectedPage.jsx";
+import CommunitiesMinePage from "@/pages/CommunitiesMinePage.jsx";
+import CommunityCreatePage from "@/pages/CommunityCreatePage.jsx";
+import CommunityDetailPage from "@/pages/CommunityDetailPage.jsx";
+import CommunitiesSettingsPage from "@/pages/CommunitiesSettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
 import SongCategoriesPage from "@/pages/SongCategoriesPage.jsx";
 import AdminCategoriesPage from "@/pages/AdminCategoriesPage.jsx";
@@ -43,37 +51,17 @@ import CommunityVersionsPage from "@/pages/CommunityVersionsPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
 
-const WEB_MODE_KEY = "coletanea-web-mode";
 const DownloadPage = lazy(() => import("@/pages/DownloadPage.jsx"));
 
-function readEnteredWeb() {
-  if (isStandaloneMode()) return true;
-  try {
-    return sessionStorage.getItem(WEB_MODE_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
-  const canManage = canManageSongs();
+  const onboarding = useOnboarding();
+  const canManage = useShowsAdminUi();
   const web = useIsWebLayout();
-  const [enteredWeb, setEnteredWeb] = useState(readEnteredWeb);
-  const navigate = useNavigate();
 
-  const enterWebApp = () => {
-    try {
-      sessionStorage.setItem(WEB_MODE_KEY, "1");
-    } catch {
-      /* ignore */
-    }
-    setEnteredWeb(true);
-  };
-
-  if (!enteredWeb) {
+  if (!onboarding.completed) {
     return (
-      <AppFrame wide={web}>
-        <LandingPage onEnterWeb={enterWebApp} />
+      <AppFrame>
+        <OnboardingPage />
       </AppFrame>
     );
   }
@@ -81,29 +69,19 @@ export default function App() {
   return (
     <AppFrame navigation={web ? <WebSidebar /> : null}>
       <Routes>
-        <Route
-          path="/start"
-          element={
-            <LandingPage
-              embedded
-              onEnterWeb={() => {
-                enterWebApp();
-                navigate("/", { replace: true });
-              }}
-            />
-          }
-        />
+        <Route path="/start" element={<Navigate to="/" replace />} />
         <Route element={<HomeLayout />}>
-          <Route path="/" element={canManage ? <AdminHome /> : <CatalogPage />} />
-          <Route path="/catalog/:mode" element={canManage ? <ExperimentalCatalog /> : <Navigate to="/" replace />} />
+          <Route path="/" element={<ExperimentalHomePage />} />
+          <Route path="/catalog" element={<CatalogPage />} />
+          <Route path="/catalog/:mode" element={<CatalogModePage />} />
           <Route path="/more" element={<CategoriesPage />} />
           <Route path="/projection" element={<ProjectionRoute />} />
-          <Route path="/categories" element={canManage ? <SongCategoriesPage /> : <Navigate to="/more" replace />} />
-          <Route path="/categories/:type" element={canManage ? <SongCategoriesPage /> : <Navigate to="/more" replace />} />
+          <Route path="/categories" element={<SongCategoriesPage />} />
+          <Route path="/categories/:type" element={<SongCategoriesPage />} />
           <Route path="/share" element={<SharingPage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/previews" element={<PreviewsPage />} />
-          <Route path="/versions" element={<VersionsPage />} />
+          <Route path="/versions" element={<VersionsRoute />} />
           <Route
             path="/admin"
             element={canManage ? <AdminPage /> : <Navigate to="/more" replace />}
@@ -120,10 +98,7 @@ export default function App() {
             path="/admin/themes"
             element={canManage ? <AdminServiceThemesPage /> : <Navigate to="/more" replace />}
           />
-          <Route
-            path="/admin/general"
-            element={canManage ? <AdminGeneralPage /> : <Navigate to="/more" replace />}
-          />
+          <Route path="/admin/general" element={<Navigate to="/settings/geral" replace />} />
           <Route
             path="/admin/versioning"
             element={canManage ? <CommunityVersionsPage /> : <Navigate to="/more" replace />}
@@ -132,10 +107,7 @@ export default function App() {
             path="/admin/plans"
             element={canManage ? <PlansPage /> : <Navigate to="/more" replace />}
           />
-          <Route
-            path="/admin/settings"
-            element={canManage ? <AdminSettingsPage /> : <Navigate to="/more" replace />}
-          />
+          <Route path="/admin/settings" element={<Navigate to="/settings/geral" replace />} />
           <Route
             path="/admin/chords"
             element={
@@ -214,13 +186,22 @@ export default function App() {
               element={canManage ? <AdminPlaceholderPage title={feature.label} /> : <Navigate to="/more" replace />}
             />
           ))}
-          <Route path="/install" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/install" element={<Navigate to="/" replace />} />
           <Route path="/communities" element={<CommunitiesPage />} />
+          <Route path="/communities/conectadas" element={<CommunitiesConnectedPage />} />
+          <Route path="/communities/minhas" element={<CommunitiesMinePage />} />
+          <Route path="/communities/minhas/nova" element={<CommunityCreatePage />} />
+          <Route path="/communities/minhas/:communityId/editar" element={<CommunityCreatePage />} />
+          <Route path="/communities/minhas/:communityId" element={<CommunityDetailPage />} />
+          <Route path="/communities/configuracoes" element={<CommunitiesSettingsPage />} />
           <Route path="/about" element={<Navigate to="/about/community" replace />} />
           <Route path="/about/community" element={<AppInfoPage />} />
           <Route path="/about/cantavi" element={<CantaviAboutPage />} />
           <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/settings/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/settings/geral" element={<SettingsGeneralPage />} />
+          <Route path="/settings/temas" element={<SettingsThemesPage />} />
+          <Route path="/settings/acessibilidade" element={<SettingsAccessibilityPage />} />
+          <Route path="/settings/comunidade" element={<Navigate to="/communities/configuracoes" replace />} />
           <Route path="/settings/:section" element={<Navigate to="/settings" replace />} />
           <Route path="/themes" element={<SongThemesPage />} />
           <Route path="/themes/:themeId/add" element={<SongThemeAddPage />} />
@@ -237,7 +218,10 @@ export default function App() {
           <Route path="/previsualizacao" element={<Navigate to="/previews" replace />} />
           <Route path="/versoes" element={<Navigate to="/versions" replace />} />
           <Route path="/comunidades" element={<Navigate to="/communities" replace />} />
-          <Route path="/configuracoes/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/configuracoes/geral" element={<Navigate to="/settings/geral" replace />} />
+          <Route path="/configuracoes/temas" element={<Navigate to="/settings/temas" replace />} />
+          <Route path="/configuracoes/acessibilidade" element={<Navigate to="/settings/acessibilidade" replace />} />
+          <Route path="/configuracoes/comunidade" element={<Navigate to="/communities/configuracoes" replace />} />
           <Route path="/configuracoes/:section" element={<Navigate to="/settings" replace />} />
           <Route path="/configuracoes" element={<Navigate to="/settings" replace />} />
           <Route path="/sobre/comunidade" element={<Navigate to="/about/community" replace />} />
@@ -257,15 +241,15 @@ export default function App() {
           <Route path="/musicas/:id/editar" element={<LegacyParam to={(params) => `/songs/${params.id}/edit`} />} />
           <Route path="/musicas/:id/info" element={<LegacyParam to={(params) => `/songs/${params.id}/info`} />} />
           <Route path="/musicas/:id" element={<LegacyParam to={(params) => `/songs/${params.id}`} />} />
-          <Route path="/admin/geral" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/admin/geral" element={<Navigate to="/settings/geral" replace />} />
           <Route path="/admin/categorias" element={<Navigate to="/admin/categories" replace />} />
           <Route path="/admin/temas" element={<Navigate to="/admin/themes" replace />} />
           <Route path="/admin/versionamento" element={<Navigate to="/admin/versioning" replace />} />
           <Route path="/admin/planos" element={<Navigate to="/admin/plans" replace />} />
-          <Route path="/admin/configuracoes" element={<Navigate to="/admin/settings" replace />} />
+          <Route path="/admin/configuracoes" element={<Navigate to="/settings" replace />} />
           <Route path="/admin/cifrador/*" element={<Navigate to="/admin/chords" replace />} />
           <Route path="/admin/cifrador" element={<Navigate to="/admin/chords" replace />} />
-          <Route path="/instalar" element={<Navigate to="/admin/general" replace />} />
+          <Route path="/instalar" element={<Navigate to="/" replace />} />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route
@@ -292,21 +276,21 @@ function ProjectionRoute() {
 function PhoneSongForm() {
   const preview = useMobileChrome();
   const { id } = useParams();
-  if (preview) return <Navigate to={id ? `/songs/${id}` : "/"} replace />;
+  if (preview) return <Navigate to={id ? `/songs/${id}` : "/catalog"} replace />;
   return <SongFormPage />;
 }
 
-function AdminHome() {
-  const { visible, error } = useExperimentalHome();
-  return visible ? <ExperimentalHomePage /> : <CatalogPage preferenceError={error} />;
+function VersionsRoute() {
+  const visible = useShowVersionNotes();
+  if (!visible) return <Navigate to="/more" replace />;
+  return <VersionsPage />;
 }
 
-function ExperimentalCatalog() {
-  const { visible, error } = useExperimentalHome();
+function CatalogModePage() {
   const { mode } = useParams();
   const internal = mode === "lyrics" ? "letras" : mode === "voices" ? "vozes" : "";
-  if (!visible || !internal) return <Navigate to="/" replace />;
-  return <CatalogPage mode={internal} preferenceError={error} />;
+  if (!internal) return <Navigate to="/catalog" replace />;
+  return <CatalogPage mode={internal} />;
 }
 
 function LegacyParam({ to }) {

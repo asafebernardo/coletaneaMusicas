@@ -35,9 +35,25 @@ export function createSingleSongDocxBlob(model) {
         }),
       ],
       alignment: AlignmentType.CENTER,
-      spacing: { after: 360 },
+      spacing: { after: model.authorLine ? 120 : 360 },
     }),
   ];
+  if (model.authorLine) {
+    children.push(
+      new Paragraph({
+        children: [
+          new TextRun({
+            text: model.authorLine,
+            color: "000000",
+            font: "Arial",
+            size: 24,
+          }),
+        ],
+        alignment: AlignmentType.CENTER,
+        spacing: { after: 360 },
+      }),
+    );
+  }
 
   model.blocks.forEach((block) => {
     if (block.type === "chorus") {

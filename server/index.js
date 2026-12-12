@@ -2,6 +2,11 @@ import "dotenv/config";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import express from "express";
+import { appConfig, isDatabaseEnabled } from "./config.js";
+import { bootstrapServer } from "./bootstrap.js";
+import { requireAdmin } from "./middleware/adminAuth.js";
+import { createAdminCommunityRouter } from "./routes/adminCommunities.js";
+import { createCommunityPublicRouter } from "./routes/communities.js";
 import {
   createSong,
   createCategory,
@@ -15,12 +20,9 @@ import {
   streamCoverFile,
   streamProjectionImage,
   updateSong,
-} from "./songs-store.js";
+} from "./storage/index.js";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const distDir = path.join(root, "dist");
-const port = Number(process.env.PORT || 3002);
-const isProduction = process.env.NODE_ENV === "production";
+const { distDir, port, isProduction } = appConfig();
 
 const app = express();
 app.disable("x-powered-by");
@@ -39,9 +41,21 @@ function sendResult(res, result, successStatus = 200) {
   res.status(successStatus).json(result.song ?? result);
 }
 
-app.get("/api/health", (_req, res) => {
-  res.json({ ok: true, app: "coletanea-louvor" });
+function requireAdminIfDatabase(req, res, next) {
+  if (!isDatabaseEnabled()) return next();
+  return requireAdmin(req, res, next);
+}
+
+app.get("/api/health", async (_req, res) => {
+  res.json({
+    ok: true,
+    app: "cantavi",
+    storage: isDatabaseEnabled() ? "postgres" : "files",
+  });
 });
+
+app.use("/api/communities", createCommunityPublicRouter());
+app.use("/api/admin", createAdminCommunityRouter());
 
 app.get("/api/categories", async (_req, res, next) => {
   try {
@@ -51,7 +65,7 @@ app.get("/api/categories", async (_req, res, next) => {
   }
 });
 
-app.post("/api/categories", async (req, res, next) => {
+app.post("/api/categories", requireAdminIfDatabase, async (req, res, next) => {
   try {
     sendResult(res, await createCategory(req.body), 201);
   } catch (error) {
@@ -99,7 +113,7 @@ app.get("/api/projection-images", async (_req, res, next) => {
   }
 });
 
-app.post("/api/projection-images", async (req, res, next) => {
+app.post("/api/projection-images", requireAdminIfDatabase, async (req, res, next) => {
   try {
     const result = await saveProjectionImage(req.body);
     if (result?.error) {
@@ -138,7 +152,7 @@ app.get("/api/songs/:id", async (req, res, next) => {
   }
 });
 
-app.post("/api/songs", async (req, res, next) => {
+app.post("/api/songs", requireAdminIfDatabase, async (req, res, next) => {
   try {
     sendResult(res, await createSong(req.body), 201);
   } catch (error) {
@@ -146,7 +160,7 @@ app.post("/api/songs", async (req, res, next) => {
   }
 });
 
-app.put("/api/songs/:id", async (req, res, next) => {
+app.put("/api/songs/:id", requireAdminIfDatabase, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) {
@@ -159,7 +173,7 @@ app.put("/api/songs/:id", async (req, res, next) => {
   }
 });
 
-app.delete("/api/songs/:id", async (req, res, next) => {
+app.delete("/api/songs/:id", requireAdminIfDatabase, async (req, res, next) => {
   try {
     const id = Number(req.params.id);
     if (!Number.isInteger(id)) {
@@ -193,6 +207,16 @@ app.use((error, _req, res, _next) => {
   res.status(500).json({ error: "erro_interno" });
 });
 
-app.listen(port, "127.0.0.1", () => {
-  console.log(`Cantavi API em http://127.0.0.1:${port}`);
-});
+async function start() {
+  try {
+    const boot = await bootstrapServer();
+    app.listen(port, "127.0.0.1", () => {
+      console.log(`Cantavi API em http://127.0.0.1:${port} (${boot.storage})`);
+    });
+  } catch (error) {
+    console.error("Falha ao iniciar o servidor:", error);
+    process.exit(1);
+  }
+}
+
+start();

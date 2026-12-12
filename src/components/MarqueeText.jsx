@@ -3,12 +3,18 @@ import { useEffect, useRef, useState } from "react";
 const GAP = 48;
 const SPEED = 36;
 
-export default function MarqueeText({ text, className = "" }) {
+export default function MarqueeText({ text, className = "", maxChars = null }) {
   const boxRef = useRef(null);
   const sampleRef = useRef(null);
   const [motion, setMotion] = useState(null);
+  const label = String(text ?? "");
+  const forceEllipsis = maxChars != null && label.length > maxChars;
 
   useEffect(() => {
+    if (forceEllipsis) {
+      setMotion(null);
+      return undefined;
+    }
     const box = boxRef.current;
     const sample = sampleRef.current;
     if (!box || !sample) return undefined;

@@ -59,7 +59,11 @@ function Stanza({ lines, showVoices, italic }) {
       {lines.map((line, index) => (
         <p key={index} className={`whitespace-pre-wrap ${italic ? "italic" : ""}`}>
           {line.segments.map((segment, segmentIndex) => (
-            <span key={segmentIndex} className={voiceClass(segment.voice, showVoices)}>
+            <span
+              key={segmentIndex}
+              data-voice={showVoices && segment.voice ? segment.voice : undefined}
+              className={voiceClass(segment.voice, showVoices)}
+            >
               {segment.text}
             </span>
           ))}
@@ -177,6 +181,7 @@ export default function Lyrics({
   titulo = "",
   autor = "",
   ano = "",
+  showTitleBlock = true,
 }) {
   const cleanRefrao = stripRefrainLabel(refrao);
   const lead = Boolean(refraoPrimeiro);
@@ -184,12 +189,12 @@ export default function Lyrics({
 
   return (
     <article
-      className={`space-y-7 px-5 pb-8 pt-7 font-lyric font-normal leading-[1.75] ${
+      className={`song-lyrics space-y-7 px-5 pb-8 pt-7 font-lyric font-normal leading-[1.75] ${
         showChords ? "text-left" : "text-center"
       }`}
       style={{ fontSize: `${fontSize}px` }}
     >
-      {titulo ? (
+      {showTitleBlock && titulo ? (
         <header className="min-w-0">
           <h1 className="text-[1.4em] font-bold leading-snug">{titulo}</h1>
           <SongCredit autor={autor} ano={ano} align={showChords ? "left" : "center"} />

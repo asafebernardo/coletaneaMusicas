@@ -56,7 +56,11 @@ export default function SongInfoPage() {
     event.preventDefault();
     setLeaving(true);
     leaveTimeout.current = window.setTimeout(() => navigate(`/songs/${numericId}`, {
-      state: { categoryReturn: location.state?.categoryReturn, viewMode: location.state?.viewMode },
+      state: {
+        categoryReturn: location.state?.categoryReturn,
+        viewMode: location.state?.viewMode,
+        fromSongInfo: true,
+      },
     }), 200);
   };
 
@@ -98,7 +102,7 @@ export default function SongInfoPage() {
         ) : status === "missing" ? (
           <div className="px-6 py-16 text-center">
             <p className="text-base font-medium">Música não encontrada</p>
-            <Link to="/" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
+            <Link to="/catalog" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
               Voltar à lista
             </Link>
           </div>

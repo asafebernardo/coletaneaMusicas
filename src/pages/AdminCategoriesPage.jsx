@@ -52,7 +52,7 @@ export default function AdminCategoriesPage() {
 
   return (
     <>
-      <PageHeader title="Cadastro de categorias" subtitle="Autores, álbuns e anos" backTo="/admin" backLabel="Voltar para Admin" />
+      <PageHeader title="Cadastro de metadados" subtitle="Vocabulário de autores, álbuns e anos no formulário" backTo="/communities" backLabel="Voltar para Comunidades" />
       {error || songError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{error || songError}</p> : null}
       {!registered || status === "loading" ? (
         !error ? <p className="p-4 text-sm text-ink-soft">Carregando cadastros...</p> : null

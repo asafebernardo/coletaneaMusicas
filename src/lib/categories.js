@@ -1,5 +1,6 @@
 import { fold, getSongAuthor, groupSongs, splitLabels } from "./songs.js";
 
+/** Categorias derivadas dos metadados técnicos da música (somente leitura). */
 export const CATEGORY_TYPES = [
   { id: "autor", label: "Autores" },
   { id: "album", label: "Álbuns" },

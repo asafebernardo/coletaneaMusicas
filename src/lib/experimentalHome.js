@@ -1,8 +1,104 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useActiveCommunity } from "./communities.js";
 import { songHasVoices } from "./voices.js";
 
 export const EXPERIMENTAL_HOME_KEY = "coletanea-experimental-home";
+export const HOME_ENTRY_KEY = "coletanea-home-entry";
+export const HOME_ENTRY_CONSUMED_KEY = "coletanea-home-entry-consumed";
+export const HOME_ENTRY_EVENT = "coletanea-home-entry-change";
+export const HOME_ENTRY_IDS = ["letras", "cifras", "projecao", "playlists"];
 const CHANGE_EVENT = "coletanea-experimental-home-change";
+
+function scopedHomeEntryKey(communityId) {
+  return communityId ? `${HOME_ENTRY_KEY}:${communityId}` : HOME_ENTRY_KEY;
+}
+
+export function readHomeEntry(storage, community) {
+  try {
+    const scoped = community?.id ? storage.getItem(scopedHomeEntryKey(community.id)) : null;
+    if (HOME_ENTRY_IDS.includes(scoped)) return scoped;
+    if (community?.homePadrao === "letras" || community?.homePadrao === "cifras") return community.homePadrao;
+    const value = storage.getItem(HOME_ENTRY_KEY);
+    return HOME_ENTRY_IDS.includes(value) ? value : "";
+  } catch {
+    return "";
+  }
+}
+
+export function writeHomeEntry(id, storage, communityId) {
+  if (!HOME_ENTRY_IDS.includes(id)) throw new Error("Atalho da home inválido.");
+  storage.setItem(scopedHomeEntryKey(communityId), id);
+  emitHomeEntryChange(storage);
+}
+
+function emitHomeEntryChange(storage) {
+  if (typeof window === "undefined") return;
+  try {
+    if (storage === localStorage) window.dispatchEvent(new Event(HOME_ENTRY_EVENT));
+  } catch {
+    // localStorage pode estar indisponível
+  }
+}
+
+export function navForHomeEntry(id) {
+  if (id === "letras") return { id, label: "Letras", to: "/catalog/lyrics" };
+  if (id === "cifras") return { id, label: "Cifras", to: "/catalog" };
+  if (id === "playlists") return { id, label: "Playlists", to: "/previews" };
+  if (id === "projecao") return { id, label: "Projeção", to: "/projection" };
+  return { id: "", label: "Músicas", to: "/catalog" };
+}
+
+export function homeNavIsActive(pathname, to) {
+  if (to === "/catalog/lyrics" || to === "/catalog") {
+    return pathname === "/catalog" || pathname.startsWith("/catalog/") || pathname.startsWith("/songs/");
+  }
+  if (to === "/previews") return pathname === "/previews" || pathname.startsWith("/previews/");
+  if (to === "/projection") return pathname === "/projection" || pathname.startsWith("/projection/");
+  return pathname === to;
+}
+
+export function useHomeNav() {
+  const community = useActiveCommunity();
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    const sync = () => setTick((value) => value + 1);
+    window.addEventListener("storage", sync);
+    window.addEventListener(HOME_ENTRY_EVENT, sync);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener(HOME_ENTRY_EVENT, sync);
+    };
+  }, []);
+  return useMemo(
+    () => navForHomeEntry(readHomeEntry(localStorage, community)),
+    [community, tick],
+  );
+}
+
+export function consumeHomeEntry(storage) {
+  if (storage.getItem(HOME_ENTRY_CONSUMED_KEY) === "1") return false;
+  storage.setItem(HOME_ENTRY_CONSUMED_KEY, "1");
+  return true;
+}
+
+export function pathForHomeEntry(id) {
+  if (id === "letras") return "/catalog/lyrics";
+  if (id === "playlists") return "/previews";
+  return "/";
+}
+
+export function applyCommunityHomePadrao(community, storage) {
+  if (!community?.id) return "";
+  const store = storage;
+  const scoped = store.getItem(scopedHomeEntryKey(community.id));
+  if (!HOME_ENTRY_IDS.includes(scoped)) {
+    const padrao = community.homePadrao === "cifras" ? "cifras" : "letras";
+    store.setItem(scopedHomeEntryKey(community.id), padrao);
+  }
+  store.removeItem(HOME_ENTRY_CONSUMED_KEY);
+  emitHomeEntryChange(store);
+  return readHomeEntry(store, community);
+}
 
 export function readExperimentalHome(storage) {
   return storage.getItem(EXPERIMENTAL_HOME_KEY) === "1";

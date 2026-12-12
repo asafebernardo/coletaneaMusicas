@@ -4,12 +4,17 @@ import PageHeader from "@/components/PageHeader.jsx";
 import ReleaseNotes from "@/components/ReleaseNotes.jsx";
 import { useWebApp } from "@/lib/webLayout.js";
 import {
+  looksLikeCommunityAboutHtml,
+  sanitizeCommunityAboutHtml,
+} from "@/lib/communityAbout.js";
+import {
   COMMUNITY_EVENT,
   DEFAULT_COMMUNITY_ID,
   communityMarkSrc,
   getActiveCommunity,
 } from "@/lib/communities.js";
 import { COMMUNITY_VERSION_EVENT, readCommunityRelease } from "@/lib/communityVersions.js";
+import { useShowVersionNotes } from "@/lib/versionsPreference.js";
 
 /**
  * Sobre da comunidade aberta.
@@ -38,14 +43,15 @@ export default function AppInfoPage() {
   const mark = communityMarkSrc(community.id);
   const logoSrc = mark || `${base}logo.jpeg`;
   const logoAlt = mark ? community.nome : "Logo Cantavi";
+  const showVersionNotes = useShowVersionNotes();
 
   return (
     <>
       <PageHeader
         title="Sobre a comunidade"
         subtitle={community.nome}
-        backTo="/more"
-        backLabel="Voltar para Mais+"
+        backTo="/"
+        backLabel="Voltar à home"
       />
       {web ? (
         description.versiculo ? (
@@ -56,11 +62,13 @@ export default function AppInfoPage() {
       ) : (
         <PhoneAbout description={description} logoSrc={logoSrc} logoAlt={logoAlt} />
       )}
-      {community.id === DEFAULT_COMMUNITY_ID ? (
-        <ReleaseNotes field="comunidade" />
-      ) : (
-        <CommunityVersionNotes communityId={community.id} tick={tick} />
-      )}
+      {showVersionNotes ? (
+        community.id === DEFAULT_COMMUNITY_ID ? (
+          <ReleaseNotes field="comunidade" />
+        ) : (
+          <CommunityVersionNotes communityId={community.id} tick={tick} />
+        )
+      ) : null}
     </>
   );
 }
@@ -70,14 +78,28 @@ function descriptionFor(community) {
     return { ...APP_DESCRIPTION, versao: "" };
   }
   const descricao = String(community.descricao ?? "").replace(/\s+/g, " ").trim();
-  const sobre = String(community.sobre ?? "").replace(/\s+/g, " ").trim();
-  const paragraphs = [descricao, sobre].filter(Boolean);
+  const sobre = String(community.sobre ?? "").trim();
+  if (looksLikeCommunityAboutHtml(sobre)) {
+    return {
+      titulo: community.nome,
+      versao: "",
+      subtitulo: "Sobre a comunidade",
+      boasVindas: "",
+      introducao: "",
+      aboutHtml: sanitizeCommunityAboutHtml(sobre),
+      versiculo: null,
+      mensagem: [],
+      direitosAutorais: null,
+    };
+  }
+  const paragraphs = [descricao, sobre.replace(/\s+/g, " ").trim()].filter(Boolean);
   return {
     titulo: community.nome,
     versao: "",
     subtitulo: "Sobre a comunidade",
     boasVindas: "",
     introducao: paragraphs[0] || "",
+    aboutHtml: "",
     versiculo: null,
     mensagem: paragraphs.slice(1),
     direitosAutorais: null,
@@ -85,7 +107,7 @@ function descriptionFor(community) {
 }
 
 function PhoneAbout({ description, logoSrc, logoAlt }) {
-  const { titulo, versao, subtitulo, boasVindas, introducao, versiculo, mensagem, direitosAutorais } = description;
+  const { titulo, versao, subtitulo, boasVindas, introducao, aboutHtml, versiculo, mensagem, direitosAutorais } = description;
 
   return (
     <div className="flex flex-col items-center px-5 py-8 text-center">
@@ -103,9 +125,10 @@ function PhoneAbout({ description, logoSrc, logoAlt }) {
             <h3 className="text-xs font-semibold uppercase tracking-wider text-pine">{subtitulo}</h3>
           ) : null}
           {boasVindas ? <p className="text-base font-semibold text-ink">{boasVindas}</p> : null}
-          {introducao ? <p className="text-sm leading-relaxed text-ink-soft">{introducao}</p> : null}
+          {aboutHtml ? <AboutHtml html={aboutHtml} /> : null}
+          {!aboutHtml && introducao ? <p className="text-sm leading-relaxed text-ink-soft">{introducao}</p> : null}
           <Verse versiculo={versiculo} />
-          <Message paragraphs={mensagem} />
+          {!aboutHtml ? <Message paragraphs={mensagem} /> : null}
         </section>
         <Copyright note={direitosAutorais} />
       </div>
@@ -114,7 +137,7 @@ function PhoneAbout({ description, logoSrc, logoAlt }) {
 }
 
 function DesktopAbout({ description, logoSrc, logoAlt }) {
-  const { titulo, versao, subtitulo, boasVindas, introducao, versiculo, mensagem, direitosAutorais } = description;
+  const { titulo, versao, subtitulo, boasVindas, introducao, aboutHtml, versiculo, mensagem, direitosAutorais } = description;
 
   return (
     <div className="mx-auto w-full max-w-5xl px-8 py-8">
@@ -136,7 +159,8 @@ function DesktopAbout({ description, logoSrc, logoAlt }) {
       <div className="mt-8 grid grid-cols-[minmax(16rem,0.85fr)_minmax(0,1.15fr)] items-start gap-6">
         <section className="rounded-2xl border border-line bg-paper/50 px-6 py-5 text-left">
           {boasVindas ? <h3 className="text-lg font-semibold text-ink">{boasVindas}</h3> : null}
-          {introducao ? <p className="mt-2 text-sm leading-relaxed text-ink-soft">{introducao}</p> : null}
+          {aboutHtml ? <div className="mt-2"><AboutHtml html={aboutHtml} /></div> : null}
+          {!aboutHtml && introducao ? <p className="mt-2 text-sm leading-relaxed text-ink-soft">{introducao}</p> : null}
           <div className="mt-5">
             <Verse versiculo={versiculo} align="left" />
           </div>
@@ -156,7 +180,7 @@ function DesktopAbout({ description, logoSrc, logoAlt }) {
 }
 
 function DesktopShort({ description, logoSrc, logoAlt }) {
-  const { titulo, subtitulo, introducao, mensagem } = description;
+  const { titulo, subtitulo, introducao, aboutHtml, mensagem } = description;
   const extra = Array.isArray(mensagem) ? mensagem.filter(Boolean) : [];
 
   return (
@@ -175,9 +199,14 @@ function DesktopShort({ description, logoSrc, logoAlt }) {
         </div>
       </header>
 
-      {introducao || extra.length ? (
+      {aboutHtml || introducao || extra.length ? (
         <div className="mt-8 grid items-start gap-6 md:grid-cols-2">
-          {introducao ? (
+          {aboutHtml ? (
+            <section className="rounded-2xl border border-line bg-paper/50 px-6 py-5 text-left">
+              <h3 className="text-lg font-semibold text-ink">{titulo}</h3>
+              <div className="mt-2"><AboutHtml html={aboutHtml} /></div>
+            </section>
+          ) : introducao ? (
             <section className="rounded-2xl border border-line bg-paper/50 px-6 py-5 text-left">
               <h3 className="text-lg font-semibold text-ink">{titulo}</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{introducao}</p>
@@ -198,9 +227,8 @@ function DesktopShort({ description, logoSrc, logoAlt }) {
 function CommunityVersionNotes({ communityId, tick }) {
   const release = useMemo(() => readCommunityRelease(communityId), [communityId, tick]);
   const versions = [...release.versoes].reverse();
-
   return (
-    <section aria-labelledby="notas-comunidade-local" className="mx-auto w-full max-w-5xl space-y-3 px-5 pb-10 pt-2 sm:px-8">
+    <section aria-labelledby="notas-comunidade-local" className="mx-auto w-full max-w-lg space-y-3 px-5 py-6">
       <h2 id="notas-comunidade-local" className="text-base font-semibold text-ink">
         Notas de versão
       </h2>
@@ -238,6 +266,16 @@ function Verse({ versiculo, align = "center" }) {
         <footer className="mt-1 text-xs font-semibold text-pine">({versiculo.referencia})</footer>
       ) : null}
     </blockquote>
+  );
+}
+
+function AboutHtml({ html }) {
+  if (!html) return null;
+  return (
+    <div
+      className="community-about-html w-full text-left text-sm leading-relaxed text-ink-soft"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 

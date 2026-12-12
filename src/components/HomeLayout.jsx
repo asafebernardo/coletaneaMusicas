@@ -1,7 +1,9 @@
 import { useEffect, useRef } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
+import HomeEntryIcon from "@/components/HomeEntryIcon.jsx";
+import { homeNavIsActive, useHomeNav } from "@/lib/experimentalHome.js";
 import { useI18n } from "@/lib/i18n.js";
-import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
+import { getAccentHex, useAccent, useResolvedTheme } from "@/lib/theme.js";
 import { useIsWebLayout, useMobileChrome } from "@/lib/webLayout.js";
 
 const barItem =
@@ -20,6 +22,10 @@ const MORE_PATHS = new Set([
   "/about/cantavi",
   "/about/community",
   "/communities",
+  "/communities/conectadas",
+  "/communities/minhas",
+  "/communities/minhas/nova",
+  "/communities/configuracoes",
   "/versions",
   "/settings",
   "/themes",
@@ -28,12 +34,19 @@ const MORE_PATHS = new Set([
   "/admin",
   "/admin/previews",
   "/admin/settings",
-  "/start",
 ]);
 
 function pageRank(pathname) {
   if (pathname === "/") return 0;
-  if (pathname === "/more") return 1;
+  if (
+    pathname === "/catalog" ||
+    pathname.startsWith("/catalog/") ||
+    pathname === "/more" ||
+    pathname === "/previews" ||
+    pathname === "/projection"
+  ) {
+    return 1;
+  }
   return 1 + pathname.split("/").filter(Boolean).length;
 }
 
@@ -52,19 +65,22 @@ export default function HomeLayout() {
     previousRank.current = rank;
   }, [rank]);
   const { t } = useI18n();
-  const theme = useTheme();
+  const theme = useResolvedTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
   const web = useIsWebLayout() && !useMobileChrome();
-  const isMoreActive = MORE_PATHS.has(pathname) ||
+  const homeNav = useHomeNav();
+  const isHomeActive = pathname === "/";
+  const isSongsActive = homeNavIsActive(pathname, homeNav.to);
+  const isMoreActive = !isSongsActive && (MORE_PATHS.has(pathname) ||
     pathname.startsWith("/themes/") || pathname.startsWith("/settings/") ||
     pathname.startsWith("/admin/") || pathname.startsWith("/categories/") ||
-    pathname.startsWith("/about");
+    pathname.startsWith("/about") || pathname.startsWith("/communities/minhas/"));
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
-        <div key={pathname} className={direction}>
+        <div key={pathname} className={`${direction} h-full min-h-0`}>
           <Outlet />
         </div>
       </div>
@@ -72,17 +88,26 @@ export default function HomeLayout() {
         <nav
           aria-label={t("Navegação principal")}
           data-accent={accent}
-          className="grid shrink-0 grid-cols-2 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+          className="grid shrink-0 grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <NavLink
             to="/"
             end
-            className={({ isActive }) => `${barItem} ${isActive ? barOn : barOff}`}
-            style={({ isActive }) => (isActive ? { color: activeColor } : undefined)}
-            aria-label={t("Músicas")}
+            className={() => `${barItem} ${isHomeActive ? barOn : barOff}`}
+            style={() => (isHomeActive ? { color: activeColor } : undefined)}
+            aria-label={t("Início")}
           >
-            <PraiseIcon />
-            {t("Músicas")}
+            <HomeIcon />
+            {t("Início")}
+          </NavLink>
+          <NavLink
+            to={homeNav.to}
+            className={() => `${barItem} ${isSongsActive ? barOn : barOff}`}
+            style={() => (isSongsActive ? { color: activeColor } : undefined)}
+            aria-label={t(homeNav.label)}
+          >
+            <HomeEntryIcon id={homeNav.id} />
+            {t(homeNav.label)}
           </NavLink>
           <NavLink
             to="/more"
@@ -99,7 +124,7 @@ export default function HomeLayout() {
   );
 }
 
-function PraiseIcon() {
+function HomeIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
@@ -111,9 +136,8 @@ function PraiseIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d="M9 18V5l12-2v13" />
-      <circle cx="6" cy="18" r="3" />
-      <circle cx="18" cy="16" r="3" />
+      <path d="M4 10.5 12 4l8 6.5V20a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20z" />
+      <path d="M9.5 21.5v-7h5v7" />
     </svg>
   );
 }

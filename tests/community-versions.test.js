@@ -9,9 +9,12 @@ import {
   readCommunityRelease,
   setCommunityAudioDownloads,
   setCommunityChangePublished,
+  setCommunitySharingEnabled,
   setCommunityUpdateMode,
   stageCommunityEdit,
+  isCommunitySharingVisible,
 } from "../src/lib/communityVersions.js";
+import { DEFAULT_COMMUNITY } from "../src/lib/communities.js";
 
 function memoryStorage() {
   const map = new Map();

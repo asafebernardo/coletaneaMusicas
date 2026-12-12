@@ -1,10 +1,28 @@
 import { useSyncExternalStore } from "react";
+import { isPersonalRepertoireAppearanceScope } from "./appearanceScope.js";
+import { COMMUNITY_EVENT } from "./communities.js";
 
 export const THEME_KEY = "coletanea-theme";
 export const ACCENT_KEY = "coletanea-accent";
 export const CONTRAST_KEY = "coletanea-contrast";
 export const READING_KEY = "coletanea-reading";
 export const MONO_KEY = "coletanea-mono";
+export const EPILEPSY_SAFE_KEY = "coletanea-epilepsy-safe";
+export const PAPER_TONE_KEY = "coletanea-paper-tone";
+export const UI_DENSITY_KEY = "coletanea-ui-density";
+export const PROJECTION_PRESET_KEY = "coletanea-projection-preset";
+
+export const PAPER_TONES = {
+  default: "default",
+  cream: "cream",
+  white: "white",
+  oled: "oled",
+};
+
+export const UI_DENSITIES = {
+  comfortable: "comfortable",
+  compact: "compact",
+};
 
 export const ACCENT_OPTIONS = [
   {
@@ -212,6 +230,10 @@ let currentAccent = "azul";
 let highContrast = false;
 let readingMode = false;
 let monochrome = false;
+let epilepsySafeMode = false;
+let paperTone = PAPER_TONES.default;
+let uiDensity = UI_DENSITIES.comfortable;
+let projectionPreset = false;
 let followsSystemTheme = false;
 let systemThemeMedia = null;
 const listeners = new Set();
@@ -266,6 +288,21 @@ function applyCssVariables(themeValue, accentValue) {
   else delete root.dataset.reading;
   if (monochrome) root.dataset.mono = "on";
   else delete root.dataset.mono;
+  if (epilepsySafeMode) root.dataset.epilepsySafe = "on";
+  else delete root.dataset.epilepsySafe;
+
+  const personalRepertoire = isPersonalRepertoireAppearanceScope();
+  const effectivePaper = personalRepertoire ? paperTone : PAPER_TONES.default;
+  const effectiveDensity = personalRepertoire ? uiDensity : UI_DENSITIES.comfortable;
+  const effectiveProjection = personalRepertoire && projectionPreset;
+
+  if (effectivePaper && effectivePaper !== PAPER_TONES.default) root.dataset.paperTone = effectivePaper;
+  else delete root.dataset.paperTone;
+  if (effectiveDensity === UI_DENSITIES.compact) root.dataset.uiDensity = "compact";
+  else delete root.dataset.uiDensity;
+  if (effectiveProjection) root.dataset.projectionPreset = "on";
+  else delete root.dataset.projectionPreset;
+
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta) meta.setAttribute("content", THEME_COLOR[themeValue] || THEME_COLOR.light);
 }
@@ -326,6 +363,69 @@ export function setMonochrome(next) {
   listeners.forEach((listener) => listener());
 }
 
+function readStoredChoice(key, fallback, valid) {
+  try {
+    const stored = localStorage.getItem(key);
+    return valid.has(stored) ? stored : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function getPaperTone() {
+  return paperTone;
+}
+
+export function setPaperTone(next) {
+  if (!Object.values(PAPER_TONES).includes(next)) return;
+  paperTone = next;
+  try {
+    localStorage.setItem(PAPER_TONE_KEY, next);
+  } catch {
+    /* ignore */
+  }
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function getUiDensity() {
+  return uiDensity;
+}
+
+export function setUiDensity(next) {
+  if (!Object.values(UI_DENSITIES).includes(next)) return;
+  uiDensity = next;
+  try {
+    localStorage.setItem(UI_DENSITY_KEY, next);
+  } catch {
+    /* ignore */
+  }
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function getProjectionPreset() {
+  return projectionPreset;
+}
+
+export function setProjectionPreset(next) {
+  projectionPreset = Boolean(next);
+  writeFlag(PROJECTION_PRESET_KEY, projectionPreset);
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
+export function getEpilepsySafeMode() {
+  return epilepsySafeMode;
+}
+
+export function setEpilepsySafeMode(next) {
+  epilepsySafeMode = Boolean(next);
+  writeFlag(EPILEPSY_SAFE_KEY, epilepsySafeMode);
+  applyCssVariables(current, currentAccent);
+  listeners.forEach((listener) => listener());
+}
+
 export function useMonochrome() {
   return useSyncExternalStore(subscribeTheme, getMonochrome, () => false);
 }
@@ -338,12 +438,33 @@ export function useReadingMode() {
   return useSyncExternalStore(subscribeTheme, getReadingMode, () => false);
 }
 
+export function usePaperTone() {
+  return useSyncExternalStore(subscribeTheme, getPaperTone, () => PAPER_TONES.default);
+}
+
+export function useUiDensity() {
+  return useSyncExternalStore(subscribeTheme, getUiDensity, () => UI_DENSITIES.comfortable);
+}
+
+export function useProjectionPreset() {
+  return useSyncExternalStore(subscribeTheme, getProjectionPreset, () => false);
+}
+
+export function useEpilepsySafeMode() {
+  return useSyncExternalStore(subscribeTheme, getEpilepsySafeMode, () => false);
+}
+
 export function getAccentHex(themeValue = current, accentValue = currentAccent) {
   const option = ACCENT_MAP.get(accentValue) || ACCENT_MAP.get("azul");
   return themeValue === "dark" ? option.darkSwatch : option.swatch;
 }
 
 export function getTheme() {
+  if (followsSystemTheme) return "system";
+  return current;
+}
+
+export function getResolvedTheme() {
   return current;
 }
 
@@ -357,6 +478,19 @@ export function subscribeTheme(listener) {
 }
 
 export function setTheme(next) {
+  if (next === "system") {
+    if (!isPersonalRepertoireAppearanceScope()) return;
+    followsSystemTheme = true;
+    current = readSystemTheme();
+    try {
+      localStorage.removeItem(THEME_KEY);
+    } catch {
+      /* ignore */
+    }
+    applyCssVariables(current, currentAccent);
+    listeners.forEach((listener) => listener());
+    return;
+  }
   if (next !== "light" && next !== "dark") return;
   followsSystemTheme = false;
   current = next;
@@ -394,29 +528,37 @@ export function initTheme() {
   highContrast = readStoredFlag(CONTRAST_KEY);
   readingMode = readStoredFlag(READING_KEY);
   monochrome = readStoredFlag(MONO_KEY);
+  epilepsySafeMode = readStoredFlag(EPILEPSY_SAFE_KEY);
+  paperTone = readStoredChoice(PAPER_TONE_KEY, PAPER_TONES.default, new Set(Object.values(PAPER_TONES)));
+  uiDensity = readStoredChoice(UI_DENSITY_KEY, UI_DENSITIES.comfortable, new Set(Object.values(UI_DENSITIES)));
+  projectionPreset = readStoredFlag(PROJECTION_PRESET_KEY);
   applyCssVariables(current, currentAccent);
 
-  if (systemThemeMedia) {
-    if (systemThemeMedia.removeEventListener) {
-      systemThemeMedia.removeEventListener("change", handleSystemThemeChange);
-    } else {
-      systemThemeMedia.removeListener(handleSystemThemeChange);
-    }
-  }
-  systemThemeMedia = window.matchMedia?.("(prefers-color-scheme: dark)") || null;
-  if (systemThemeMedia) {
-    if (systemThemeMedia.addEventListener) {
-      systemThemeMedia.addEventListener("change", handleSystemThemeChange);
-    } else {
-      systemThemeMedia.addListener(handleSystemThemeChange);
-    }
+  window.addEventListener(COMMUNITY_EVENT, () => {
+    applyCssVariables(current, currentAccent);
+    listeners.forEach((listener) => listener());
+  });
+
+  const colorScheme = window.matchMedia?.("(prefers-color-scheme: dark)");
+  if (colorScheme) {
+    const onSystemThemeChange = () => {
+      if (!followsSystemTheme) return;
+      current = readSystemTheme();
+      applyCssVariables(current, currentAccent);
+      listeners.forEach((listener) => listener());
+    };
+    colorScheme.addEventListener("change", onSystemThemeChange);
   }
 }
 
-export function useTheme() {
-  return useSyncExternalStore(subscribeTheme, getTheme, () => "light");
+export function useResolvedTheme() {
+  return useSyncExternalStore(subscribeTheme, getResolvedTheme, () => "light");
 }
 
 export function useAccent() {
   return useSyncExternalStore(subscribeTheme, getAccent, () => "azul");
+}
+
+export function useTheme() {
+  return useSyncExternalStore(subscribeTheme, getTheme, () => "system");
 }

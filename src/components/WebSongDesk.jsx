@@ -12,7 +12,8 @@ import {
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
 import SongListMenu from "@/components/SongListMenu.jsx";
 import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
-import { canManageSongs, getSongLyricAuthor } from "@/lib/songs.js";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import { getSongLyricAuthor } from "@/lib/songs.js";
 import { getActiveCommunity } from "@/lib/communities.js";
 import { readDraftSong } from "@/lib/communityVersions.js";
 
@@ -24,7 +25,7 @@ const inputClass =
   "min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink outline-none ring-pine focus:ring-2 disabled:opacity-70";
 
 export default function WebSongDesk({ mode = "leitura", onModeChange }) {
-  const canManage = canManageSongs();
+  const canManage = useShowsAdminUi();
   const viewMode = canManage && mode === "edicao" ? "edicao" : "leitura";
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -157,7 +158,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setError("");
     setConfirmDelete(false);
     setScreen("list");
-    navigate("/", { state: { fromSong: true } });
+    navigate("/catalog", { state: { fromSong: true } });
   };
 
   const startCreate = () => {
@@ -168,7 +169,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setForm(structuredClone(emptySongForm));
     setTab("info");
     setScreen("create");
-    navigate("/");
+    navigate("/catalog");
   };
 
   const markSaved = () => {

@@ -1,14 +1,12 @@
-import { Link } from "react-router-dom";
-import PageHeader from "@/components/PageHeader.jsx";
-import { useI18n } from "@/lib/i18n.js";
+import { Navigate } from "react-router-dom";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 
-const ADMIN_OPTIONS = [
+export const ADMIN_OPTIONS = [
   {
     id: "explorar-categorias",
     label: "Categorias",
-    description: "Músicas por autor, álbum e ano",
-    to: "/categories",
+    description: "Dados da música, minhas listas e listas da comunidade",
+    to: "/category-themes",
     icon: CollectionIcon,
   },
   {
@@ -20,8 +18,8 @@ const ADMIN_OPTIONS = [
   },
   {
     id: "categorias",
-    label: "Cadastro de categorias",
-    description: "Autores, álbuns e anos",
+    label: "Cadastro de metadados",
+    description: "Vocabulário de autores, álbuns e anos no formulário",
     to: "/admin/categories",
     icon: SettingsIcon,
   },
@@ -31,13 +29,6 @@ const ADMIN_OPTIONS = [
     description: "Adicionar áudio às músicas sem prévia",
     to: "/admin/previews",
     icon: PendingAudioIcon,
-  },
-  {
-    id: "geral",
-    label: "Geral",
-    description: "Instalação, créditos, menu Versões e configurações do ADM",
-    to: "/admin/general",
-    icon: GeneralIcon,
   },
   {
     id: "versionamento",
@@ -82,46 +73,7 @@ const ADMIN_OPTIONS = [
 ];
 
 export default function AdminPage() {
-  const { t } = useI18n();
-  return (
-    <>
-      <PageHeader title="Admin" subtitle="Ferramentas temporárias de administração" backTo="/more" backLabel="Voltar para Mais+" />
-
-      <ul>
-        {ADMIN_OPTIONS.map((option) => {
-          const Icon = option.icon;
-          return (
-            <li key={option.id} className="border-b border-line/80 last:border-b-0">
-              <Link
-                to={option.to}
-                className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
-              >
-                <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">
-                  <Icon />
-                </span>
-                <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
-                <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[0.9375rem] font-medium text-ink">
-                      {t(option.label)}
-                    </span>
-                    {option.description ? (
-                      <span className="mt-0.5 block truncate text-xs leading-snug text-ink-soft">
-                        {t(option.description)}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span aria-hidden className="text-lg leading-none text-ink-soft">
-                    ›
-                  </span>
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </>
-  );
+  return <Navigate to="/communities" replace />;
 }
 
 function CollectionIcon() {
@@ -216,25 +168,6 @@ function VersionIcon() {
       <path d="M12 8v4l2.5 1.5" />
       <path d="M4.5 12a7.5 7.5 0 1 0 1.8-4.9" />
       <path d="M4 4.5V8h3.5" />
-    </svg>
-  );
-}
-
-function GeneralIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 7h3m4 0h9M4 17h9m4 0h3" />
-      <circle cx="9" cy="7" r="2" />
-      <circle cx="15" cy="17" r="2" />
     </svg>
   );
 }

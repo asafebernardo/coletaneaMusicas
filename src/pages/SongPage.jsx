@@ -1,14 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSong, messageForSongError, useSongCatalog } from "@/api/songs.js";
+import CommunityShellTitle from "@/components/CommunityShellTitle.jsx";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import Lyrics from "@/components/Lyrics.jsx";
-import MarqueeText from "@/components/MarqueeText.jsx";
+import SongPageBottomBar from "@/components/SongPageBottomBar.jsx";
+import SongDownloadPanel from "@/components/SongDownloadPanel.jsx";
+import SongShareLyricsPanel from "@/components/SongShareLyricsPanel.jsx";
+import SongPageHeaderMenu from "@/components/SongPageHeaderMenu.jsx";
+import SongTopMeta from "@/components/SongTopMeta.jsx";
 import SongPreview, { SongPreviewToggle } from "@/components/SongPreview.jsx";
 import SongProjection from "@/components/SongProjection.jsx";
 import ThemeBackground from "@/components/ThemeBackground.jsx";
 import { useActiveVisualTheme } from "@/lib/appThemes.js";
-import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import { useActiveCommunity } from "@/lib/communities.js";
 import { useI18n } from "@/lib/i18n.js";
 import TransposeBar from "@/components/TransposeBar.jsx";
 import {
@@ -18,15 +24,24 @@ import {
   transposeKeyLabel,
 } from "@/lib/chords.js";
 import {
+  useChordsMenuVisibility,
+  useChronologyMenuVisibility,
+  resolveSongMenuOptionLocked,
+  resolveSongMenuOptionVisible,
+} from "@/lib/songMenuVisibility.js";
+import {
   fontLimits,
-  canManageSongs,
   getSongLyricAuthor,
   readDefaultSongView,
   readFontSize,
   readShowChronological,
+  songSupportsChronology,
   writeFontSize,
+  writeShowChronological,
 } from "@/lib/songs.js";
+import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { useFavorites } from "@/lib/favorites.js";
+import { useSongMetaDisplayPreference, songMetaInHeader } from "@/lib/songMetaDisplayPreference.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import { serviceThemeSchedule, songAllowedInService, useServiceThemes } from "@/lib/serviceThemes.js";
 import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
@@ -35,45 +50,71 @@ import { songHasVoices } from "@/lib/voices.js";
 export default function SongPage({ songId, projectionStage = false }) {
   const { t } = useI18n();
   const community = useActiveCommunity();
-  const shellSubtitle = isBuiltInCommunity(community) ? t("Repertório") : community.nome;
   const { id: routeId } = useParams();
   const id = songId != null ? String(songId) : routeId;
   const location = useLocation();
   const navigate = useNavigate();
   const returnPath = location.state?.categoryReturn;
   const categoryReturn = typeof returnPath === "string" &&
-    (returnPath.startsWith("/categories/") || ["/catalog/lyrics", "/catalog/voices"].includes(returnPath))
-    ? returnPath : "/";
+    (returnPath === "/catalog" || returnPath.startsWith("/categories/") || ["/catalog/lyrics", "/catalog/voices"].includes(returnPath))
+    ? returnPath : "/catalog";
   const requestedView = ["letra", "vozes"].includes(location.state?.viewMode) ? location.state.viewMode : null;
+  const fromSongInfo = Boolean(location.state?.fromSongInfo);
   const numericId = Number(id);
   const idOk = Number.isInteger(numericId);
   const [song, setSong] = useState(null);
   const [status, setStatus] = useState(idOk ? "loading" : "missing");
   const [error, setError] = useState("");
   const [fontSize, setFontSize] = useState(readFontSize);
-  const [showChronological] = useState(readShowChronological);
+  const [showChronological, setShowChronological] = useState(readShowChronological);
   const [showVoices, setShowVoices] = useState(false);
   const [showChords, setShowChords] = useState(false);
   const [transpose, setTranspose] = useState(0);
   const [selectedKey, setSelectedKey] = useState("");
   const [leaving, setLeaving] = useState(false);
-  const [songMenuOpen, setSongMenuOpen] = useState(false);
+  const [optionsMenuOpen, setOptionsMenuOpen] = useState(false);
+  const [headerMenuFeedback, setHeaderMenuFeedback] = useState("");
+  const [downloadPanelOpen, setDownloadPanelOpen] = useState(false);
+  const [shareLyricsPanelOpen, setShareLyricsPanelOpen] = useState(false);
+  const [showProjetorView, setShowProjetorView] = useState(projectionStage);
   const visualTheme = useActiveVisualTheme();
   const presentRef = useRef(null);
-  const songMenuRef = useRef(null);
+  const toolbarRef = useRef(null);
   const { songs } = useSongCatalog();
-  const canManage = canManageSongs();
+  const canManage = useShowsAdminUi();
+  const { mode: chronoMenuVisibility } = useChronologyMenuVisibility();
+  const { mode: chordsMenuVisibility } = useChordsMenuVisibility();
   const serviceWindow = useServiceThemes();
   const songBlocked = Boolean(song) && !songAllowedInService(serviceWindow, song.id);
   const originalAuthor = String(song?.autor ?? "").trim();
+  const { visible: showCredits } = useCreditsPreference();
+  const { placement, headerCentered } = useSongMetaDisplayPreference();
+  const metaInHeader = songMetaInHeader(placement);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { currentSong, playbackError } = useMusicPlayer();
   const isFavorite = favoriteIds.includes(Number(song?.id));
   const isCurrentSong = Boolean(song && currentSong?.id === song.id);
   const hasVoices = songHasVoices(song);
+  const supportsChronology = songSupportsChronology(song);
+  const showChronoInMenu = resolveSongMenuOptionVisible(chronoMenuVisibility, {
+    adminBypass: canManage,
+    supported: supportsChronology,
+  });
+  const chronoMenuLocked = resolveSongMenuOptionLocked(chronoMenuVisibility, {
+    adminBypass: canManage,
+    supported: supportsChronology,
+  });
   const lockLyricsToVoices = hasVoices && Boolean(song?.somenteVozes);
-  const activeVoices = (showVoices || lockLyricsToVoices) && !showChords;
   const hasChords = songHasChords(song);
+  const showChordsInMenu = resolveSongMenuOptionVisible(chordsMenuVisibility, {
+    adminBypass: canManage,
+    supported: hasChords,
+  });
+  const chordsMenuLocked = resolveSongMenuOptionLocked(chordsMenuVisibility, {
+    adminBypass: canManage,
+    supported: hasChords,
+  });
+  const activeVoices = (showVoices || lockLyricsToVoices) && !showChords;
   const baseKey = detectSongKey(song?.cifraLetra, song?.cifraRefrao);
   const currentKey =
     transpose === 0
@@ -86,6 +127,22 @@ export default function SongPage({ songId, projectionStage = false }) {
   const cifraRefraoView = showChords
     ? transposeChordLines(song?.cifraRefrao, transpose, preferFlats)
     : song?.cifraRefrao;
+  const metaSummary = useMemo(() => {
+    if (!song || !showCredits) return "";
+    const author = getSongLyricAuthor(song);
+    const year = originalAuthor ? song.ano : "";
+    return [author, year].filter(Boolean).join(" · ");
+  }, [song, showCredits, originalAuthor]);
+  const activeViewMode = useMemo(() => {
+    if (projectionStage && showProjetorView) return "projetor";
+    if (showChords && hasChords) return "cifras";
+    if (activeVoices) return "vozes";
+    return "letra";
+  }, [projectionStage, showProjetorView, showChords, hasChords, activeVoices]);
+  const showProjectionPanel = Boolean(
+    projectionStage && showProjetorView && status === "ready" && song,
+  );
+  const showSongToolbar = Boolean(song && status === "ready" && !songBlocked);
 
   useEffect(() => {
     if (!idOk) return undefined;
@@ -121,6 +178,12 @@ export default function SongPage({ songId, projectionStage = false }) {
   }, [idOk, numericId, requestedView]);
 
   useEffect(() => {
+    setShowProjetorView(projectionStage);
+    setOptionsMenuOpen(false);
+    setDownloadPanelOpen(false);
+  }, [numericId, projectionStage]);
+
+  useEffect(() => {
     if (!idOk) return;
     const fresh = songs.find((item) => Number(item.id) === numericId);
     if (fresh) setSong(fresh);
@@ -144,12 +207,12 @@ export default function SongPage({ songId, projectionStage = false }) {
   };
 
   useEffect(() => {
-    if (!songMenuOpen) return undefined;
+    if (!optionsMenuOpen) return undefined;
     const onPointer = (event) => {
-      if (!songMenuRef.current?.contains(event.target)) setSongMenuOpen(false);
+      if (!toolbarRef.current?.contains(event.target)) setOptionsMenuOpen(false);
     };
     const onKey = (event) => {
-      if (event.key === "Escape") setSongMenuOpen(false);
+      if (event.key === "Escape") setOptionsMenuOpen(false);
     };
     document.addEventListener("pointerdown", onPointer);
     document.addEventListener("keydown", onKey);
@@ -157,7 +220,7 @@ export default function SongPage({ songId, projectionStage = false }) {
       document.removeEventListener("pointerdown", onPointer);
       document.removeEventListener("keydown", onKey);
     };
-  }, [songMenuOpen]);
+  }, [optionsMenuOpen]);
 
   const changeFont = (delta) => {
     setFontSize((current) => {
@@ -167,21 +230,21 @@ export default function SongPage({ songId, projectionStage = false }) {
     });
   };
 
-  const headerIcon = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 landscape-mobile:h-8 landscape-mobile:w-8 ${
-    projectionStage
-      ? "text-ink-soft hover:bg-card hover:text-ink focus-visible:ring-pine"
-      : "text-white/90 hover:bg-white/15 hover:text-white focus-visible:ring-white"
-  }`;
-
   return (
     <div
-      className={`${leaving ? "song-leave" : "song-enter"} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}
+      className={`${leaving ? "song-leave" : fromSongInfo ? "song-info-back" : "song-enter"} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}
     >
       <header
         style={!projectionStage && visualTheme ? { backgroundColor: visualTheme.headerBgColor, borderColor: visualTheme.headerBgColor } : undefined}
         className={projectionStage
         ? "relative z-20 flex shrink-0 items-center gap-3 border-b border-line bg-paper pl-2 pr-3"
         : "relative z-20 flex min-h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:min-h-11"}>
+        {!song && !projectionStage ? (
+          <CommunityShellTitle
+            community={community}
+            className="absolute left-1/2 top-1/2 z-10 w-full max-w-[min(52vw,14rem)] -translate-x-1/2 -translate-y-1/2 px-2 landscape-mobile:max-w-[min(44vw,11rem)]"
+          />
+        ) : null}
         <div className={`flex min-w-0 flex-1 items-center gap-1 ${projectionStage ? "py-2" : "w-full"}`}>
           <Link
             to={categoryReturn}
@@ -199,30 +262,29 @@ export default function SongPage({ songId, projectionStage = false }) {
             </span>
           </Link>
           <div className="min-w-0 flex-1 px-1">
-            {song && projectionStage ? (
-              <h1 className="flex min-h-6 min-w-0 items-stretch gap-3 text-ink">
-                <span className="flex w-[3ch] shrink-0 items-center justify-end text-base font-semibold tabular-nums leading-tight">
-                  {String(song.numero).padStart(3, "0")}
-                </span>
-                <span aria-hidden className="w-px shrink-0 self-stretch bg-line" />
-                <span className="flex min-w-0 flex-1 flex-col justify-center">
-                  <MarqueeText text={song.titulo} className="text-base font-semibold leading-tight" />
-                  {getSongLyricAuthor(song) || (originalAuthor && song.ano) ? (
-                    <span className="mt-0.5 truncate text-[0.625rem] leading-tight text-ink-soft">
-                      {[getSongLyricAuthor(song), originalAuthor ? song.ano : ""].filter(Boolean).join(" · ")}
-                    </span>
-                  ) : null}
-                </span>
-              </h1>
+            {song && metaInHeader ? (
+              <SongTopMeta
+                song={song}
+                summary={metaSummary}
+                centered={headerCentered}
+                variant={projectionStage ? "paper" : "pine"}
+              />
             ) : song ? (
-              <p className="text-base font-semibold tabular-nums leading-tight text-white">
+              <p
+                className={`text-base font-semibold tabular-nums leading-tight ${
+                  projectionStage ? "text-ink" : "text-white"
+                }`}
+              >
                 {String(song.numero).padStart(3, "0")}
               </p>
             ) : (
-              <div className="min-w-0">
-                <p className={`truncate text-sm font-medium leading-tight ${projectionStage ? "text-ink" : "text-white"}`}>Cantavi</p>
-                <p className={`truncate text-[0.6875rem] leading-tight ${projectionStage ? "text-ink/70" : "text-white/80"}`}>{shellSubtitle}</p>
-              </div>
+              <h1
+                className={`min-w-0 truncate text-lg font-semibold leading-tight landscape-mobile:text-base ${
+                  projectionStage ? "text-ink" : "text-white"
+                }`}
+              >
+                Cantavi
+              </h1>
             )}
           </div>
           {projectionStage && song && !songBlocked ? (
@@ -235,7 +297,6 @@ export default function SongPage({ songId, projectionStage = false }) {
               Apresentar
             </button>
           ) : null}
-          {songBlocked ? null : <SongPreviewToggle song={song} surface={projectionStage ? "paper" : "pine"} />}
           {song ? (
             <FavoriteButton
               variant="header"
@@ -244,109 +305,41 @@ export default function SongPage({ songId, projectionStage = false }) {
               onToggle={() => toggleFavorite(song.id)}
             />
           ) : null}
-          {song ? (
-            <div className="relative" ref={songMenuRef}>
-              <button
-                type="button"
-                className={headerIcon}
-                aria-label={t("Mais opções")}
-                aria-expanded={songMenuOpen}
-                aria-haspopup="menu"
-                onClick={() => setSongMenuOpen((current) => !current)}
-              >
-                <MoreIcon />
-              </button>
-              {songMenuOpen ? (
-                <div role="menu" className="menu-pop absolute right-0 top-full z-30 mt-1 w-52 rounded-2xl border border-line bg-card p-1.5 text-ink shadow-lg">
-                  {originalAuthor ? (
-                    <Link
-                      to={`/songs/${song.id}/info`}
-                      state={{ categoryReturn, viewMode: requestedView }}
-                      role="menuitem"
-                      className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                      aria-label={t("Dados da música")}
-                      onClick={() => setSongMenuOpen(false)}
-                    >
-                      <InfoIcon />
-                      {t("Dados da música")}
-                    </Link>
-                  ) : null}
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label={t("Aumentar letra")}
-                    disabled={fontSize >= fontLimits.max}
-                    onClick={() => changeFont(2)}
-                  >
-                    <FontLargerIcon />
-                    {t("Aumentar letra")}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className="flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40"
-                    aria-label={t("Diminuir letra")}
-                    disabled={fontSize <= fontLimits.min}
-                    onClick={() => changeFont(-2)}
-                  >
-                    <FontSmallerIcon />
-                    {t("Diminuir letra")}
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    className={`flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-40 ${activeVoices ? "text-pine" : ""}`}
-                    aria-pressed={activeVoices}
-                    aria-label={hasVoices ? t("Alternar letra e vozes") : t("Vozes indisponíveis")}
-                    disabled={!hasVoices || lockLyricsToVoices}
-                    onClick={() => {
-                      setShowChords(false);
-                      setTranspose(0);
-                      setSelectedKey("");
-                      setShowVoices((current) => !current);
-                    }}
-                  >
-                    <VoicesIcon />
-                    {hasVoices ? t("Vozes") : t("Vozes indisponíveis")}
-                  </button>
-                  {canManage ? serviceWindow.themes.map((theme) => {
-                    const included = theme.songIds.includes(Number(song.id));
-                    const action = included ? t("Remover do tema") : t("Adicionar ao tema");
-                    const schedule = serviceThemeSchedule(theme);
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        role="menuitem"
-                        className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                        aria-label={`${action}, ${schedule}`}
-                        title={`${action}, ${schedule}`}
-                        onClick={() => serviceWindow.save({
-                          ...theme,
-                          songIds: included
-                            ? theme.songIds.filter((id) => id !== Number(song.id))
-                            : [...theme.songIds, Number(song.id)],
-                        })}
-                      >
-                        <ThemeSongIcon included={included} />
-                        <span className="min-w-0 flex-1 text-left">
-                          <span className="block truncate">{action}</span>
-                          <span className="block truncate text-xs text-ink-soft">{schedule}</span>
-                        </span>
-                      </button>
-                    );
-                  }) : null}
-                </div>
-              ) : null}
-            </div>
+          {songBlocked ? null : <SongPreviewToggle song={song} surface={projectionStage ? "paper" : "pine"} />}
+          {song && !songBlocked ? (
+            <SongPageHeaderMenu
+              song={song}
+              surface={projectionStage ? "paper" : "pine"}
+              attached={!projectionStage}
+              canManage={canManage}
+              projectionStage={projectionStage}
+              showInfo={Boolean(originalAuthor)}
+              categoryReturn={categoryReturn}
+              requestedView={requestedView}
+              onOpenProjetor={() => setShowProjetorView(true)}
+              onOpenDownload={() => setDownloadPanelOpen(true)}
+              onOpenShareLyrics={() => setShareLyricsPanelOpen(true)}
+              onFeedback={(message) => {
+                setHeaderMenuFeedback(message);
+                window.setTimeout(() => setHeaderMenuFeedback(""), 2800);
+              }}
+            />
           ) : null}
         </div>
       </header>
 
+      {headerMenuFeedback ? (
+        <p
+          role="status"
+          className="pointer-events-none absolute inset-x-4 top-[3.25rem] z-30 rounded-xl bg-ink/90 px-3 py-2 text-center text-xs font-medium text-white shadow-lg landscape-mobile:top-10"
+        >
+          {headerMenuFeedback}
+        </p>
+      ) : null}
+
       {songBlocked ? null : <SongPreview song={song} />}
 
-      {projectionStage && status === "ready" && song ? (
+      {showProjectionPanel ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
           <SongProjection
             key={`${song.id}-${activeVoices ? "vozes" : "letra"}`}
@@ -367,6 +360,7 @@ export default function SongPage({ songId, projectionStage = false }) {
           />
         </div>
       ) : (
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
       <ThemeBackground>
         {status === "loading" ? (
           <div className="space-y-3 p-5" aria-hidden>
@@ -376,7 +370,7 @@ export default function SongPage({ songId, projectionStage = false }) {
         ) : status === "missing" ? (
           <div className="px-6 py-16 text-center">
             <p className="text-base font-medium">{t("Música não encontrada")}</p>
-            <Link to="/" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
+            <Link to="/catalog" className="mt-3 inline-block text-sm font-medium text-pine hover:underline">
               {t("Voltar à lista")}
             </Link>
           </div>
@@ -394,6 +388,7 @@ export default function SongPage({ songId, projectionStage = false }) {
             titulo={song.titulo}
             autor={getSongLyricAuthor(song)}
             ano={originalAuthor ? song.ano : ""}
+            showTitleBlock={!metaInHeader}
             letra={song.letra}
             refrao={song.refrao}
             vozesLetra={song.vozesLetra}
@@ -422,10 +417,10 @@ export default function SongPage({ songId, projectionStage = false }) {
           <p role="alert" className="px-4 pb-4 text-sm text-danger">{playbackError}</p>
         ) : null}
       </ThemeBackground>
+      </div>
       )}
 
-      {projectionStage ? null : <div className="relative shrink-0">
-      {song && showChords && hasChords ? (
+      {!showProjectionPanel && song && showChords && hasChords ? (
         <TransposeBar
           cifraLetra={song.cifraLetra}
           cifraRefrao={song.cifraRefrao}
@@ -437,7 +432,93 @@ export default function SongPage({ songId, projectionStage = false }) {
           }}
         />
       ) : null}
-      </div>}
+
+      {showSongToolbar ? (
+        <SongPageBottomBar
+          toolbarRef={toolbarRef}
+          activeMode={activeViewMode}
+          optionsMenuOpen={optionsMenuOpen}
+          onOptionsMenuToggle={() => setOptionsMenuOpen((current) => !current)}
+          onOptionsMenuClose={() => setOptionsMenuOpen(false)}
+          optionsMenuProps={{
+            song,
+            fontSize,
+            fontLimits,
+            onChangeFont: changeFont,
+            showChronoInMenu,
+            showChordsInMenu,
+            chronoMenuLocked,
+            chordsMenuLocked,
+            showChronological,
+            onChronologyChange: (next) => {
+              setShowChronological(next);
+              writeShowChronological(next);
+            },
+            canManage,
+            serviceThemes: serviceWindow.themes,
+            serviceThemeSchedule,
+            onServiceThemeAction: (theme, included) => {
+              serviceWindow.save({
+                ...theme,
+                songIds: included
+                  ? theme.songIds.filter((id) => id !== Number(song.id))
+                  : [...theme.songIds, Number(song.id)],
+              });
+            },
+            hasVoices,
+            activeVoices,
+            lockLyricsToVoices,
+            onToggleVoices: () => {
+              setShowChords(false);
+              setTranspose(0);
+              setSelectedKey("");
+              setShowVoices((current) => !current);
+            },
+            hasChords,
+            chordsView: showChords && hasChords ? "cifra" : "letra",
+            onChordsViewChange: (view) => {
+              if (view === "cifra") {
+                if (!hasChords) return;
+                setShowChords(true);
+                setShowVoices(false);
+                setTranspose(0);
+                setSelectedKey("");
+                return;
+              }
+              setShowChords(false);
+              setTranspose(0);
+              setSelectedKey("");
+            },
+            projectionStage,
+            showProjetorView,
+            onOpenProjetor: () => setShowProjetorView(true),
+            onLeaveProjetor: () => setShowProjetorView(false),
+          }}
+        />
+      ) : null}
+
+      {downloadPanelOpen && song && status === "ready" && !songBlocked ? (
+        <SongDownloadPanel
+          song={song}
+          canManage={canManage}
+          onClose={() => setDownloadPanelOpen(false)}
+          onFeedback={(message) => {
+            setHeaderMenuFeedback(message);
+            window.setTimeout(() => setHeaderMenuFeedback(""), 2800);
+          }}
+        />
+      ) : null}
+
+      {shareLyricsPanelOpen && song && status === "ready" && !songBlocked ? (
+        <SongShareLyricsPanel
+          song={song}
+          onClose={() => setShareLyricsPanelOpen(false)}
+          onFeedback={(message) => {
+            setHeaderMenuFeedback(message);
+            window.setTimeout(() => setHeaderMenuFeedback(""), 2800);
+          }}
+        />
+      ) : null}
 
     </div>
   );
@@ -453,63 +534,3 @@ function ProjectorIcon() {
   );
 }
 
-function MoreIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="currentColor">
-      <circle cx="12" cy="5" r="1.6" />
-      <circle cx="12" cy="12" r="1.6" />
-      <circle cx="12" cy="19" r="1.6" />
-    </svg>
-  );
-}
-
-function InfoIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5" />
-      <path d="M12 8h.01" />
-    </svg>
-  );
-}
-
-function FontSmallerIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 19 9.5 6h1L15 19" />
-      <path d="M6.8 15h6.4" />
-      <path d="M18 16h4" />
-    </svg>
-  );
-}
-
-function FontLargerIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 19 9.2 5h1.1L15.5 19" />
-      <path d="M6.2 14.5h7.1" />
-      <path d="M18 10v8" />
-      <path d="M14 14h8" />
-    </svg>
-  );
-}
-
-function ThemeSongIcon({ included }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      {included ? <path d="m8 12 2.5 2.5L16 9" /> : <path d="M12 8v8M8 12h8" />}
-    </svg>
-  );
-}
-
-function VoicesIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="9" cy="8" r="2.2" />
-      <circle cx="16" cy="9" r="1.8" />
-      <path d="M4.5 18.2v-.3c0-2.2 1.8-3.7 4.5-3.7s4.5 1.5 4.5 3.7v.3" />
-      <path d="M14 14.4c1.5-.5 3.2.2 3.8 1.5.4.9.5 1.6.5 2.3v.3" />
-    </svg>
-  );
-}

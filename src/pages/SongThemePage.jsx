@@ -71,10 +71,10 @@ export default function SongThemePage() {
   return (
     <>
       <PageHeader
-        title={theme?.name || "Tema"}
-        subtitle="Músicas deste tema"
-        backTo="/category-themes"
-        backLabel="Voltar para Categorias"
+        title={theme?.name || "Lista"}
+        subtitle="Músicas desta lista"
+        backTo="/themes"
+        backLabel="Voltar para Minhas listas"
         actions={theme ? (
           <>
             <button
@@ -233,8 +233,8 @@ export default function SongThemePage() {
                   <button
                     type="button"
                     onClick={() => removeSongFromCurrentTheme(song.id)}
-                    aria-label={`Remover ${song.titulo} do tema ${theme.name}`}
-                    title="Remover do tema"
+                    aria-label={`Remover ${song.titulo} da lista ${theme.name}`}
+                    title="Remover da lista"
                     className="inline-flex min-h-14 shrink-0 items-center justify-center px-3 text-ink-soft hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
                   >
                     <RemoveIcon />

@@ -62,17 +62,17 @@ export default function StandardThemeAddPage() {
       <>
         <PageHeader
           title={theme?.name || "Tema"}
-          subtitle="Músicas deste tema"
+          subtitle="Músicas desta lista"
           backTo={`/standard-themes/${encodeURIComponent(themeId)}`}
           backLabel={`Voltar para o tema ${theme?.name || ""}`}
         />
         <div className="px-6 py-16 text-center">
-          <p className="text-base font-medium">Apenas o administrador pode editar este tema.</p>
+          <p className="text-base font-medium">Apenas o administrador pode editar esta lista.</p>
           <Link
             to={`/standard-themes/${encodeURIComponent(themeId)}`}
             className="mt-3 inline-block text-sm font-medium text-pine underline"
           >
-            Voltar para o tema
+            Voltar para a lista
           </Link>
         </div>
       </>
@@ -85,7 +85,7 @@ export default function StandardThemeAddPage() {
         title="Adicionar músicas"
         subtitle={theme?.name || "Tema"}
         backTo={`/standard-themes/${encodeURIComponent(themeId)}`}
-        backLabel={`Voltar para o tema ${theme?.name || ""}`}
+        backLabel={`Voltar para a lista ${theme?.name || ""}`}
       />
 
       {themeError ? (
@@ -181,10 +181,10 @@ export default function StandardThemeAddPage() {
                       aria-pressed={isAdded}
                       aria-label={
                         isAdded
-                          ? `Remover ${song.titulo} do tema ${theme.name}`
-                          : `Adicionar ${song.titulo} ao tema ${theme.name}`
+                          ? `Remover ${song.titulo} da lista ${theme.name}`
+                          : `Adicionar ${song.titulo} à lista ${theme.name}`
                       }
-                      title={isAdded ? "Remover do tema" : "Adicionar ao tema"}
+                      title={isAdded ? "Remover da lista" : "Adicionar à lista"}
                       className={`inline-flex min-h-14 w-12 shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
                         isAdded
                           ? "text-pine hover:bg-danger-soft hover:text-danger"

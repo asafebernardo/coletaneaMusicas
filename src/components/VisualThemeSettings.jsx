@@ -10,7 +10,7 @@ import {
   useActiveVisualTheme,
   useAppThemes,
 } from "@/lib/appThemes.js";
-import { canManageSongs } from "@/lib/songs.js";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
 
 const EMPTY_DRAFT = {
   id: "",
@@ -24,7 +24,7 @@ export default function VisualThemeSettings() {
   const { t } = useI18n();
   const stored = useAppThemes();
   const active = useActiveVisualTheme();
-  const premium = canManageSongs();
+  const premium = useShowsAdminUi();
   const noticeRef = useRef(null);
   const fileRef = useRef(null);
   const [draft, setDraft] = useState(null);

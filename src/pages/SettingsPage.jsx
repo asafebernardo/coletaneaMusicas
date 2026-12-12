@@ -1,90 +1,226 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import InstallAppSettings from "@/components/InstallAppSettings.jsx";
-import { useI18n } from "@/lib/i18n.js";
+import { Link, useLocation } from "react-router-dom";
+import { LANGUAGE_OPTIONS, useI18n } from "@/lib/i18n.js";
 import PageHeader from "@/components/PageHeader.jsx";
+import { useMenuBackNavigation } from "@/lib/menuBack.js";
 import VisualThemeSettings from "@/components/VisualThemeSettings.jsx";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { MENU_SIZES, setMenuSize, useMenuSize } from "@/lib/menuSize.js";
-import { useExperimentalHome } from "@/lib/experimentalHome.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
-import { reloadSongCatalog } from "@/api/songs.js";
+import { applySongCatalog, reloadSongCatalog } from "@/api/songs.js";
+import { writeHomeEntry } from "@/lib/experimentalHome.js";
+import AdminConfigBadge, { AdminSectionTitle } from "@/components/AdminConfigBadge.jsx";
+import AdminTokenSettings from "@/components/AdminTokenSettings.jsx";
+import CommunitySharingSettings from "@/components/CommunitySharingSettings.jsx";
+import SongMenuVisibilityAdminSettings from "@/components/SongMenuVisibilityAdminSettings.jsx";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import {
+  showChronologyUserSettings,
+  useChronologyMenuVisibility,
+} from "@/lib/songMenuVisibility.js";
 import {
   COMMUNITY_EVENT,
   communityMarkSrc,
   getActiveCommunity,
+  listCommunities,
   readCommunityLogo,
+  setCommunityHomePadrao,
   writeCommunityLogo,
 } from "@/lib/communities.js";
+import { messageForLogoError, prepareCommunityLogoDataUrl } from "@/lib/communityLogo.js";
 import {
   COMMUNITY_VERSION_EVENT,
   readCommunityRelease,
   setCommunityAudioDownloads,
+  setCommunityUpdateMode,
 } from "@/lib/communityVersions.js";
 import { clearOfflineAudio, syncOfflineAudio } from "@/lib/pwa.js";
+import ChronologyToggle from "@/components/ChronologyToggle.jsx";
 import {
+  fontLimits,
   readDefaultSongView,
   readShowChronological,
   writeDefaultSongView,
   writeShowChronological,
 } from "@/lib/songs.js";
+import { useSongMetaDisplayPreference } from "@/lib/songMetaDisplayPreference.js";
+import RepertoireAppearanceSettings from "@/components/RepertoireAppearanceSettings.jsx";
+import {
+  COLORBLIND_TYPES,
+  LYRIC_SPACING,
+  setColorblindType,
+  setDefaultFontSize,
+  setLargeTouchTargets,
+  setLyricHighContrast,
+  setLyricLetterSpacing,
+  setLyricLineHeight,
+  setReduceMotion,
+  setSimplifiedUi,
+  setUnderlineLinks,
+  useAccessibilityPrefs,
+} from "@/lib/accessibilityPrefs.js";
 import {
   ACCENT_OPTIONS,
   setAccent,
+  setEpilepsySafeMode,
   setHighContrast,
   setMonochrome,
   setReadingMode,
-  setTheme,
   useAccent,
+  useEpilepsySafeMode,
   useHighContrast,
   useMonochrome,
   useReadingMode,
-  useTheme,
 } from "@/lib/theme.js";
+const SETTINGS_SECTIONS = [
+  {
+    id: "geral",
+    label: "Geral",
+    description: "Idioma, créditos e visualização das músicas",
+    adminHint: "Inclui opções de administrador",
+    to: "/settings/geral",
+    icon: GeneralSectionIcon,
+  },
+  {
+    id: "temas",
+    label: "Temas",
+    description: "Aparência clara ou escura, cores e fundos do catálogo",
+    to: "/settings/temas",
+    icon: ThemeSectionIcon,
+  },
+  {
+    id: "acessibilidade",
+    label: "Acessibilidade",
+    description: "Tamanho dos menus, contraste e modos de leitura",
+    to: "/settings/acessibilidade",
+    icon: AccessibilitySectionIcon,
+  },
+];
 
 function SettingsHeader({ title, subtitle, backTo, backLabel }) {
   return <PageHeader title={title} subtitle={subtitle} backTo={backTo} backLabel={backLabel} />;
 }
 
 export default function SettingsPage() {
+  const { t } = useI18n();
+  const { backTo, backLabel } = useMenuBackNavigation();
+  const location = useLocation();
+  const showAdminOptions = useShowsAdminUi();
   return (
     <>
-      <SettingsHeader title="Configurações" subtitle="Aparência, cores e acessibilidade" backTo="/more" backLabel="Voltar para Mais+" />
+      <SettingsHeader
+        title="Configurações"
+        subtitle="Geral, temas e acessibilidade"
+        backTo={backTo}
+        backLabel={backLabel}
+      />
+      <ul>
+        {SETTINGS_SECTIONS.map((option) => {
+          const Icon = option.icon;
+          return (
+            <li key={option.id} className="border-b border-line/80 last:border-b-0">
+              <Link
+                to={option.to}
+                state={location.state}
+                className="flex min-h-14 w-full min-w-0 items-stretch gap-3 px-4 py-3 text-left hover:bg-paper"
+              >
+                <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-violet-500">
+                  <Icon />
+                </span>
+                <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
+                <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
+                  <span className="min-w-0 flex-1">
+                    <span className="flex min-w-0 flex-wrap items-center gap-2">
+                      <span className="truncate text-[0.9375rem] font-medium text-ink">{t(option.label)}</span>
+                      {option.adminHint && showAdminOptions ? <AdminConfigBadge /> : null}
+                    </span>
+                    <span className="mt-0.5 block truncate text-xs leading-snug text-ink-soft">
+                      {t(option.description)}
+                    </span>
+                  </span>
+                  <span aria-hidden className="text-lg leading-none text-ink-soft">
+                    ›
+                  </span>
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </>
+  );
+}
+
+export function SettingsGeneralPage() {
+  const [defaultSongView, setDefaultSongView] = useState(readDefaultSongView);
+  const showAdminOptions = useShowsAdminUi();
+  return (
+    <>
+      <SettingsHeader title="Geral" subtitle="Preferências do aplicativo" backTo="/settings" backLabel="Voltar para Configurações" />
       <div className="space-y-5 px-4 py-4">
-        <AppearanceSettings />
+        <LanguageSettings />
+        <GeneralSettings />
+        <SongViewSettings defaultSongView={defaultSongView} setDefaultSongView={setDefaultSongView} />
+        <SongMetaDisplaySettings />
+        <ChronologySettings />
+        {showAdminOptions ? (
+          <AdminSettingsGroup>
+            <SongMenuVisibilityAdminSettings />
+            <AdminTokenSettings />
+          </AdminSettingsGroup>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+export function SettingsThemesPage() {
+  return (
+    <>
+      <SettingsHeader title="Temas" subtitle="Aparência e cores" backTo="/settings" backLabel="Voltar para Configurações" />
+      <div className="space-y-5 px-4 py-4">
+        <ThemeSettings />
+      </div>
+    </>
+  );
+}
+
+export function SettingsAccessibilityPage() {
+  return (
+    <>
+      <SettingsHeader title="Acessibilidade" subtitle="Leitura e tamanho dos controles" backTo="/settings" backLabel="Voltar para Configurações" />
+      <div className="px-4 py-4">
         <AccessibilitySettings />
       </div>
     </>
   );
 }
 
-export function AdminGeneralPage() {
-  const { visible: experimentalHome, setVisible: setExperimentalHome, error: experimentalError } = useExperimentalHome();
-  const [defaultSongView, setDefaultSongView] = useState(readDefaultSongView);
-  const [showChronological, setShowChronological] = useState(readShowChronological);
-  const { visible, setVisible, error } = useVersionsPreference();
-  const { visible: showCredits, setVisible: setShowCredits, error: creditsError } = useCreditsPreference();
-
+export function CommunitySettingsPanel({ communityId, hideLogo = false } = {}) {
   return (
     <>
-      <SettingsHeader title="Geral" subtitle="Instalação, créditos, menu Versões e configurações do ADM" backTo="/admin" backLabel="Voltar para Admin" />
-      <div className="space-y-5 px-4 py-4">
-        <CommunityLogoSettings />
-        <CommunityAudioSettings />
-        <GeneralSettings />
-        <HomeExperimentalSettings />
-        <SongViewSettings defaultSongView={defaultSongView} setDefaultSongView={setDefaultSongView} />
-        <ChronologySettings />
-      </div>
+      <CommunityUpdateSettings communityId={communityId} />
+      <CommunityHomeSettings communityId={communityId} />
+      <CommunitySharingSettings communityId={communityId} />
+      {hideLogo ? null : <CommunityLogoSettings communityId={communityId} />}
+      <CommunityAudioSettings communityId={communityId} />
     </>
   );
 }
 
-function CommunityLogoSettings() {
+function communityForSettings(communityId) {
+  if (communityId) {
+    return listCommunities().find((item) => item.id === communityId) || getActiveCommunity();
+  }
+  return getActiveCommunity();
+}
+
+function CommunityLogoSettings({ communityId } = {}) {
   const { t } = useI18n();
   const inputRef = useRef(null);
   const [tick, setTick] = useState(0);
   const [error, setError] = useState("");
-  const active = useMemo(() => getActiveCommunity(), [tick]);
+  const active = useMemo(() => communityForSettings(communityId), [communityId, tick]);
   const logo = useMemo(() => readCommunityLogo(active.id), [active.id, tick]);
   const appLogo = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
   const mark = communityMarkSrc(active.id) || appLogo;
@@ -104,59 +240,17 @@ function CommunityLogoSettings() {
     event.target.value = "";
     if (!file) return;
     setError("");
-    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-      setError(t("Selecione uma imagem JPG, PNG ou WebP."));
-      return;
-    }
-    if (file.size > 8 * 1024 * 1024) {
-      setError(t("A imagem deve ter no máximo 8 MB."));
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result !== "string") {
-        setError(t("Não foi possível ler a imagem selecionada."));
-        return;
-      }
-      const image = new Image();
-      image.onload = () => {
-        const side = Math.min(image.naturalWidth, image.naturalHeight);
-        if (!side) {
-          setError(t("A imagem selecionada é inválida."));
-          return;
-        }
-        const canvas = document.createElement("canvas");
-        canvas.width = 256;
-        canvas.height = 256;
-        const context = canvas.getContext("2d");
-        if (!context) {
-          setError(t("Não foi possível preparar a logo."));
-          return;
-        }
-        context.fillStyle = "#ffffff";
-        context.fillRect(0, 0, canvas.width, canvas.height);
-        context.drawImage(
-          image,
-          (image.naturalWidth - side) / 2,
-          (image.naturalHeight - side) / 2,
-          side,
-          side,
-          0,
-          0,
-          canvas.width,
-          canvas.height,
-        );
+    prepareCommunityLogoDataUrl(file)
+      .then((dataUrl) => {
         try {
-          writeCommunityLogo(active.id, canvas.toDataURL("image/jpeg", 0.86));
+          writeCommunityLogo(active.id, dataUrl);
         } catch {
           setError(t("Não foi possível salvar a logo desta comunidade."));
         }
-      };
-      image.onerror = () => setError(t("Não foi possível abrir a imagem selecionada."));
-      image.src = reader.result;
-    };
-    reader.onerror = () => setError(t("Não foi possível ler a imagem selecionada."));
-    reader.readAsDataURL(file);
+      })
+      .catch((error) => {
+        setError(messageForLogoError(error, t));
+      });
   };
 
   const removeLogo = () => {
@@ -168,9 +262,15 @@ function CommunityLogoSettings() {
     }
   };
 
+  const showAdminOptions = useShowsAdminUi();
+
   return (
     <section className="rounded-2xl border border-line bg-paper/60 p-4">
-      <h2 className="text-sm font-semibold text-ink">{t("Logo da comunidade")}</h2>
+      {showAdminOptions ? (
+        <AdminSectionTitle title={t("Logo da comunidade")} className="mb-0" />
+      ) : (
+        <h2 className="text-sm font-semibold text-ink">{t("Logo da comunidade")}</h2>
+      )}
       <p className="mt-0.5 text-xs text-ink-soft">
         {t("Imagem de {name}. Ela fica no centro do QR Code ao compartilhar esta comunidade.", { name: active.nome })}
       </p>
@@ -212,10 +312,127 @@ function CommunityLogoSettings() {
   );
 }
 
-function CommunityAudioSettings() {
+function CommunityUpdateSettings({ communityId } = {}) {
   const { t } = useI18n();
   const [tick, setTick] = useState(0);
-  const active = useMemo(() => getActiveCommunity(), [tick]);
+  const active = useMemo(() => communityForSettings(communityId), [communityId, tick]);
+  const release = useMemo(() => readCommunityRelease(active.id), [active.id, tick]);
+
+  useEffect(() => {
+    const refresh = () => setTick((value) => value + 1);
+    window.addEventListener(COMMUNITY_EVENT, refresh);
+    window.addEventListener(COMMUNITY_VERSION_EVENT, refresh);
+    return () => {
+      window.removeEventListener(COMMUNITY_EVENT, refresh);
+      window.removeEventListener(COMMUNITY_VERSION_EVENT, refresh);
+    };
+  }, []);
+
+  const showAdminOptions = useShowsAdminUi();
+
+  return (
+    <section className="rounded-2xl border border-line bg-paper/60 p-4">
+      {showAdminOptions ? (
+        <AdminSectionTitle title={t("Atualização da comunidade")} className="mb-0" />
+      ) : (
+        <h2 className="text-sm font-semibold text-ink">{t("Atualização da comunidade")}</h2>
+      )}
+      <p className="mt-0.5 text-xs text-ink-soft">
+        {t("Automática aplica a versão publicada neste aparelho. Manual espera a confirmação.")}
+      </p>
+      <div
+        className="mt-3 inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5"
+        role="group"
+        aria-label={t("Atualização da comunidade")}
+      >
+        {[
+          { value: "automatica", label: t("Automática") },
+          { value: "manual", label: t("Manual") },
+        ].map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            aria-pressed={release.atualizacao === option.value}
+            onClick={() => {
+              const result = setCommunityUpdateMode(active.id, option.value);
+              if (getActiveCommunity().id !== active.id) return;
+              if (result?.songs) {
+                applySongCatalog(result.songs);
+                if (result.incluiAudio) syncOfflineAudio();
+                else clearOfflineAudio();
+              }
+            }}
+            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+              release.atualizacao === option.value ? "bg-pine text-white shadow-sm" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CommunityHomeSettings({ communityId } = {}) {
+  const { t } = useI18n();
+  const [tick, setTick] = useState(0);
+  const active = useMemo(() => communityForSettings(communityId), [communityId, tick]);
+  const canEdit = active.origem === "local";
+
+  useEffect(() => {
+    const refresh = () => setTick((value) => value + 1);
+    window.addEventListener(COMMUNITY_EVENT, refresh);
+    return () => window.removeEventListener(COMMUNITY_EVENT, refresh);
+  }, []);
+
+  const showAdminOptions = useShowsAdminUi();
+
+  return (
+    <section className="rounded-2xl border border-line bg-paper/60 p-4">
+      {showAdminOptions ? (
+        <AdminSectionTitle title={t("Padrão da home")} className="mb-0" />
+      ) : (
+        <h2 className="text-sm font-semibold text-ink">{t("Padrão da home")}</h2>
+      )}
+      <p className="mt-0.5 text-xs text-ink-soft">
+        {t("Quem entra nesta comunidade pelo compartilhamento abre Letras ou Cifras.")}
+      </p>
+      <div
+        className="mt-3 inline-flex h-9 items-center rounded-full border border-line bg-card p-0.5"
+        role="group"
+        aria-label={t("Padrão da home")}
+      >
+        {[
+          { value: "letras", label: t("Letras") },
+          { value: "cifras", label: t("Cifras") },
+        ].map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            disabled={!canEdit}
+            aria-pressed={active.homePadrao === option.value}
+            onClick={() => {
+              const next = setCommunityHomePadrao(active.id, option.value);
+              if (getActiveCommunity().id !== active.id) return;
+              writeHomeEntry(next.homePadrao, localStorage, active.id);
+            }}
+            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed disabled:opacity-60 ${
+              active.homePadrao === option.value ? "bg-pine text-white shadow-sm" : "text-ink-soft hover:text-ink"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function CommunityAudioSettings({ communityId } = {}) {
+  const { t } = useI18n();
+  const [tick, setTick] = useState(0);
+  const active = useMemo(() => communityForSettings(communityId), [communityId, tick]);
   const release = useMemo(() => readCommunityRelease(active.id), [active.id, tick]);
 
   useEffect(() => {
@@ -231,16 +448,23 @@ function CommunityAudioSettings() {
   const toggle = () => {
     const enabled = !release.incluirAudio;
     setCommunityAudioDownloads(active.id, enabled);
+    if (getActiveCommunity().id !== active.id) return;
     reloadSongCatalog();
     if (enabled) syncOfflineAudio();
     else clearOfflineAudio();
   };
 
+  const showAdminOptions = useShowsAdminUi();
+
   return (
     <section className="rounded-2xl border border-line bg-paper/60 p-4">
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-ink">{t("Prévias de áudio nas versões")}</h2>
+          {showAdminOptions ? (
+            <AdminSectionTitle title={t("Prévias de áudio nas versões")} className="mb-0" />
+          ) : (
+            <h2 className="text-sm font-semibold text-ink">{t("Prévias de áudio nas versões")}</h2>
+          )}
           <p className="mt-0.5 text-xs text-ink-soft">
             {t("Ligado, {name} baixa as prévias ao atualizar. Desligado, a atualização traz só letras, cifras e vozes.", { name: active.nome })}
           </p>
@@ -266,76 +490,60 @@ function GeneralSettings() {
   const { visible: showCredits, setVisible: setShowCredits, error: creditsError } = useCreditsPreference();
   return (
     <>
-      <InstallAppSettings />
-      <section className="border-t border-line/80 pt-5">
-        <SwitchRow label={t("Exibir autor, banda e ano")} description={t("Mostra autor e ano na lista e na música, e a banda em Playlists.")} checked={showCredits} onChange={setShowCredits} />
+      <section className="rounded-2xl border border-line bg-paper/60 p-4">
+        <SwitchRow
+          label={t("Exibir autor, banda e ano")}
+          description={t("Mostra autor e ano na lista e na música, e a banda em Playlists.")}
+          tooltip={t("Só aparece quando a música tem autor, banda ou ano cadastrados.")}
+          checked={showCredits}
+          onChange={setShowCredits}
+        />
         {creditsError ? <p role="alert" className="mt-3 text-sm text-danger">{t(creditsError)}</p> : null}
       </section>
-      <section className="border-t border-line/80 pt-5">
-        <SwitchRow label={t("Exibir menu Versões")} description={t("Mostra o histórico de atualizações em Mais+.")} checked={visible} onChange={setVisible} />
+      <section className="rounded-2xl border border-line bg-paper/60 p-4">
+        <SwitchRow
+          label={t("Exibir notas de versão")}
+          description={t("Mostra o histórico do Cantavi e da comunidade em Versões e em Sobre.")}
+          checked={visible}
+          onChange={setVisible}
+        />
         {error ? <p role="alert" className="mt-3 text-sm text-danger">{t(error)}</p> : null}
       </section>
     </>
   );
 }
 
-function AppearanceSettings() {
+function LanguageSettings() {
   const { t, preference, setLanguagePreference } = useI18n();
-  const theme = useTheme();
+  return (
+    <section className="rounded-2xl border border-line bg-paper/60 p-4">
+      <label htmlFor="settings-language" className="text-sm font-semibold text-ink">
+        {t("Idioma")}
+      </label>
+      <p className="mt-0.5 text-xs text-ink-soft">{t("O aplicativo usa o idioma do aparelho até você escolher outro.")}</p>
+      <select
+        id="settings-language"
+        value={preference}
+        onChange={(event) => setLanguagePreference(event.target.value)}
+        className="mt-3 h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pine"
+      >
+        {LANGUAGE_OPTIONS.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.labelKey ? t(option.labelKey) : option.label}
+          </option>
+        ))}
+      </select>
+    </section>
+  );
+}
+
+function ThemeSettings() {
+  const { t } = useI18n();
   const accent = useAccent();
   return (
     <>
-      <section className="border-b border-line/80 pb-5">
-        <h2 className="text-sm font-semibold text-ink">{t("Idioma")}</h2>
-        <p className="mt-0.5 text-xs text-ink-soft">{t("O aplicativo usa o idioma do aparelho até você escolher outro.")}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2" role="group" aria-label={t("Idioma")}>
-          {[
-            { value: "device", label: t("Do dispositivo") },
-            { value: "pt", label: "Português" },
-            { value: "en", label: "English" },
-            { value: "es", label: "Español" },
-          ].map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              aria-pressed={preference === option.value}
-              onClick={() => setLanguagePreference(option.value)}
-              className={`h-10 rounded-xl border px-3 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                preference === option.value ? "border-pine bg-pine text-white" : "border-line bg-card text-ink hover:bg-paper"
-              }`}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
-      </section>
-      <section className="border-b border-line/80 pb-5">
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-ink">{t("Tema")}</h2>
-            <p className="mt-0.5 text-xs text-ink-soft">{t("Escolha entre a aparência clara ou escura")}</p>
-          </div>
-          <div className="inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-card p-0.5" role="group" aria-label={t("Tema do aplicativo")}>
-            {[
-              { value: "light", label: "Claro", icon: SunIcon },
-              { value: "dark", label: "Escuro", icon: MoonIcon },
-            ].map(({ value, label, icon: Icon }) => (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={theme === value}
-                onClick={() => setTheme(value)}
-                className={`inline-flex h-8 items-center gap-1 rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                  theme === value ? "bg-pine text-white shadow-sm" : "text-ink-soft hover:text-ink"
-                }`}
-              >
-                <Icon /> {t(label)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </section>
-      <section>
+      <RepertoireAppearanceSettings />
+      <section className="rounded-2xl border border-line bg-paper/60 p-4">
         <div className="space-y-3">
           <div>
             <h2 className="text-sm font-semibold text-ink">{t("Cor de destaque")}</h2>
@@ -379,10 +587,11 @@ function AccessibilitySettings() {
   const highContrast = useHighContrast();
   const readingMode = useReadingMode();
   const monochrome = useMonochrome();
+  const epilepsySafeMode = useEpilepsySafeMode();
   const { size, error } = useMenuSize();
+  const prefs = useAccessibilityPrefs();
   return (
-    <section className="space-y-5 border-t border-line/80 pt-5">
-      <h2 className="text-sm font-semibold text-ink">{t("Acessibilidade")}</h2>
+    <section className="space-y-5 rounded-2xl border border-line bg-paper/60 p-4">
       <div>
         <p className="text-sm font-medium text-ink">{t("Tamanho dos menus")}</p>
         <p className="mt-0.5 text-xs text-ink-soft">{t("Aumenta textos e controles do aplicativo. A letra tem ajuste próprio.")}</p>
@@ -403,38 +612,101 @@ function AccessibilitySettings() {
         </div>
         {error ? <p role="alert" className="mt-3 text-sm text-danger">{error}</p> : null}
       </div>
+
+      <DefaultFontSizeSlider t={t} value={prefs.defaultFontSize} onChange={setDefaultFontSize} />
+
+      <div>
+        <label htmlFor="lyric-line-height" className="text-sm font-medium text-ink">
+          {t("Entrelinha da letra")}
+        </label>
+        <select
+          id="lyric-line-height"
+          value={prefs.lyricLineHeight}
+          onChange={(event) => setLyricLineHeight(event.target.value)}
+          className="mt-2 h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pine"
+        >
+          <option value={LYRIC_SPACING.line.normal}>{t("Padrão")}</option>
+          <option value={LYRIC_SPACING.line.relaxed}>{t("Ampla")}</option>
+          <option value={LYRIC_SPACING.line.loose}>{t("Muito ampla")}</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="lyric-letter-spacing" className="text-sm font-medium text-ink">
+          {t("Espaço entre letras")}
+        </label>
+        <select
+          id="lyric-letter-spacing"
+          value={prefs.lyricLetterSpacing}
+          onChange={(event) => setLyricLetterSpacing(event.target.value)}
+          className="mt-2 h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pine"
+        >
+          <option value={LYRIC_SPACING.letter.normal}>{t("Padrão")}</option>
+          <option value={LYRIC_SPACING.letter.wide}>{t("Largo")}</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="colorblind-type" className="text-sm font-medium text-ink">
+          {t("Modo daltônico")}
+        </label>
+        <p className="mt-0.5 text-xs text-ink-soft">{t("Ajusta cores e marcas nas vozes, alertas e destaques para facilitar a distinção")}</p>
+        <select
+          id="colorblind-type"
+          value={prefs.colorblindType}
+          onChange={(event) => setColorblindType(event.target.value)}
+          className="mt-2 h-10 w-full rounded-xl border border-line bg-card px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-pine"
+        >
+          <option value={COLORBLIND_TYPES.off}>{t("Desligado")}</option>
+          <option value={COLORBLIND_TYPES.deuteranopia}>{t("Deuteranopia")}</option>
+          <option value={COLORBLIND_TYPES.protanopia}>{t("Protanopia")}</option>
+          <option value={COLORBLIND_TYPES.tritanopia}>{t("Tritanopia")}</option>
+        </select>
+      </div>
+
       <SwitchRow label={t("Alto contraste")} description={t("Texto e bordas mais fortes para facilitar a leitura")} checked={highContrast} onChange={setHighContrast} />
+      <SwitchRow
+        label={t("Alto contraste na letra e cifra")}
+        description={t("Contraste forte só na música, sem alterar o restante do aplicativo")}
+        checked={prefs.lyricContrast}
+        onChange={setLyricHighContrast}
+      />
       <SwitchRow label={t("Modo de leitura")} description={t("Tom âmbar que reduz a luz azul da tela")} checked={readingMode} onChange={setReadingMode} />
       <SwitchRow label={t("Modo monocromático")} description={t("Exibe todo o aplicativo em tons de cinza")} checked={monochrome} onChange={setMonochrome} />
+      <SwitchRow label={t("Reduzir movimento")} description={t("Desativa animações e transições do aplicativo")} checked={prefs.reduceMotion} onChange={setReduceMotion} />
+      <SwitchRow
+        label={t("Modo anti-epilepsia")}
+        description={t("Remove animações rápidas, piscadas e transições que possam causar desconforto")}
+        checked={epilepsySafeMode}
+        onChange={setEpilepsySafeMode}
+      />
+      <SwitchRow label={t("Alvos de toque maiores")} description={t("Aumenta a altura mínima de botões e itens de menu")} checked={prefs.largeTouch} onChange={setLargeTouchTargets} />
+      <SwitchRow label={t("Sempre sublinhar links")} description={t("Deixa links do aplicativo sempre sublinhados")} checked={prefs.underlineLinks} onChange={setUnderlineLinks} />
+      <SwitchRow label={t("Interface simplificada")} description={t("Oculta padrões e ornamentos decorativos dos fundos visuais")} checked={prefs.simplifiedUi} onChange={setSimplifiedUi} />
     </section>
   );
 }
 
-function HomeExperimentalSettings() {
-  const { t } = useI18n();
-  const { visible: experimentalHome, setVisible: setExperimentalHome, error: experimentalError } = useExperimentalHome();
+function DefaultFontSizeSlider({ t, value, onChange }) {
   return (
-    <section className="mb-3 rounded-2xl border border-line bg-paper/60 p-4">
-      <div className="flex items-center justify-between gap-3">
-        <div className="min-w-0">
-          <h2 className="text-sm font-semibold text-ink">{t("Home experimental")}</h2>
-          <p className="mt-0.5 text-xs text-ink-soft">
-            {t("Substitui a lista inicial por atalhos. Disponível apenas na administração local.")}
-          </p>
-        </div>
-        <button
-          type="button"
-          role="switch"
-          aria-label={t("Home experimental")}
-          aria-checked={experimentalHome}
-          onClick={() => setExperimentalHome(!experimentalHome)}
-          className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-line transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${experimentalHome ? "bg-pine" : "bg-card"}`}
-        >
-          <span className={`inline-block h-5 w-5 rounded-full shadow transition-transform ${experimentalHome ? "translate-x-[1.5rem] bg-white" : "translate-x-1 bg-ink-soft"}`} />
-        </button>
-      </div>
-      {experimentalError ? <p role="alert" className="mt-3 text-sm text-danger">{t(experimentalError)}</p> : null}
-    </section>
+    <div>
+      <label htmlFor="default-font-size" className="text-sm font-medium text-ink">
+        {t("Tamanho padrão da letra")}
+      </label>
+      <p className="mt-0.5 text-xs text-ink-soft">{t("Usado ao abrir uma música (você ainda pode ajustar com − e + na tela da música).")}</p>
+      <input
+        id="default-font-size"
+        type="range"
+        min={fontLimits.min}
+        max={fontLimits.max}
+        value={value}
+        onChange={(event) => onChange(Number(event.target.value))}
+        className="mt-3 w-full accent-pine"
+      />
+      <p className="mt-1 text-xs text-ink-soft">
+        {t("{size} px", { size: value })}
+      </p>
+    </div>
   );
 }
 
@@ -442,7 +714,6 @@ function SongViewSettings({ defaultSongView, setDefaultSongView }) {
   const { t } = useI18n();
   const SONG_VIEWS = [
     { value: "letra", label: "Letra" },
-    { value: "vozes", label: "Vozes" },
     { value: "cifra", label: "Cifra" },
   ];
 
@@ -458,7 +729,7 @@ function SongViewSettings({ defaultSongView, setDefaultSongView }) {
           </p>
         </div>
         <div
-          className="grid grid-cols-3 rounded-xl border border-line bg-card p-0.5"
+          className="grid grid-cols-2 rounded-xl border border-line bg-card p-0.5"
           role="group"
           aria-label={t("Visualização padrão da música")}
         >
@@ -486,9 +757,68 @@ function SongViewSettings({ defaultSongView, setDefaultSongView }) {
   );
 }
 
+function SongMetaDisplaySettings() {
+  const { t } = useI18n();
+  const { placement, headerCentered, setPlacement, setHeaderCentered } = useSongMetaDisplayPreference();
+  const PLACEMENT_OPTIONS = [
+    { value: "content", label: "No conteúdo da música" },
+    { value: "header", label: "No topo, ao lado do número" },
+  ];
+
+  return (
+    <section className="rounded-2xl border border-line bg-paper/60 p-4">
+      <div className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-ink">{t("Título e créditos da música")}</h2>
+          <p className="mt-0.5 text-xs text-ink-soft">
+            {t("Define onde aparecem o nome da música e o resumo com autor da letra e ano.")}
+          </p>
+        </div>
+        <div
+          className="grid grid-cols-1 gap-1 rounded-xl border border-line bg-card p-0.5 sm:grid-cols-2"
+          role="group"
+          aria-label={t("Título e créditos da música")}
+        >
+          {PLACEMENT_OPTIONS.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={placement === value}
+              onClick={() => setPlacement(value)}
+              className={`min-h-9 rounded-lg px-2 py-1.5 text-xs font-medium leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+                placement === value
+                  ? "bg-paper text-ink shadow-sm"
+                  : "text-ink-soft hover:text-ink"
+              }`}
+            >
+              {t(label)}
+            </button>
+          ))}
+        </div>
+      </div>
+      {placement === "header" ? (
+        <div className="mt-4 border-t border-line/80 pt-4">
+          <SwitchRow
+            label={t("Centralizar no topo")}
+            description={t("Alinha título e resumo ao centro da faixa superior, ao lado do número.")}
+            checked={headerCentered}
+            onChange={setHeaderCentered}
+          />
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
 function ChronologySettings() {
   const { t } = useI18n();
   const [showChronological, setShowChronological] = useState(readShowChronological);
+  const showAdminUi = useShowsAdminUi();
+  const { mode: chronoMenuVisibility } = useChronologyMenuVisibility();
+
+  if (!showChronologyUserSettings({ adminBypass: showAdminUi, mode: chronoMenuVisibility })) {
+    return null;
+  }
 
   return (
     <section className="mt-3 rounded-2xl border border-line bg-paper/60 p-4">
@@ -499,52 +829,35 @@ function ChronologySettings() {
             {t("Repetir refrão depois de cada estrofe")}
           </p>
         </div>
-        <div
-          className="inline-flex h-9 shrink-0 items-center rounded-full border border-line bg-card p-0.5"
-          role="group"
-          aria-label={t("Ordem cronológica")}
-        >
-          <button
-            type="button"
-            aria-pressed={showChronological}
-            onClick={() => {
-              setShowChronological(true);
-              writeShowChronological(true);
-            }}
-            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-              showChronological
-                ? "bg-pine text-white shadow-sm"
-                : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            {t("Ativada")}
-          </button>
-          <button
-            type="button"
-            aria-pressed={!showChronological}
-            onClick={() => {
-              setShowChronological(false);
-              writeShowChronological(false);
-            }}
-            className={`inline-flex h-8 items-center rounded-full px-3.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-              !showChronological
-                ? "bg-pine text-white shadow-sm"
-                : "text-ink-soft hover:text-ink"
-            }`}
-          >
-            {t("Desativada")}
-          </button>
-        </div>
+        <ChronologyToggle
+          value={showChronological}
+          onChange={(next) => {
+            setShowChronological(next);
+            writeShowChronological(next);
+          }}
+        />
       </div>
     </section>
   );
 }
 
-function SwitchRow({ label, description, checked, onChange, disabled = false, upcoming = false }) {
+function SwitchRow({ label, description, tooltip, checked, onChange, disabled = false, upcoming = false }) {
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-ink">{label}</p>
+        <div className="flex items-center gap-1.5">
+          <p className="text-sm font-medium text-ink">{label}</p>
+          {tooltip ? (
+            <button
+              type="button"
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-ink-soft hover:bg-paper hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+              aria-label={tooltip}
+              title={tooltip}
+            >
+              <InfoHintIcon />
+            </button>
+          ) : null}
+        </div>
         <p className="mt-0.5 text-xs text-ink-soft">{description}</p>
       </div>
       <button
@@ -564,6 +877,15 @@ function SwitchRow({ label, description, checked, onChange, disabled = false, up
   );
 }
 
+function InfoHintIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 10v5M12 7h.01" />
+    </svg>
+  );
+}
+
 function SunIcon() {
   return (
     <svg viewBox="0 0 24 24" aria-hidden className="h-4 w-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -579,4 +901,35 @@ function MoonIcon() {
       <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z" />
     </svg>
   );
+}
+
+function GeneralSectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+    </svg>
+  );
+}
+
+function ThemeSectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="5" />
+      <path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2" />
+    </svg>
+  );
+}
+
+function AccessibilitySectionIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="4.5" r="2" />
+      <path d="M7 8.5h10M12 6.5v12M9.5 21.5 12 18.5l2.5 3" />
+    </svg>
+  );
+}
+
+function AdminSettingsGroup({ children }) {
+  return <div className="space-y-5 border-t border-line/80 pt-5">{children}</div>;
 }

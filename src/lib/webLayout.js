@@ -24,7 +24,7 @@ export function useWebApp() {
 
 /** Louvor e a música aberta ficam na mesa de leitura. O restante abre no painel. */
 export function isSongDeskPath(pathname) {
-  return pathname === "/" || pathname.startsWith("/catalog") || /^\/songs\/\d+$/.test(pathname);
+  return pathname === "/catalog" || pathname.startsWith("/catalog/") || /^\/songs\/\d+$/.test(pathname);
 }
 
 /** A prévia desenha o app como no celular, mesmo com a janela larga. */

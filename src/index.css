@@ -137,6 +137,183 @@
   background: rgb(255 150 40 / 0.3);
 }
 
+/* Tipos de daltonismo: paletas distintas */
+:root[data-colorblind-type="deuteranopia"] {
+  --voice-men: 0 82 165;
+  --voice-women: 198 98 0;
+  --pine: 0 100 120;
+  --pine-dark: 0 78 96;
+  --danger: 145 78 0;
+  --danger-soft: 255 242 220;
+}
+
+:root[data-colorblind-type="protanopia"] {
+  --voice-men: 0 70 150;
+  --voice-women: 210 115 0;
+  --pine: 0 88 110;
+  --pine-dark: 0 68 88;
+  --danger: 160 72 0;
+  --danger-soft: 255 238 210;
+}
+
+:root[data-colorblind-type="tritanopia"] {
+  --voice-men: 0 130 125;
+  --voice-women: 205 70 105;
+  --pine: 0 95 135;
+  --pine-dark: 0 72 108;
+  --danger: 175 85 0;
+  --danger-soft: 255 244 225;
+}
+
+:root[data-theme="dark"][data-colorblind-type="deuteranopia"] {
+  --voice-men: 102 178 255;
+  --voice-women: 255 186 90;
+  --pine: 64 176 196;
+  --pine-dark: 46 140 158;
+  --danger: 255 186 90;
+  --danger-soft: 72 48 16;
+}
+
+:root[data-theme="dark"][data-colorblind-type="protanopia"] {
+  --voice-men: 120 190 255;
+  --voice-women: 255 175 70;
+  --pine: 56 168 188;
+  --pine-dark: 42 132 150;
+  --danger: 255 175 75;
+  --danger-soft: 70 42 14;
+}
+
+:root[data-theme="dark"][data-colorblind-type="tritanopia"] {
+  --voice-men: 90 210 200;
+  --voice-women: 255 150 175;
+  --pine: 70 175 205;
+  --pine-dark: 52 138 168;
+  --danger: 255 190 100;
+  --danger-soft: 68 44 18;
+}
+
+:root[data-colorblind-type] .text-voice-men,
+:root[data-colorblind-type] [data-voice="homens"] {
+  font-weight: 600;
+}
+
+:root[data-colorblind-type] .text-voice-women,
+:root[data-colorblind-type] [data-voice="mulheres"] {
+  text-decoration-line: underline;
+  text-decoration-color: rgb(var(--voice-women));
+  text-underline-offset: 0.15em;
+  text-decoration-thickness: 2px;
+}
+
+:root[data-colorblind-type] .text-danger {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-underline-offset: 0.12em;
+}
+
+/* Tons de fundo (repertório pessoal) */
+:root[data-paper-tone="cream"] {
+  --paper: 243 239 230;
+  --card: 255 253 248;
+}
+
+:root[data-paper-tone="white"] {
+  --paper: 255 255 255;
+  --card: 255 255 255;
+  --line: 220 220 220;
+}
+
+:root[data-paper-tone="oled"] {
+  --paper: 0 0 0;
+  --card: 10 10 10;
+  --ink: 245 245 245;
+  --ink-soft: 163 163 163;
+  --line: 38 38 38;
+}
+
+:root[data-ui-density="compact"] {
+  font-size: 93.75%;
+}
+
+:root[data-ui-density="compact"] .min-h-14 {
+  min-height: 3.25rem;
+}
+
+:root[data-projection-preset="on"] {
+  --paper: 0 0 0;
+  --card: 14 14 14;
+  --ink: 255 255 255;
+  --ink-soft: 210 210 210;
+  --line: 64 64 64;
+}
+
+:root[data-underline-links="on"] a:not([role="switch"]):not([aria-hidden="true"]) {
+  text-decoration-line: underline;
+  text-underline-offset: 0.15em;
+}
+
+:root[data-large-touch="on"] a.min-h-14,
+:root[data-large-touch="on"] button.min-h-10,
+:root[data-large-touch="on"] button.min-h-14 {
+  min-height: 3.25rem;
+}
+
+:root[data-simplified-ui="on"] .visual-theme-pattern,
+:root[data-simplified-ui="on"] .visual-theme-ornament {
+  display: none !important;
+}
+
+:root[data-reduce-motion="on"] *,
+:root[data-reduce-motion="on"] *::before,
+:root[data-reduce-motion="on"] *::after,
+:root[data-epilepsy-safe="on"] *,
+:root[data-epilepsy-safe="on"] *::before,
+:root[data-epilepsy-safe="on"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+:root[data-reduce-motion="on"] .animate-pulse,
+:root[data-epilepsy-safe="on"] .animate-pulse {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+:root[data-reduce-motion="on"] .marquee-track,
+:root[data-epilepsy-safe="on"] .marquee-track {
+  animation: none !important;
+  transform: none !important;
+}
+
+:root[data-lyric-line-height="relaxed"] .song-lyrics {
+  line-height: 1.9 !important;
+}
+
+:root[data-lyric-line-height="loose"] .song-lyrics {
+  line-height: 2.15 !important;
+}
+
+:root[data-lyric-letter-spacing="wide"] .song-lyrics {
+  letter-spacing: 0.04em;
+}
+
+:root[data-lyric-contrast="on"] .song-lyrics {
+  color: rgb(var(--ink));
+}
+
+:root[data-lyric-contrast="on"] .song-lyrics .text-pine,
+:root[data-lyric-contrast="on"] .song-lyrics .text-ink-soft {
+  color: rgb(var(--ink)) !important;
+}
+
+:root[data-lyric-contrast="on"] .song-lyrics {
+  background: rgb(var(--card));
+  border-radius: 0.75rem;
+  border: 2px solid rgb(var(--ink));
+}
+
 html,
 body,
 #root {
@@ -264,7 +441,16 @@ textarea {
     transform: translateX(0);
   }
   to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes song-info-back {
+  from {
     transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
   }
 }
 
@@ -289,6 +475,10 @@ textarea {
 
 .song-info-leave > :not(header) {
   animation: song-info-out 200ms ease-in both;
+}
+
+.song-info-back > :not(header) {
+  animation: song-info-back 240ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
 
 .list-back > :not(header) {
@@ -357,11 +547,69 @@ textarea {
   animation: view-fade 180ms ease-out both;
 }
 
+.community-about-html p + p {
+  margin-top: 0.75rem;
+}
+
+.community-about-html ul,
+.community-about-html ol {
+  margin: 0.5rem 0;
+  padding-left: 1.25rem;
+  text-align: left;
+}
+
+.community-about-html ul {
+  list-style: disc;
+}
+
+.community-about-html ol {
+  list-style: decimal;
+}
+
+.community-about-html li + li {
+  margin-top: 0.25rem;
+}
+
+.community-about-html strong,
+.community-about-html b {
+  font-weight: 600;
+  color: rgb(var(--ink));
+}
+
+.community-about-html em,
+.community-about-html i {
+  font-style: italic;
+}
+
+.community-about-html u {
+  text-decoration: underline;
+}
+
+.community-about-html s {
+  text-decoration: line-through;
+}
+
+.community-about-html h2,
+.community-about-html h3 {
+  color: rgb(var(--ink));
+  font-weight: 600;
+  margin: 0.75rem 0 0.35rem;
+}
+
+.community-about-html h2 {
+  font-size: 1rem;
+}
+
+.community-about-html h3 {
+  font-size: 0.9375rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .page-enter > :not(header),
   .song-enter > :not(header),
   .song-leave > :not(header),
   .song-info-leave > :not(header),
+  .song-info-back > :not(header),
   .list-back > :not(header),
   .page-forward > :not(header),
   .page-back > :not(header),

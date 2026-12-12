@@ -1,5 +1,6 @@
 import { APP_VERSION, formatReleaseDate, RELEASES } from "@/data/releases.js";
 import { useI18n } from "@/lib/i18n.js";
+import { useShowVersionNotes } from "@/lib/versionsPreference.js";
 
 /**
  * Notas de uma das duas histórias publicadas: o app Cantavi ou a Coletânea de Louvor.
@@ -7,6 +8,9 @@ import { useI18n } from "@/lib/i18n.js";
  */
 export default function ReleaseNotes({ field }) {
   const { t } = useI18n();
+  const showNotes = useShowVersionNotes();
+  if (!showNotes) return null;
+
   const releases = RELEASES.filter(
     (release) => Array.isArray(release[field]) && release[field].length,
   );

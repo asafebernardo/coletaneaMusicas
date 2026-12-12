@@ -1,18 +1,25 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import AdminUiPreviewFab from "@/components/AdminUiPreviewFab.jsx";
 import WebSongDesk from "@/components/WebSongDesk.jsx";
-import { canManageSongs } from "@/lib/songs.js";
+import { showsAdminUi, useAdminUiViewMode, useShowsAdminUi } from "@/lib/adminUiPreview.js";
 import { isSongDeskPath, MobileChromeContext, PhonePreviewProvider } from "@/lib/webLayout.js";
 
 export default function AppFrame({ children, navigation = null, wide = false }) {
   const { pathname } = useLocation();
   const desk = Boolean(navigation) && isSongDeskPath(pathname);
-  const [mode, setMode] = useState(() => (canManageSongs() ? "edicao" : "leitura"));
+  const canAdminister = useShowsAdminUi();
+  const { viewMode } = useAdminUiViewMode();
+  const [mode, setMode] = useState(() => (showsAdminUi() ? "edicao" : "leitura"));
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     if (!desk) setPreviewOpen(false);
   }, [desk]);
+
+  useEffect(() => {
+    if (!canAdminister) setMode("leitura");
+  }, [canAdminister, viewMode]);
 
   useEffect(() => {
     if (!previewOpen) return undefined;
@@ -69,6 +76,7 @@ export default function AppFrame({ children, navigation = null, wide = false }) 
       <div className="mx-auto flex h-full min-h-0 w-full flex-col overflow-hidden bg-card pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] desktop-card:my-6 desktop-card:h-[calc(100dvh-3rem)] desktop-card:max-w-phone desktop-card:rounded-[2rem] desktop-card:border desktop-card:border-line desktop-card:pl-0 desktop-card:pr-0 desktop-card:shadow-sm">
         {children}
       </div>
+      <AdminUiPreviewFab />
     </div>
   );
 }

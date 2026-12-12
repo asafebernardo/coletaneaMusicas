@@ -15,16 +15,17 @@ export default function SongCategoriesPage() {
   const { songs, status, error } = useSongCatalog();
   const groups = selectedType ? categoryGroups(songs, selectedType.id) : [];
   const selected = key !== null ? groups.find((group) => group.key === key) : null;
-  const back = key !== null ? `/categories/${type}` : selectedType ? "/categories" : "/admin";
+  const back = key !== null ? `/categories/${type}` : "/category-themes";
+  const backLabel = key !== null ? "Voltar" : "Voltar para Categorias";
   const title = key !== null ? selected?.label || "Categoria" : selectedType?.label || "Categorias";
 
   return (
     <>
       <PageHeader
         title={title}
-        subtitle={!selectedType ? "Músicas por autor, álbum e ano" : undefined}
+        subtitle={!selectedType ? "Dados técnicos da música" : "Por dados da música"}
         backTo={back}
-        backLabel="Voltar"
+        backLabel={backLabel}
       />
       {!type ? (
         <ul>

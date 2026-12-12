@@ -1,4 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
+import {
+  COMMUNITY_SOBRE_MAX,
+  communityAboutPlainText,
+  sanitizeCommunityAboutHtml,
+} from "./communityAbout.js";
+import { communityMembersKey, ensureCommunityOwner } from "./communityMembers.js";
+import {
+  absorbPadraoPersonalStateIntoCommunity,
+  collectLegacyPersonalSongsFromPadrao,
+} from "./communityVersions.js";
 import { fold, withNumbers } from "./songs.js";
 
 export const COMMUNITY_EVENT = "coletanea-communities-changed";
@@ -8,17 +18,67 @@ const LIST_KEY = "coletanea-communities";
 const ACTIVE_KEY = "coletanea-active-community";
 const PACK_PREFIX = "coletanea-community-pack:";
 const LOGO_PREFIX = "coletanea-community-logo:";
+const VERSION_PREFIX = "coletanea-community-version:";
 
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+
+export const COMMUNITY_NAME_MAX = 48;
+export const COMMUNITY_SIGLA_MAX = 8;
+export { COMMUNITY_SOBRE_MAX };
+
+/** Sugestão ao criar a primeira comunidade (nome e sigla opcionais no formulário). */
+export const DEFAULT_USER_REPERTOIRE_NAME = "Meu repertório";
+export const DEFAULT_USER_REPERTOIRE_SIGLA = "MR";
+
+const LEGACY_DEV_COMMUNITY_ID = "c-dev-usuario-padrao";
 
 export const DEFAULT_COMMUNITY = {
   id: DEFAULT_COMMUNITY_ID,
   nome: "Coletânea de Louvor",
+  sigla: "CDL",
   descricao: "Coletânea principal do aplicativo",
   origem: "catalogo",
   criadaEm: "",
   codigo: "LOUVOR",
+  homePadrao: "letras",
 };
+
+export function deriveSiglaFromName(nome) {
+  const text = String(nome ?? "").replace(/\s+/g, " ").trim();
+  if (!text) return "—";
+  const parts = text.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, COMMUNITY_SIGLA_MAX).toUpperCase();
+  const letters = parts.map((part) => [...part][0] || "").join("");
+  return (letters || text).slice(0, COMMUNITY_SIGLA_MAX).toUpperCase();
+}
+
+export function resolveCommunitySigla(community) {
+  const raw = String(community?.sigla ?? "").replace(/\s+/g, " ").trim();
+  if (raw) return raw.slice(0, COMMUNITY_SIGLA_MAX).toUpperCase();
+  return deriveSiglaFromName(community?.nome);
+}
+
+export const COMMUNITY_HOME_IDS = ["letras", "cifras"];
+
+export function normalizeCommunityHomePadrao(value) {
+  return value === "cifras" ? "cifras" : "letras";
+}
+
+function decorateCommunity(community) {
+  if (!community) return community;
+  return {
+    ...community,
+    sigla: resolveCommunitySigla(community),
+    homePadrao: normalizeCommunityHomePadrao(community.homePadrao),
+  };
+}
+
+function normalizeSiglaInput(sigla) {
+  const text = String(sigla ?? "").replace(/\s+/g, " ").trim();
+  if (!text || text.length > COMMUNITY_SIGLA_MAX) throw new Error("sigla_invalida");
+  if (!/^[\p{L}\p{N}][\p{L}\p{N}.\- ]*$/u.test(text)) throw new Error("sigla_invalida");
+  return text.toUpperCase();
+}
 
 const PHASES = {
   musicas: { start: 0, end: 33, label: "Baixando músicas" },
@@ -49,6 +109,31 @@ function emit() {
 
 function packKey(id) {
   return `${PACK_PREFIX}${id}`;
+}
+
+function removeCommunityArtifacts(id, storage) {
+  const store = storageOf(storage);
+  const known = [packKey(id), logoKey(id), `${VERSION_PREFIX}${id}`, communityMembersKey(id)];
+  for (const key of known) {
+    try {
+      store.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
+  if (typeof store.key !== "function" || typeof store.length !== "number") return;
+  const extra = [];
+  for (let index = 0; index < store.length; index += 1) {
+    const key = store.key(index);
+    if (key && key.endsWith(`:${id}`) && !known.includes(key)) extra.push(key);
+  }
+  for (const key of extra) {
+    try {
+      store.removeItem(key);
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 function readCustom(storage) {
@@ -122,6 +207,29 @@ function createCode(used) {
   throw new Error("comunidade_invalida");
 }
 
+export function hasUserCreatedCommunity(storage) {
+  return readCustom(storage).length > 0;
+}
+
+/** Remove comunidade de exemplo antiga de desenvolvimento, se ainda existir no aparelho. */
+export function removeLegacyDevTestCommunity(storage) {
+  const custom = readCustom(storage);
+  const next = custom.filter((item) => item.id !== LEGACY_DEV_COMMUNITY_ID);
+  if (next.length === custom.length) return false;
+  writeCustom(next, storage);
+  try {
+    storageOf(storage).removeItem(packKey(LEGACY_DEV_COMMUNITY_ID));
+  } catch {
+    /* ignore */
+  }
+  const active = storageOf(storage).getItem(ACTIVE_KEY);
+  if (active === LEGACY_DEV_COMMUNITY_ID) {
+    storageOf(storage).setItem(ACTIVE_KEY, DEFAULT_COMMUNITY_ID);
+  }
+  emit();
+  return true;
+}
+
 export function listCommunities(storage) {
   const custom = readCustom(storage);
   const used = new Set([DEFAULT_COMMUNITY.codigo]);
@@ -137,7 +245,7 @@ export function listCommunities(storage) {
     return { ...community, codigo };
   });
   if (changed) writeCustom(next, storage);
-  return [{ ...DEFAULT_COMMUNITY }, ...next];
+  return [decorateCommunity({ ...DEFAULT_COMMUNITY }), ...next.map(decorateCommunity)];
 }
 
 export function parseCommunityCode(value) {
@@ -156,6 +264,15 @@ export function parseCommunityCode(value) {
 
 export function communityQrValue(codigo) {
   return `cantavi-comunidade:${codigo}`;
+}
+
+/** Link HTTP com código da comunidade (leitura também aceita `?comunidade=`). */
+export function communityShareUrl(codigo, homePadrao) {
+  if (typeof window === "undefined") return communityQrValue(codigo);
+  const base = new URL(import.meta.env.BASE_URL || "/", `${window.location.origin}/`);
+  base.searchParams.set("comunidade", String(codigo ?? "").toUpperCase());
+  base.searchParams.set("home", normalizeCommunityHomePadrao(homePadrao));
+  return base.href;
 }
 
 function logoKey(id) {
@@ -204,6 +321,44 @@ export function findCommunityByCode(value, storage) {
   const codigo = parseCommunityCode(value);
   if (!codigo) return null;
   return listCommunities(storage).find((community) => community.codigo === codigo) || null;
+}
+
+/** Grava no aparelho uma comunidade retornada pela API (origem servidor). */
+export function rememberServerCommunity(community, storage) {
+  if (!community?.id || !community?.codigo) return null;
+  if (community.id === DEFAULT_COMMUNITY_ID || community.codigo === DEFAULT_COMMUNITY.codigo) {
+    return { ...DEFAULT_COMMUNITY };
+  }
+  const existing = listCommunities(storage).find(
+    (item) => item.id === community.id || item.codigo === community.codigo,
+  );
+  if (existing) return existing;
+  const nome = String(community.nome || "").trim() || "Comunidade";
+  const rawSigla = String(community.sigla ?? "").trim();
+  let sigla = rawSigla;
+  if (rawSigla) {
+    try {
+      sigla = normalizeSiglaInput(rawSigla);
+    } catch {
+      sigla = deriveSiglaFromName(nome);
+    }
+  } else {
+    sigla = deriveSiglaFromName(nome);
+  }
+  const entry = decorateCommunity({
+    id: community.id,
+    nome,
+    sigla,
+    descricao: String(community.descricao || "").trim(),
+    origem: "servidor",
+    criadaEm: community.criadaEm || "",
+    codigo: String(community.codigo).toUpperCase(),
+    homePadrao: normalizeCommunityHomePadrao(community.homePadrao),
+  });
+  writeCustom([...readCustom(storage), entry], storage);
+  writePack(entry.id, { ready: false, songs: [], counts: countSongContent([]) }, storage);
+  emit();
+  return entry;
 }
 
 export function isBuiltInCommunity(community) {
@@ -259,27 +414,126 @@ function createId() {
   return `c-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function createCommunity({ nome, descricao } = {}, storage) {
+export function validateCommunityIdentity({ nome, sigla, ignoreId } = {}, storage) {
   const name = String(nome ?? "").replace(/\s+/g, " ").trim();
-  const description = String(descricao ?? "").replace(/\s+/g, " ").trim();
-  if (!name || name.length > 80) throw new Error("nome_invalido");
+  if (!name || name.length > COMMUNITY_NAME_MAX) throw new Error("nome_invalido");
+  normalizeSiglaInput(sigla);
+  const communities = listCommunities(storage);
+  if (communities.some((community) => community.id !== ignoreId && fold(community.nome) === fold(name))) {
+    throw new Error("comunidade_duplicada");
+  }
+}
+
+export function createCommunity({ nome, descricao, sobre, sigla, homePadrao } = {}, storage) {
+  const name = String(nome ?? "").replace(/\s+/g, " ").trim();
+  const about = sanitizeCommunityAboutHtml(sobre);
+  if (about.length > COMMUNITY_SOBRE_MAX) throw new Error("sobre_invalido");
+  const description =
+    String(descricao ?? "").replace(/\s+/g, " ").trim() || communityAboutPlainText(about).slice(0, 280);
+  const acronym = normalizeSiglaInput(sigla);
+  if (!name || name.length > COMMUNITY_NAME_MAX) throw new Error("nome_invalido");
   if (description.length > 280) throw new Error("descricao_invalida");
+  const customBefore = readCustom(storage);
+  const isFirstUserCommunity = customBefore.length === 0;
   const communities = listCommunities(storage);
   if (communities.some((community) => fold(community.nome) === fold(name))) {
     throw new Error("comunidade_duplicada");
   }
-  const community = {
+  const community = decorateCommunity({
     id: createId(),
     nome: name,
+    sigla: acronym,
     descricao: description,
+    sobre: about,
     origem: "local",
     criadaEm: new Date().toISOString(),
     codigo: createCode(new Set(communities.map((item) => item.codigo))),
-  };
-  writeCustom([...readCustom(storage), community], storage);
-  writePack(community.id, { ready: false, songs: [], counts: countSongContent([]) }, storage);
+    homePadrao: normalizeCommunityHomePadrao(homePadrao),
+  });
+  writeCustom([...customBefore, community], storage);
+
+  let legacySongs = [];
+  if (isFirstUserCommunity) {
+    legacySongs = collectLegacyPersonalSongsFromPadrao(storage);
+    absorbPadraoPersonalStateIntoCommunity(community.id, storage);
+  }
+
+  const packSongs = legacySongs.map(({ numero, ...song }) => song);
+  writePack(
+    community.id,
+    {
+      ready: true,
+      inferred: false,
+      downloadedAt: new Date().toISOString(),
+      songs: packSongs,
+      counts: countSongContent(packSongs),
+    },
+    storage,
+  );
+  ensureCommunityOwner(community, storage);
   emit();
   return community;
+}
+
+export function updateCommunity({ id, nome, descricao, sobre, sigla, homePadrao } = {}, storage) {
+  if (!id || id === DEFAULT_COMMUNITY_ID) throw new Error("comunidade_invalida");
+  const custom = readCustom(storage);
+  const index = custom.findIndex((item) => item.id === id);
+  if (index < 0) throw new Error("comunidade_invalida");
+  const existing = custom[index];
+  if (existing.origem !== "local") throw new Error("comunidade_invalida");
+  validateCommunityIdentity({ nome, sigla, ignoreId: id }, storage);
+  const about = sanitizeCommunityAboutHtml(sobre);
+  if (about.length > COMMUNITY_SOBRE_MAX) throw new Error("sobre_invalido");
+  const description =
+    String(descricao ?? "").replace(/\s+/g, " ").trim() || communityAboutPlainText(about).slice(0, 280);
+  if (description.length > 280) throw new Error("descricao_invalida");
+  const next = decorateCommunity({
+    ...existing,
+    nome: String(nome ?? "").replace(/\s+/g, " ").trim(),
+    sigla: normalizeSiglaInput(sigla),
+    descricao: description,
+    sobre: about,
+    homePadrao: homePadrao === undefined ? existing.homePadrao : normalizeCommunityHomePadrao(homePadrao),
+  });
+  const updated = [...custom];
+  updated[index] = next;
+  writeCustom(updated, storage);
+  emit();
+  return next;
+}
+
+export function setCommunityHomePadrao(id, homePadrao, storage) {
+  if (!id || id === DEFAULT_COMMUNITY_ID) throw new Error("comunidade_invalida");
+  const custom = readCustom(storage);
+  const index = custom.findIndex((item) => item.id === id);
+  if (index < 0) throw new Error("comunidade_invalida");
+  const existing = custom[index];
+  if (existing.origem !== "local") throw new Error("comunidade_invalida");
+  const next = decorateCommunity({
+    ...existing,
+    homePadrao: normalizeCommunityHomePadrao(homePadrao),
+  });
+  const updated = [...custom];
+  updated[index] = next;
+  writeCustom(updated, storage);
+  emit();
+  return next;
+}
+
+export function deleteCommunity(id, storage) {
+  if (!id || id === DEFAULT_COMMUNITY_ID) throw new Error("comunidade_invalida");
+  const custom = readCustom(storage);
+  const existing = custom.find((item) => item.id === id);
+  if (!existing || existing.origem !== "local") throw new Error("comunidade_invalida");
+  writeCustom(custom.filter((item) => item.id !== id), storage);
+  removeCommunityArtifacts(id, storage);
+  const store = storageOf(storage);
+  if (store.getItem(ACTIVE_KEY) === id) {
+    store.setItem(ACTIVE_KEY, DEFAULT_COMMUNITY_ID);
+  }
+  emit();
+  return existing;
 }
 
 function abortError() {
@@ -388,6 +642,41 @@ export function rememberOpenCatalog(songs, storage) {
   return true;
 }
 
+/** Marca a coletânea principal como aberta neste aparelho (sem baixar o hinário de novo). */
+export function ensureCatalogCommunityReady(storage) {
+  if (readPack(DEFAULT_COMMUNITY_ID, storage)?.ready) return false;
+  writePack(
+    DEFAULT_COMMUNITY_ID,
+    {
+      ready: true,
+      inferred: true,
+      downloadedAt: new Date().toISOString(),
+      counts: { musicas: 0, letras: 0, cifras: 0 },
+    },
+    storage,
+  );
+  emit();
+  return true;
+}
+
+/**
+ * Ambiente pessoal no aparelho: a última comunidade local criada pelo usuário
+ * ou a coletânea principal, quando ele ainda não criou comunidade.
+ */
+export function getPersonalEnvironmentCommunity(storage) {
+  const custom = readCustom(storage);
+  if (custom.length > 0) {
+    const id = custom.at(-1).id;
+    return listCommunities(storage).find((community) => community.id === id) || decorateCommunity(custom.at(-1));
+  }
+  return listCommunities(storage).find((community) => community.id === DEFAULT_COMMUNITY_ID)
+    || decorateCommunity({ ...DEFAULT_COMMUNITY });
+}
+
+export function isPersonalEnvironmentActive(storage) {
+  return getActiveCommunity(storage).id === getPersonalEnvironmentCommunity(storage).id;
+}
+
 function metaFrom(input) {
   const meta = {};
   for (const [key, max] of Object.entries(META_LIMITS)) {
@@ -490,9 +779,13 @@ export function deleteCommunitySong(id, storage) {
 export function messageForCommunityError(error) {
   switch (error?.message) {
     case "nome_invalido":
-      return "Informe o nome da comunidade (até 80 caracteres).";
+      return `Informe o nome da comunidade (até ${COMMUNITY_NAME_MAX} caracteres).`;
+    case "sigla_invalida":
+      return `Informe a sigla da comunidade (até ${COMMUNITY_SIGLA_MAX} caracteres, letras e números).`;
     case "descricao_invalida":
       return "A descrição deve ter até 280 caracteres.";
+    case "sobre_invalido":
+      return `A apresentação deve ter até ${COMMUNITY_SOBRE_MAX} caracteres.`;
     case "comunidade_duplicada":
       return "Já existe uma comunidade com este nome.";
     case "comunidade_cheia":

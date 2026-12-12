@@ -76,8 +76,8 @@ export default function CommunityVersionsPage() {
       <PageHeader
         title="Versionamento"
         subtitle={`Versões de ${active.nome}`}
-        backTo="/admin"
-        backLabel="Voltar para Admin"
+        backTo="/communities"
+        backLabel="Voltar para Comunidades"
       />
       <div className="space-y-5 px-4 py-4">
         <section className="rounded-2xl border border-line bg-paper/60 p-4">

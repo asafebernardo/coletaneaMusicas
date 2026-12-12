@@ -1,14 +1,20 @@
 import { stripRefrainLabel } from "@/components/Lyrics.jsx";
 import { chordedStanzas, songHasChords } from "@/lib/chords.js";
+import { readSongDownloadMeta } from "@/lib/songDownloadPreference.js";
 import {
+  getSongLyricAuthor,
   readDefaultSongView,
   readFontSize,
   readShowChronological,
 } from "@/lib/songs.js";
 import { songHasVoices, stanzasOf } from "@/lib/voices.js";
 
-function songTitle(song) {
-  return `${String(song.numero).padStart(3, "0")} - ${song.titulo}`;
+export function buildSongDocumentTitle(song, { includeSongNumber = true } = {}) {
+  const titulo = String(song.titulo ?? "").trim();
+  if (includeSongNumber) {
+    return `${String(song.numero).padStart(3, "0")} - ${titulo}`;
+  }
+  return titulo;
 }
 
 function createBlocks(verses, chorus, lead, repeatChorus) {
@@ -35,7 +41,8 @@ function createBlocks(verses, chorus, lead, repeatChorus) {
   return blocks;
 }
 
-export function createSongDocumentModel(song) {
+export function createSongDocumentModel(song, meta = {}) {
+  const prefs = { ...readSongDownloadMeta(), ...meta };
   const defaultView = readDefaultSongView();
   const hasVoices = songHasVoices(song);
   const showChords = defaultView === "cifra" && songHasChords(song);
@@ -71,7 +78,8 @@ export function createSongDocumentModel(song) {
 
   return {
     song,
-    title: songTitle(song),
+    title: buildSongDocumentTitle(song, prefs),
+    authorLine: prefs.includeAuthor ? getSongLyricAuthor(song) : "",
     mode,
     fontSize: readFontSize(),
     blocks,

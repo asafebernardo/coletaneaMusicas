@@ -1,6 +1,6 @@
 # Arquitetura prevista do Cantavi
 
-Este documento descreve a arquitetura seguinte do Cantavi. O aplicativo em uso continua sendo o catálogo estático em PWA. A passagem para PostgreSQL e o aplicativo móvel com Capacitor ainda não estão implementados.
+Este documento descreve a arquitetura do Cantavi. O modo **arquivo** (`data/songs.json`, sem `DATABASE_URL`) continua disponível para desenvolvimento e GitHub Pages. O modo **Postgres** (schema, seed, API de comunidades e versões publicadas) já existe neste repositório; o aplicativo móvel com Capacitor ainda não está implementado.
 
 ## O que existe hoje
 

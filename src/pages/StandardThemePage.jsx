@@ -75,9 +75,9 @@ export default function StandardThemePage() {
     <>
       <PageHeader
         title={theme?.name || "Tema"}
-        subtitle="Músicas deste tema"
-        backTo="/category-themes"
-        backLabel="Voltar para Categorias"
+        subtitle="Músicas desta lista"
+        backTo="/standard-themes"
+        backLabel="Voltar para Listas da comunidade"
         actions={canManage && theme ? (
           <>
             <button

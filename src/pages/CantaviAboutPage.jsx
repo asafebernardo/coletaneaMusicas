@@ -2,7 +2,9 @@ import { CANTAVI_ABOUT } from "@/data/appDescription.js";
 import { useI18n } from "@/lib/i18n.js";
 import PageHeader from "@/components/PageHeader.jsx";
 import ReleaseNotes from "@/components/ReleaseNotes.jsx";
+import { useMenuBackNavigation } from "@/lib/menuBack.js";
 import { useWebApp } from "@/lib/webLayout.js";
+import { useShowVersionNotes } from "@/lib/versionsPreference.js";
 
 /**
  * Sobre do aplicativo Cantavi.
@@ -11,18 +13,20 @@ import { useWebApp } from "@/lib/webLayout.js";
 export default function CantaviAboutPage() {
   const { t } = useI18n();
   const web = useWebApp();
+  const { backTo, backLabel } = useMenuBackNavigation();
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
+  const showVersionNotes = useShowVersionNotes();
 
   return (
     <>
       <PageHeader
         title="Sobre o Cantavi"
         subtitle={t("Versão {versao}", { versao: CANTAVI_ABOUT.versao })}
-        backTo="/more"
-        backLabel="Voltar para Mais+"
+        backTo={backTo}
+        backLabel={backLabel}
       />
       {web ? <DesktopAbout logoSrc={logoSrc} /> : <PhoneAbout logoSrc={logoSrc} />}
-      <ReleaseNotes field="app" />
+      {showVersionNotes ? <ReleaseNotes field="app" /> : null}
     </>
   );
 }

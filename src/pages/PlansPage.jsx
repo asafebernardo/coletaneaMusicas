@@ -51,7 +51,7 @@ const FEATURE_GROUPS = [
     title: "Apresentação",
     features: [
       { id: "projecao", label: "Projeção", description: "Apresentação da música na tela" },
-      { id: "compartilhar", label: "Compartilhar aplicativo", description: "Link e QR Code da coletânea" },
+      { id: "compartilhar", label: "Compartilhar comunidade", description: "Código e QR Code para outro aparelho entrar" },
     ],
   },
   {
@@ -60,7 +60,6 @@ const FEATURE_GROUPS = [
     features: [
       { id: "informacoes", label: "Sobre", description: "Sobre o Cantavi e sobre a comunidade aberta" },
       { id: "versoes", label: "Versões", description: "Adições ao app e à comunidade" },
-      { id: "instalar", label: "Instalação", description: "Instalar o aplicativo no dispositivo" },
       { id: "tema", label: "Tema", description: "Aparência clara ou escura" },
       { id: "temas-visuais", label: "Temas visuais", description: "Fundos oficiais da letra e fundo próprio com imagem" },
       { id: "cor", label: "Cor de destaque", description: "Cor dos menus e destaques" },
@@ -98,8 +97,8 @@ export default function PlansPage() {
       <PageHeader
         title="Planos"
         subtitle="Cadastro de planos"
-        backTo="/admin"
-        backLabel="Voltar para Admin"
+        backTo="/communities"
+        backLabel="Voltar para Comunidades"
       />
       <div className="px-4 py-4">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">

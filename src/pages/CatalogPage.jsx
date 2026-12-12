@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import CommunityShellTitle from "@/components/CommunityShellTitle.jsx";
 import CommunityUpdateNotice from "@/components/CommunityUpdateNotice.jsx";
 import SongListMenu from "@/components/SongListMenu.jsx";
 import { useActiveVisualTheme } from "@/lib/appThemes.js";
-import { isBuiltInCommunity, useActiveCommunity } from "@/lib/communities.js";
+import { useActiveCommunity } from "@/lib/communities.js";
 import { useI18n } from "@/lib/i18n.js";
 import { catalogPath } from "@/lib/routes.js";
 import { useSongCatalog } from "@/api/songs.js";
@@ -13,8 +14,9 @@ import { useFavorites } from "@/lib/favorites.js";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { filterExperimentalSongs } from "@/lib/experimentalHome.js";
 import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
+import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
+import { isReadOnlyCommunityAccess, useCanAdministerCommunity } from "@/lib/communityAccess.js";
 import {
-  canManageSongs,
   filterSongs,
   getSongLyricAuthor,
   lyricExcerpt,
@@ -23,8 +25,9 @@ import {
 export default function CatalogPage({ mode, preferenceError = "" }) {
   const { t } = useI18n();
   const community = useActiveCommunity();
-  const shellSubtitle = isBuiltInCommunity(community) ? t("Repertório") : community.nome;
-  const canManage = canManageSongs();
+  const canManage = useShowsAdminUi();
+  const canAdminister = useCanAdministerCommunity();
+  const readOnlyMember = isReadOnlyCommunityAccess(community) || (canAdminister && !canManage);
   const visualTheme = useActiveVisualTheme();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
@@ -59,37 +62,28 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
         style={visualTheme ? { backgroundColor: visualTheme.headerBgColor, borderColor: visualTheme.headerBgColor } : undefined}
         className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-pine-dark bg-pine px-4 text-white shadow-sm landscape-mobile:h-11"
       >
-        {mode ? (
-          <Link to="/" aria-label={t("Voltar à home")} className="-ml-2 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/85 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8">
-            <span aria-hidden className="text-xl leading-none">‹</span>
-          </Link>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          {mode ? (
-            <h1 className="truncate text-lg font-semibold leading-tight text-white landscape-mobile:text-base">
-              {mode === "letras" ? t("Letras") : t("Vozes")}
-            </h1>
-          ) : (
-            <>
-              <h1 className="truncate text-base font-semibold leading-tight text-white">Cantavi</h1>
-              <p className="truncate text-[0.6875rem] leading-tight text-white/80">{shellSubtitle}</p>
-            </>
-          )}
+        <CommunityShellTitle
+          community={community}
+          align="start"
+          emphasis="title"
+          className="min-w-0 flex-1"
+        />
+        <div className="flex shrink-0 items-center justify-end gap-0.5">
+          <button
+            type="button"
+            onClick={toggleSearch}
+            aria-expanded={showSearch}
+            aria-label={showSearch ? t("Fechar pesquisa") : t("Pesquisar música")}
+            className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
+              showSearch
+                ? "bg-white text-pine shadow-sm"
+                : "text-white/90 hover:bg-white/15 hover:text-white"
+            }`}
+          >
+            <SearchIcon />
+          </button>
+          <SongListMenu variant="pine" attached />
         </div>
-        <button
-          type="button"
-          onClick={toggleSearch}
-          aria-expanded={showSearch}
-          aria-label={showSearch ? t("Fechar pesquisa") : t("Pesquisar música")}
-          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8 ${
-            showSearch
-              ? "bg-white text-pine shadow-sm"
-              : "text-white/90 hover:bg-white/15 hover:text-white"
-          }`}
-        >
-          <SearchIcon />
-        </button>
-        <SongListMenu variant="pine" attached />
       </header>
 
       {showSearch ? (
@@ -113,6 +107,11 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
       ) : null}
 
       <CommunityUpdateNotice />
+      {readOnlyMember ? (
+        <p className="border-b border-line bg-paper px-4 py-2 text-xs text-ink-soft">
+          {t("Modo leitura: o conteúdo desta comunidade é gerenciado pelo administrador.")}
+        </p>
+      ) : null}
       {serviceWindow.active ? (
         <p className="border-b border-line bg-paper px-4 py-2 text-sm text-ink-soft">
           {t("Modo ceia ativado")}
@@ -163,7 +162,7 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
             >
               <Link
                 to={`/songs/${song.id}`}
-                state={mode ? { categoryReturn: catalogPath(mode), viewMode: mode === "vozes" ? "vozes" : "letra" } : undefined}
+                state={mode ? { categoryReturn: catalogPath(mode), viewMode: mode === "vozes" ? "vozes" : "letra" } : { categoryReturn: "/catalog" }}
                 className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 hover:bg-paper"
               >
                 <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">

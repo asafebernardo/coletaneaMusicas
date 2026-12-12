@@ -1,7 +1,7 @@
-import { toggleTheme, useTheme } from "@/lib/theme.js";
+import { toggleTheme, useResolvedTheme } from "@/lib/theme.js";
 
 export default function ThemeButton({ className = "h-10 w-10" }) {
-  const theme = useTheme();
+  const theme = useResolvedTheme();
   const isDark = theme === "dark";
 
   return (

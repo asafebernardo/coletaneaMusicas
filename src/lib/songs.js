@@ -5,11 +5,15 @@ export function fold(value) {
     .toLowerCase();
 }
 
+import { hasAdminToken } from "./adminAuth.js";
+import { isDynamicCatalogEnabled } from "./apiBase.js";
+
 /**
- * Permite criar, editar e apagar músicas apenas em ambiente local (localhost / dev),
- * ocultando o CRUD quando publicado no GitHub Pages.
+ * Libera cadastro de músicas em desenvolvimento, em localhost (modo arquivo)
+ * ou com token de administrador quando o catálogo é dinâmico (API + Postgres).
  */
 export function canManageSongs() {
+  if (isDynamicCatalogEnabled() && hasAdminToken()) return true;
   if (import.meta.env.DEV) return true;
   if (typeof window === "undefined") return false;
   const host = window.location.hostname;
@@ -156,11 +160,19 @@ export function writeFontSize(size) {
 export const fontLimits = { min: FONT_MIN, max: FONT_MAX };
 
 const DEFAULT_SONG_VIEW_KEY = "coletanea-default-song-view";
-const DEFAULT_SONG_VIEWS = new Set(["letra", "vozes", "cifra"]);
+const DEFAULT_SONG_VIEWS = new Set(["letra", "cifra"]);
 
 export function readDefaultSongView() {
-  const stored = localStorage.getItem(DEFAULT_SONG_VIEW_KEY);
-  return DEFAULT_SONG_VIEWS.has(stored) ? stored : "letra";
+  try {
+    const stored = localStorage.getItem(DEFAULT_SONG_VIEW_KEY);
+    if (stored === "vozes") {
+      localStorage.setItem(DEFAULT_SONG_VIEW_KEY, "letra");
+      return "letra";
+    }
+    return DEFAULT_SONG_VIEWS.has(stored) ? stored : "letra";
+  } catch {
+    return "letra";
+  }
 }
 
 export function writeDefaultSongView(view) {
@@ -186,4 +198,9 @@ export function writeShowChronological(show) {
   } catch {
     /* ignore */
   }
+}
+
+export function songSupportsChronology(song) {
+  if (!song) return false;
+  return Boolean(song.cronologica) && Boolean(String(song.refrao ?? "").trim());
 }
