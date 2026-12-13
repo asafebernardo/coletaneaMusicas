@@ -10,7 +10,6 @@ const mapPath = path.join(root, "src", "data", "slideBackgrounds.json");
 const dryRun = process.argv.includes("--dry");
 
 const THEMES = [
-  { id: "communion", weight: 12, query: "bread and wine communion table candle dark", keys: ["ceia", "calice", "vinho", "santa ceia"] },
   { id: "exodus", weight: 12, query: "ancient wooden door night lantern", keys: ["exodo", "cordeiro foi cortado"] },
   { id: "nativity", weight: 12, query: "christmas star night sky manger warm light", keys: ["natal", "belem", "manjedoura", "presepio", "vinde adoremos", "nasceu"] },
   { id: "palm", weight: 11, query: "palm branches road sunlight jerusalem", keys: ["hosana", "palmas"] },

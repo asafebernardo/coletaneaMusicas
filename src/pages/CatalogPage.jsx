@@ -141,11 +141,6 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
         </div>
       ) : null}
 
-      {serviceWindow.active ? (
-        <p className="border-b border-line bg-paper px-4 py-2 text-sm text-ink-soft">
-          Modo ceia ativado
-        </p>
-      ) : null}
       {favoriteError ? (
         <p role="alert" className="px-4 py-2 text-sm text-danger">
           {favoriteError}

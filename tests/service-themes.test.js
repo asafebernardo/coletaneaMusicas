@@ -58,7 +58,7 @@ test("temas sobrepostos juntam as letras e bloqueiam se um deles pedir", () => {
 
 test("um tema pode ser criado sem letras e receber uma música depois", () => {
   const data = storage();
-  const saved = saveServiceTheme({ ...theme, id: "ceia", songIds: [] }, data);
+  const saved = saveServiceTheme({ ...theme, id: "tema-teste", songIds: [] }, data);
   assert.deepEqual(saved[0].songIds, []);
   const withSong = saveServiceTheme({ ...saved[0], songIds: [73] }, data);
   assert.deepEqual(withSong[0].songIds, [73]);
