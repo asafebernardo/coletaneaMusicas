@@ -153,9 +153,15 @@ export function applySongCatalog(songs) {
 }
 
 export async function loadCommunitySource(community, { signal, onBytes } = {}) {
-  if (community?.origem !== "catalogo") {
+  if (community?.origem === "local") {
     onBytes?.(1);
     return readCommunitySongs(community?.id);
+  }
+  if (community?.origem === "servidor") {
+    onBytes?.(0.15);
+    const payload = await fetchPublishedCatalog(community.id, { signal });
+    onBytes?.(1);
+    return payload.songs;
   }
   if (canManageSongs()) {
     try {
@@ -214,10 +220,11 @@ async function readRemotePublishedCatalog(communityId) {
 }
 
 async function sourceSongs(active) {
+  // A comunidade no servidor aplica as permissões do convite ao catálogo retornado.
+  if (active.origem === "servidor") return readRemotePublishedCatalog(active.id);
   const applied = readAppliedCommunitySongs(active.id);
   if (applied) return applied;
   if (active.origem === "local") return localCatalogSongs();
-  if (active.origem === "servidor") return readRemotePublishedCatalog(active.id);
   if (isDynamicCatalogEnabled() && !canManageSongs()) {
     return readRemotePublishedCatalog(active.id);
   }

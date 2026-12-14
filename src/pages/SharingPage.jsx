@@ -133,7 +133,7 @@ export default function SharingPage() {
               {t("O compartilhamento desta comunidade está desativado. Ative em Comunidades → Configurações da comunidade para exibir o código e o QR Code.")}
             </p>
             <Link
-              to="/communities/configuracoes"
+              to="/communities/settings"
               className="mt-4 inline-flex min-h-10 items-center justify-center rounded-xl bg-pine px-4 text-sm font-medium text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
             >
               {t("Abrir configurações da comunidade")}

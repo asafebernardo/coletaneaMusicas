@@ -1,0 +1,431 @@
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lora:wght@400&family=Montserrat:wght@700&display=swap");
+
+.fd-print-book {
+  --fd-cover: #F3ECE1;
+  --fd-paper: #FAF7F2;
+  --fd-title: #4A3728;
+  --fd-subtitle: #5C4938;
+  --fd-lyrics: #2E241D;
+  --fd-chords: #4E5D36;
+  --fd-divider: #C5B9A8;
+  --fd-sage: #87987E;
+  --fd-terracotta: #B86B4B;
+  --fd-ochre: #D4A359;
+  color: var(--fd-lyrics);
+  font-family: "Lora", Georgia, serif;
+}
+
+.fd-page {
+  box-sizing: border-box;
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  min-height: 297mm;
+  margin: 0 auto 24px;
+  overflow: hidden;
+  background: var(--fd-paper);
+  box-shadow: 0 8px 30px rgb(46 36 29 / 18%);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+  break-after: page;
+  page-break-after: always;
+}
+
+.fd-cover {
+  display: grid;
+  place-items: center;
+  background: var(--fd-cover);
+  color: var(--fd-title);
+  text-align: center;
+}
+
+.fd-cover-art,
+.fd-back-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.fd-cover-center {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 76%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: -7mm;
+}
+
+.fd-cover-kicker {
+  margin: 0 0 8mm;
+  color: var(--fd-sage);
+  font: 600 10pt "Montserrat", sans-serif;
+  letter-spacing: 4px;
+}
+
+.fd-cover-center h1 {
+  margin: 0;
+  color: var(--fd-title);
+  font: 600 37pt/1.1 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.fd-cover-rule {
+  width: 35mm;
+  margin: 9mm 0 6mm;
+  border-top: 0.6px solid var(--fd-divider);
+}
+
+.fd-cover-subtitle {
+  margin: 0;
+  color: var(--fd-subtitle);
+  font: italic 500 17pt/1.35 "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-cover-credits {
+  position: absolute;
+  z-index: 1;
+  right: 18mm;
+  bottom: 18mm;
+  left: 18mm;
+  margin: 0;
+  color: var(--fd-subtitle);
+  font: 400 8.5pt "Lora", Georgia, serif;
+  letter-spacing: 0.4px;
+}
+
+.fd-content-page {
+  display: flex;
+  flex-direction: column;
+  padding: 22mm;
+  background: var(--fd-paper);
+  color: var(--fd-lyrics);
+}
+
+.fd-page-heading {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12mm;
+  border-bottom: 0.5px solid var(--fd-divider);
+  padding-bottom: 5mm;
+}
+
+.fd-page-heading h2 {
+  margin: 0;
+  color: var(--fd-title);
+  font: 600 28pt/1 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 2px;
+}
+
+.fd-page-heading p {
+  margin: 3mm 0 0;
+  color: var(--fd-subtitle);
+  font: italic 500 12pt "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-index-list {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4.2mm;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fd-index-list li,
+.fd-index-list a {
+  min-width: 0;
+}
+
+.fd-index-list a {
+  display: flex;
+  align-items: baseline;
+  gap: 2mm;
+  color: var(--fd-title);
+  font: 400 11pt/1.2 "Lora", Georgia, serif;
+  text-decoration: none;
+}
+
+.fd-index-title {
+  max-width: 84%;
+}
+
+.fd-index-leader {
+  flex: 1;
+  min-width: 8mm;
+  border-bottom: 1px dotted var(--fd-divider);
+}
+
+.fd-index-page-number {
+  color: var(--fd-subtitle);
+  font-variant-numeric: tabular-nums;
+}
+
+.fd-music-page {
+  padding: 22mm;
+}
+
+.fd-music-heading {
+  position: relative;
+  z-index: 1;
+  margin-bottom: 8mm;
+  border-bottom: 0.5px solid var(--fd-divider);
+  padding: 0 14mm 5mm 0;
+}
+
+.fd-music-page-number {
+  position: absolute;
+  top: 0;
+  right: 0;
+  color: var(--fd-subtitle);
+  font: 400 9pt "Lora", Georgia, serif;
+}
+
+.fd-book-community {
+  margin: 0 0 3mm;
+  color: var(--fd-subtitle);
+  font: italic 500 11pt "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-music-heading h2 {
+  margin: 0;
+  color: var(--fd-title);
+  font: 600 22pt/1.12 "Cormorant Garamond", Georgia, serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.fd-song-author {
+  margin: 3mm 0 0;
+  color: var(--fd-subtitle);
+  font: italic 500 10pt "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-song-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5.5mm;
+  padding-bottom: 9mm;
+}
+
+.fd-stanza {
+  display: flex;
+  flex-direction: column;
+  gap: 2mm;
+  max-width: 100%;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.fd-lyric-line {
+  max-width: 100%;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.fd-chord-line {
+  overflow: visible;
+  color: var(--fd-chords);
+  font: 700 9.5pt/1.15 "Montserrat", Arial, sans-serif;
+  white-space: pre;
+}
+
+.fd-lyric-text {
+  color: var(--fd-lyrics);
+  font: 400 11pt/1.4 "Lora", Georgia, serif;
+  white-space: pre-wrap;
+}
+
+.fd-chorus {
+  display: flex;
+  flex-direction: column;
+  gap: 4mm;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.fd-chorus h3 {
+  margin: 0;
+  color: var(--fd-title);
+  font: 600 12pt "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-song-botanical {
+  position: absolute;
+  right: 13mm;
+  bottom: 17mm;
+  z-index: 0;
+  width: 40mm;
+  height: 40mm;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.fd-page-footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: auto;
+  border-top: 0.5px solid var(--fd-divider);
+  padding-top: 4mm;
+  color: var(--fd-subtitle);
+  font: 400 8pt "Lora", Georgia, serif;
+  letter-spacing: 0.35px;
+}
+
+.fd-page-footer a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.fd-back-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 48mm 28mm 20mm;
+  background: var(--fd-cover);
+}
+
+.fd-back-cover blockquote {
+  position: relative;
+  z-index: 1;
+  max-width: 135mm;
+  margin: 7mm auto 0;
+  color: var(--fd-subtitle);
+  font: italic 500 19pt/1.45 "Cormorant Garamond", Georgia, serif;
+  text-align: center;
+}
+
+.fd-back-cover cite {
+  display: block;
+  margin-top: 4mm;
+  color: var(--fd-title);
+  font: italic 500 13pt "Cormorant Garamond", Georgia, serif;
+}
+
+.fd-back-presentation {
+  position: relative;
+  z-index: 1;
+  max-width: 120mm;
+  margin: 53mm auto 0;
+  color: var(--fd-lyrics);
+  font: 400 11pt/1.6 "Lora", Georgia, serif;
+  text-align: center;
+}
+
+.fd-back-cover .fd-page-footer {
+  width: 100%;
+  margin-top: auto;
+}
+
+.fd-back-art {
+  opacity: 0.8;
+}
+
+@media (max-width: 800px) {
+  .fd-page {
+    width: min(100%, 210mm);
+    height: auto;
+    min-height: 297mm;
+  }
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+
+  html,
+  body,
+  #root {
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  #root * {
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    animation: none !important;
+    transform: none !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .fd-print-book,
+  .fd-print-book * {
+    visibility: visible !important;
+  }
+
+  .fd-prototype-view {
+    display: block !important;
+    position: static !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
+  .fd-book-controls,
+  .fd-prototype-view > header {
+    display: none !important;
+  }
+
+  .fd-print-book {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    display: block !important;
+    width: 210mm !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  #root .fd-page {
+    width: 210mm !important;
+    height: 297mm !important;
+    min-height: 297mm !important;
+    max-height: 297mm !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    box-shadow: none !important;
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+    break-after: page !important;
+    page-break-after: always !important;
+  }
+
+  .fd-page:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+}

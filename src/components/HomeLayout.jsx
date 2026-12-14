@@ -21,14 +21,12 @@ const MORE_PATHS = new Set([
   "/about",
   "/about/cantavi",
   "/about/community",
-  "/communities",
-  "/communities/conectadas",
-  "/communities/minhas",
-  "/communities/minhas/nova",
-  "/communities/configuracoes",
+  "/communities/connected",
+  "/communities/mine",
+  "/communities/mine/new",
+  "/communities/settings",
   "/versions",
   "/settings",
-  "/themes",
   "/category-themes",
   "/standard-themes",
   "/admin",
@@ -73,9 +71,9 @@ export default function HomeLayout() {
   const isHomeActive = pathname === "/";
   const isSongsActive = homeNavIsActive(pathname, homeNav.to);
   const isMoreActive = !isSongsActive && (MORE_PATHS.has(pathname) ||
-    pathname.startsWith("/themes/") || pathname.startsWith("/settings/") ||
+    pathname.startsWith("/standard-themes/") || pathname.startsWith("/settings/") ||
     pathname.startsWith("/admin/") || pathname.startsWith("/categories/") ||
-    pathname.startsWith("/about") || pathname.startsWith("/communities/minhas/"));
+    pathname.startsWith("/about") || pathname.startsWith("/communities/mine/"));
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col">

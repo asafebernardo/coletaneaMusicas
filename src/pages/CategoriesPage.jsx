@@ -8,6 +8,7 @@ import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
 import { useCanAdministerCommunity } from "@/lib/communityAccess.js";
 import { useWebApp } from "@/lib/webLayout.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
+import { useCustomerPlan } from "@/lib/customerPlan.js";
 
 export default function CategoriesPage() {
   const { t } = useI18n();
@@ -15,9 +16,11 @@ export default function CategoriesPage() {
   const showAdminMenu = useShowsAdminUi();
   const readOnlyCommunity = !canAdministerPlatform;
   const { visible: showVersions, error: versionsError } = useVersionsPreference();
+  const web = useWebApp();
+  const { canUseProjection } = useCustomerPlan();
   const sections = groupedMoreMenuItems({
     showVersions,
-    showProjection: useWebApp(),
+    showProjection: web && canUseProjection,
     showAdmin: showAdminMenu,
   });
 

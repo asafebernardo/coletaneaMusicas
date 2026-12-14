@@ -75,7 +75,7 @@ function createSlide(label, text, kind = "estrofe", subtitle = "", image = "") {
   };
 }
 
-export default function SongProjection({ form, readOnly = false, presentRef = null, presentationOnly = false, onClose = null, backgroundFile = "", backgroundCredit = "" }) {
+export default function SongProjection({ form, readOnly = false, previewOnly = false, presentRef = null, presentationOnly = false, onClose = null, backgroundFile = "", backgroundCredit = "" }) {
   // Cópia da música no momento em que a aba abre. Os slides só alteram esta cópia.
   const [song] = useState(() => songFromForm(form));
   const [includeTitleSlide, setIncludeTitleSlide] = useState(true);
@@ -241,7 +241,7 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
 
   return (
     <div
-      className={presentationOnly ? "contents" : "flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper"}
+      className={presentationOnly ? "contents" : "flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-xl border border-line bg-paper"}
       onInput={(event) => event.stopPropagation()}
     >
       {presentationOnly || readOnly ? null : (
@@ -333,13 +333,21 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
       </div>
       )}
 
-      {presentationOnly ? null : <div className="flex min-h-0 flex-1">
-        <div className="flex w-40 shrink-0 flex-col border-r border-line bg-card/70">
-          <ul className="min-h-0 flex-1 space-y-2 overflow-y-auto p-2" aria-label="Slides">
+      {previewOnly && !presentationOnly ? (
+        <div className="flex shrink-0 justify-end border-b border-line px-3 py-2">
+          <button type="button" onClick={openPresentation} className="inline-flex h-9 items-center gap-2 rounded-full bg-pine px-4 text-sm font-semibold text-white hover:bg-pine-dark">
+            <ProjectorIcon /> Apresentar
+          </button>
+        </div>
+      ) : null}
+
+      {presentationOnly ? null : <div className="projection-editor-layout flex min-h-0 min-w-0 flex-1">
+        <div className="projection-editor-sidebar flex shrink-0 flex-col border-line bg-card/70">
+          <ul className="projection-editor-thumbnails flex min-h-0 flex-1 gap-2 overflow-x-auto p-2" aria-label="Slides">
             {slides.map((slide, index) => {
               const selected = index === activeSlideIndex;
               return (
-                <li key={slide.id}>
+                <li key={slide.id} className="projection-editor-thumbnail w-24 shrink-0">
                   <button
                     type="button"
                     draggable={!readOnly}
@@ -386,7 +394,7 @@ export default function SongProjection({ form, readOnly = false, presentRef = nu
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col bg-neutral-900">
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
+          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-2 sm:p-4 md:p-6">
             {activeSlide ? (
               <SlideSurface
                 slide={activeSlide}

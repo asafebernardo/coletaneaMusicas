@@ -7,21 +7,24 @@ export const ADMIN_UI_VIEW_EVENT = "cantavi-admin-ui-view-changed";
 export const ADMIN_UI_VIEW = {
   admin: "admin",
   client: "cliente",
+  user: "usuario",
 };
+
+const VIEW_ORDER = [ADMIN_UI_VIEW.admin, ADMIN_UI_VIEW.client, ADMIN_UI_VIEW.user];
 
 const STORAGE_KEY = "cantavi-admin-ui-view";
 
 export function readAdminUiViewMode(storage = globalThis.localStorage) {
   try {
     const value = String(storage?.getItem(STORAGE_KEY) || "").trim();
-    return value === ADMIN_UI_VIEW.client ? ADMIN_UI_VIEW.client : ADMIN_UI_VIEW.admin;
+    return VIEW_ORDER.includes(value) ? value : ADMIN_UI_VIEW.admin;
   } catch {
     return ADMIN_UI_VIEW.admin;
   }
 }
 
 export function writeAdminUiViewMode(mode, storage = globalThis.localStorage) {
-  const next = mode === ADMIN_UI_VIEW.client ? ADMIN_UI_VIEW.client : ADMIN_UI_VIEW.admin;
+  const next = VIEW_ORDER.includes(mode) ? mode : ADMIN_UI_VIEW.admin;
   try {
     storage?.setItem(STORAGE_KEY, next);
   } catch {
@@ -35,7 +38,7 @@ export function writeAdminUiViewMode(mode, storage = globalThis.localStorage) {
 
 export function showsAdminUi(community = getActiveCommunity(), viewMode = readAdminUiViewMode()) {
   if (!canAdministerCommunity(community)) return false;
-  return viewMode !== ADMIN_UI_VIEW.client;
+  return viewMode === ADMIN_UI_VIEW.admin;
 }
 
 export function useAdminUiViewMode() {
@@ -56,8 +59,8 @@ export function useAdminUiViewMode() {
   }, []);
 
   const toggleViewMode = useCallback(() => {
-    const next =
-      readAdminUiViewMode() === ADMIN_UI_VIEW.client ? ADMIN_UI_VIEW.admin : ADMIN_UI_VIEW.client;
+    const current = readAdminUiViewMode();
+    const next = VIEW_ORDER[(VIEW_ORDER.indexOf(current) + 1) % VIEW_ORDER.length];
     setViewMode(next);
     return next;
   }, [setViewMode]);

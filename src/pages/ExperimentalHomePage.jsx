@@ -15,7 +15,7 @@ import {
 
 const options = [
   { id: "letras", label: "Letras", description: "Consulte as letras das músicas.", to: "/catalog/lyrics" },
-  { id: "cifras", label: "Cifras", description: "Consulte as cifras das músicas.", unavailable: "Em breve" },
+  { id: "cifras", label: "Cifras", description: "Consulte as cifras das músicas.", to: "/catalog" },
   { id: "projecao", label: "Projeção", description: "Apresente as músicas na tela.", unavailable: "Em breve" },
   { id: "playlists", label: "Playlists", description: "Ouça as músicas e suas melodias.", to: "/previews" },
 ];

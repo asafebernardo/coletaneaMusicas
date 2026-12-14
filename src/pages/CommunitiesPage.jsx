@@ -6,19 +6,19 @@ import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
 import { useActiveCommunity } from "@/lib/communities.js";
 import { ADMIN_OPTIONS } from "@/pages/AdminPage.jsx";
 
-const COMMUNITY_OPTIONS = [
+export const COMMUNITY_OPTIONS = [
   {
     id: "conectadas",
     label: "Conectadas",
     description: "Buscar por código, QR Code e trocar de comunidade",
-    to: "/communities/conectadas",
+    to: "/communities/connected",
     icon: ConnectedSectionIcon,
   },
   {
     id: "minhas",
     label: "Minhas comunidades",
     description: "Criar e gerenciar comunidades neste aparelho",
-    to: "/communities/minhas",
+    to: "/communities/mine",
     icon: MineSectionIcon,
   },
   {
@@ -26,10 +26,23 @@ const COMMUNITY_OPTIONS = [
     label: "Configurações da comunidade",
     description: "Atualização, compartilhamento, logo e áudio",
     adminHint: true,
-    to: "/communities/configuracoes",
+    to: "/communities/settings",
     icon: SettingsSectionIcon,
   },
 ];
+
+const HIDDEN_COMMUNITY_ADMIN_OPTION_IDS = new Set([
+  "explorar-categorias",
+  "categorias",
+  "planos",
+  "importers",
+  "download",
+  "chat-ia",
+]);
+
+export const COMMUNITY_ADMIN_OPTIONS = ADMIN_OPTIONS.filter(
+  (option) => !HIDDEN_COMMUNITY_ADMIN_OPTION_IDS.has(option.id),
+);
 
 export default function CommunitiesPage() {
   const { t } = useI18n();
@@ -59,7 +72,7 @@ export default function CommunitiesPage() {
       </Section>
       {showAdminOptions ? (
         <Section title={t("Admin")}>
-          {ADMIN_OPTIONS.map((option) => (
+          {COMMUNITY_ADMIN_OPTIONS.map((option) => (
             <OptionRow
               key={option.id}
               option={option}

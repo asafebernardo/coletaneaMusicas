@@ -147,7 +147,7 @@ export default function DownloadPage() {
 
   return (
     <>
-      <PageHeader title="Download" subtitle="Baixar músicas em Word ou PDF" backTo="/communities" backLabel="Voltar para Comunidades" />
+      <PageHeader title="Download" subtitle="Baixar músicas em Word ou PDF" backTo="/catalog" backLabel="Voltar para M?sicas" />
 
       <div className="space-y-4 p-4">
         <div className="grid grid-cols-2 rounded-xl border border-line bg-paper p-0.5">

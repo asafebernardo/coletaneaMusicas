@@ -59,6 +59,7 @@ function saveCredential(credential) {
     provider: "google",
     email: String(payload.email || ""),
     name: String(payload.name || payload.given_name || ""),
+    picture: String(payload.picture || ""),
     connectedAt: new Date().toISOString(),
   });
 }

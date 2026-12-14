@@ -46,6 +46,7 @@ import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
 import { serviceThemeSchedule, songAllowedInService, useServiceThemes } from "@/lib/serviceThemes.js";
 import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { songHasVoices } from "@/lib/voices.js";
+import { useCustomerPlan } from "@/lib/customerPlan.js";
 
 export default function SongPage({ songId, projectionStage = false }) {
   const { t } = useI18n();
@@ -77,11 +78,13 @@ export default function SongPage({ songId, projectionStage = false }) {
   const [downloadPanelOpen, setDownloadPanelOpen] = useState(false);
   const [shareLyricsPanelOpen, setShareLyricsPanelOpen] = useState(false);
   const [showProjetorView, setShowProjetorView] = useState(projectionStage);
+  const [showMobileProjection, setShowMobileProjection] = useState(false);
   const visualTheme = useActiveVisualTheme();
   const presentRef = useRef(null);
   const toolbarRef = useRef(null);
   const { songs } = useSongCatalog();
   const canManage = useShowsAdminUi();
+  const { canViewChords } = useCustomerPlan();
   const { mode: chronoMenuVisibility } = useChronologyMenuVisibility();
   const { mode: chordsMenuVisibility } = useChordsMenuVisibility();
   const serviceWindow = useServiceThemes();
@@ -106,13 +109,13 @@ export default function SongPage({ songId, projectionStage = false }) {
   });
   const lockLyricsToVoices = hasVoices && Boolean(song?.somenteVozes);
   const hasChords = songHasChords(song);
-  const showChordsInMenu = resolveSongMenuOptionVisible(chordsMenuVisibility, {
+  const showChordsInMenu = canViewChords && resolveSongMenuOptionVisible(chordsMenuVisibility, {
     adminBypass: canManage,
-    supported: hasChords,
+    supported: hasChords && canViewChords,
   });
-  const chordsMenuLocked = resolveSongMenuOptionLocked(chordsMenuVisibility, {
+  const chordsMenuLocked = canViewChords && resolveSongMenuOptionLocked(chordsMenuVisibility, {
     adminBypass: canManage,
-    supported: hasChords,
+    supported: hasChords && canViewChords,
   });
   const activeVoices = (showVoices || lockLyricsToVoices) && !showChords;
   const baseKey = detectSongKey(song?.cifraLetra, song?.cifraRefrao);
@@ -134,13 +137,13 @@ export default function SongPage({ songId, projectionStage = false }) {
     return [author, year].filter(Boolean).join(" · ");
   }, [song, showCredits, originalAuthor]);
   const activeViewMode = useMemo(() => {
-    if (projectionStage && showProjetorView) return "projetor";
+    if ((projectionStage && showProjetorView) || showMobileProjection) return "projetor";
     if (showChords && hasChords) return "cifras";
     if (activeVoices) return "vozes";
     return "letra";
-  }, [projectionStage, showProjetorView, showChords, hasChords, activeVoices]);
+  }, [projectionStage, showProjetorView, showMobileProjection, showChords, hasChords, activeVoices]);
   const showProjectionPanel = Boolean(
-    projectionStage && showProjetorView && status === "ready" && song,
+    ((projectionStage && showProjetorView) || showMobileProjection) && status === "ready" && song,
   );
   const showSongToolbar = Boolean(song && status === "ready" && !songBlocked);
 
@@ -158,7 +161,7 @@ export default function SongPage({ songId, projectionStage = false }) {
           hasSongVoices &&
             (defaultView === "vozes" || Boolean(data?.somenteVozes)),
         );
-        setShowChords(defaultView === "cifra" && hasSongChords);
+        setShowChords(canViewChords && defaultView === "cifra" && hasSongChords);
         setTranspose(0);
         setSelectedKey("");
         setStatus("ready");
@@ -175,7 +178,11 @@ export default function SongPage({ songId, projectionStage = false }) {
     return () => {
       active = false;
     };
-  }, [idOk, numericId, requestedView]);
+  }, [idOk, numericId, requestedView, canViewChords]);
+
+  useEffect(() => {
+    if (!canViewChords) setShowChords(false);
+  }, [canViewChords]);
 
   useEffect(() => {
     setShowProjetorView(projectionStage);
@@ -317,6 +324,7 @@ export default function SongPage({ songId, projectionStage = false }) {
               categoryReturn={categoryReturn}
               requestedView={requestedView}
               onOpenProjetor={() => setShowProjetorView(true)}
+              onOpenMobileProjection={() => setShowMobileProjection(true)}
               onOpenDownload={() => setDownloadPanelOpen(true)}
               onOpenShareLyrics={() => setShareLyricsPanelOpen(true)}
               onFeedback={(message) => {
@@ -340,10 +348,11 @@ export default function SongPage({ songId, projectionStage = false }) {
       {songBlocked ? null : <SongPreview song={song} />}
 
       {showProjectionPanel ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-2 sm:p-3">
           <SongProjection
             key={`${song.id}-${activeVoices ? "vozes" : "letra"}`}
             readOnly
+            previewOnly
             presentRef={presentRef}
             backgroundFile={slideBackgroundFor(song.id)?.file || ""}
             backgroundCredit={slideBackgroundFor(song.id)?.photographer || ""}
@@ -478,7 +487,7 @@ export default function SongPage({ songId, projectionStage = false }) {
             chordsView: showChords && hasChords ? "cifra" : "letra",
             onChordsViewChange: (view) => {
               if (view === "cifra") {
-                if (!hasChords) return;
+                if (!canViewChords || !hasChords) return;
                 setShowChords(true);
                 setShowVoices(false);
                 setTranspose(0);
@@ -489,10 +498,16 @@ export default function SongPage({ songId, projectionStage = false }) {
               setTranspose(0);
               setSelectedKey("");
             },
-            projectionStage,
-            showProjetorView,
-            onOpenProjetor: () => setShowProjetorView(true),
-            onLeaveProjetor: () => setShowProjetorView(false),
+            projectionStage: projectionStage || showMobileProjection,
+            showProjetorView: showProjetorView || showMobileProjection,
+            onOpenProjetor: () => {
+              if (projectionStage) setShowProjetorView(true);
+              else setShowMobileProjection(true);
+            },
+            onLeaveProjetor: () => {
+              setShowProjetorView(false);
+              setShowMobileProjection(false);
+            },
           }}
         />
       ) : null}

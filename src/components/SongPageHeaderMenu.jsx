@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useI18n } from "@/lib/i18n.js";
 import { printSongFile } from "@/lib/songExport.js";
 import { useWebApp } from "@/lib/webLayout.js";
+import { useCustomerPlan } from "@/lib/customerPlan.js";
 
 const pineButton =
   "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white/90 hover:bg-white/15 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white landscape-mobile:h-8 landscape-mobile:w-8";
@@ -19,6 +20,7 @@ export default function SongPageHeaderMenu({
   categoryReturn,
   requestedView,
   onOpenProjetor,
+  onOpenMobileProjection,
   onOpenDownload,
   onOpenShareLyrics,
   onFeedback,
@@ -27,6 +29,7 @@ export default function SongPageHeaderMenu({
   const { t } = useI18n();
   const navigate = useNavigate();
   const webApp = useWebApp();
+  const { canUseProjection } = useCustomerPlan();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState("");
   const rootRef = useRef(null);
@@ -50,7 +53,7 @@ export default function SongPageHeaderMenu({
     };
   }, [open]);
 
-  const showProjection = canManage && (projectionStage || webApp);
+  const showProjection = canUseProjection;
 
   const items = [
     {
@@ -107,6 +110,10 @@ export default function SongPageHeaderMenu({
         setOpen(false);
         if (projectionStage && onOpenProjetor) {
           onOpenProjetor();
+          return;
+        }
+        if (!projectionStage && onOpenMobileProjection) {
+          onOpenMobileProjection();
           return;
         }
         navigate("/projection", { state: { openSongId: song.id } });

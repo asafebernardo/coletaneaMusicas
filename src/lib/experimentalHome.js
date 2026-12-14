@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useActiveCommunity } from "./communities.js";
+import { useCustomerPlan } from "./customerPlan.js";
 import { songHasVoices } from "./voices.js";
 
 export const EXPERIMENTAL_HOME_KEY = "coletanea-experimental-home";
@@ -59,6 +60,7 @@ export function homeNavIsActive(pathname, to) {
 
 export function useHomeNav() {
   const community = useActiveCommunity();
+  const { canViewLyrics, canViewChords, canUseProjection, isCommunityMember } = useCustomerPlan();
   const [tick, setTick] = useState(0);
   useEffect(() => {
     const sync = () => setTick((value) => value + 1);
@@ -69,10 +71,17 @@ export function useHomeNav() {
       window.removeEventListener(HOME_ENTRY_EVENT, sync);
     };
   }, []);
-  return useMemo(
-    () => navForHomeEntry(readHomeEntry(localStorage, community)),
-    [community, tick],
-  );
+  return useMemo(() => {
+    const homeEntry = readHomeEntry(localStorage, community);
+    if (!isCommunityMember) return navForHomeEntry(homeEntry);
+    if (!canViewLyrics && !canViewChords && canUseProjection) return navForHomeEntry("projecao");
+    if (homeEntry === "cifras" && !canViewChords) return navForHomeEntry("letras");
+    if (homeEntry === "letras" && !canViewLyrics && canViewChords) return navForHomeEntry("cifras");
+    if (homeEntry === "projecao" && !canUseProjection) {
+      return navForHomeEntry(canViewLyrics ? "letras" : "cifras");
+    }
+    return navForHomeEntry(homeEntry);
+  }, [community, tick, isCommunityMember, canViewLyrics, canViewChords, canUseProjection]);
 }
 
 export function consumeHomeEntry(storage) {

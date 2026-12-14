@@ -78,21 +78,21 @@ const SETTINGS_SECTIONS = [
     label: "Geral",
     description: "Idioma, créditos e visualização das músicas",
     adminHint: "Inclui opções de administrador",
-    to: "/settings/geral",
+    to: "/settings/general",
     icon: GeneralSectionIcon,
   },
   {
     id: "temas",
     label: "Temas",
     description: "Aparência clara ou escura, cores e fundos do catálogo",
-    to: "/settings/temas",
+    to: "/settings/themes",
     icon: ThemeSectionIcon,
   },
   {
     id: "acessibilidade",
     label: "Acessibilidade",
     description: "Tamanho dos menus, contraste e modos de leitura",
-    to: "/settings/acessibilidade",
+    to: "/settings/accessibility",
     icon: AccessibilitySectionIcon,
   },
 ];
@@ -101,19 +101,19 @@ function SettingsHeader({ title, subtitle, backTo, backLabel }) {
   return <PageHeader title={title} subtitle={subtitle} backTo={backTo} backLabel={backLabel} />;
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({ embedded = false }) {
   const { t } = useI18n();
   const { backTo, backLabel } = useMenuBackNavigation();
   const location = useLocation();
   const showAdminOptions = useShowsAdminUi();
   return (
     <>
-      <SettingsHeader
+      {embedded ? null : <SettingsHeader
         title="Configurações"
         subtitle="Geral, temas e acessibilidade"
         backTo={backTo}
         backLabel={backLabel}
-      />
+      />}
       <ul>
         {SETTINGS_SECTIONS.map((option) => {
           const Icon = option.icon;

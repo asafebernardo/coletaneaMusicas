@@ -4,10 +4,12 @@ import { createSong, getSong, messageForSongError, updateSong } from "@/api/song
 import { getActiveCommunity } from "@/lib/communities.js";
 import { readDraftSong } from "@/lib/communityVersions.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
+import { useCustomerPlan } from "@/lib/customerPlan.js";
 
 const VALID_TABS = new Set(["letra", "arranjo", "cifra", "info"]);
 
 export default function SongFormPage() {
+  const { canUseProjection } = useCustomerPlan();
   const { id } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -25,6 +27,10 @@ export default function SongFormPage() {
   const [status, setStatus] = useState(editing ? "loading" : "ready");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!canUseProjection && contentTab === "projecao") setContentTab("info");
+  }, [canUseProjection, contentTab]);
 
   useEffect(() => {
     if (!editing) return undefined;
@@ -108,7 +114,7 @@ export default function SongFormPage() {
       ) : (
         <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit}>
           <div className="flex shrink-0 items-end border-b border-line bg-paper px-3">
-            <SongFormTabs tab={contentTab} onTabChange={setContentTab} className="pt-2" />
+            <SongFormTabs tab={contentTab} onTabChange={setContentTab} className="pt-2" showProjection={canUseProjection} />
           </div>
           <div className={contentTab === "projecao" ? "flex min-h-0 flex-1 flex-col overflow-hidden p-3" : "min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-4 py-4"}>
             <SongFormFields
@@ -118,6 +124,7 @@ export default function SongFormPage() {
               tab={contentTab}
               onTabChange={setContentTab}
               showTabs={false}
+              showProjection={canUseProjection}
             />
           </div>
 

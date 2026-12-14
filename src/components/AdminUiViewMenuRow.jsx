@@ -1,9 +1,10 @@
 import { useI18n } from "@/lib/i18n.js";
-import { useAdminUiViewToggle } from "@/components/AdminUiPreviewFab.jsx";
+import { useAdminUiViewToggle, viewLabel, UserViewIcon } from "@/components/AdminUiPreviewFab.jsx";
+import { ADMIN_UI_VIEW } from "@/lib/adminUiPreview.js";
 
 export default function AdminUiViewMenuRow() {
   const { t } = useI18n();
-  const { adminView, onToggle } = useAdminUiViewToggle();
+  const { adminView, viewMode, nextViewMode, onToggle } = useAdminUiViewToggle();
 
   return (
     <section className="border-b border-line/80">
@@ -17,22 +18,20 @@ export default function AdminUiViewMenuRow() {
         aria-pressed={adminView}
       >
         <span className="flex w-[3ch] shrink-0 items-center justify-center self-center text-pine">
-          {adminView ? <ClientViewIcon /> : <AdminViewIcon />}
+          {viewMode === ADMIN_UI_VIEW.admin ? <AdminViewIcon /> : viewMode === ADMIN_UI_VIEW.user ? <UserViewIcon /> : <ClientViewIcon />}
         </span>
         <span aria-hidden className="w-px shrink-0 bg-ink-soft/35" />
         <span className="flex min-w-0 flex-1 items-center justify-between gap-3">
           <span className="min-w-0 flex-1">
             <span className="block text-[0.9375rem] font-medium text-ink">
-              {adminView ? t("Visualização de administrador") : t("Visualização de cliente")}
+              {t("Visualiza\u00e7\u00e3o", { mode: viewLabel(viewMode, t) })}
             </span>
             <span className="mt-0.5 block text-xs leading-snug text-ink-soft">
-              {adminView
-                ? t("Alternar para visualização de cliente")
-                : t("Alternar para visualização de administrador")}
+              {t("Alternar para {mode}", { mode: viewLabel(nextViewMode, t) })}
             </span>
           </span>
           <span className="shrink-0 rounded-full border border-line bg-paper px-2.5 py-1 text-[0.6875rem] font-semibold text-ink">
-            {adminView ? t("Cliente") : t("Admin")}
+            {viewLabel(viewMode, t)}
           </span>
         </span>
       </button>

@@ -1,6 +1,8 @@
 export const MORE_MENU_ICON_COLORS = {
   admin: "text-danger",
   playlists: "text-pine",
+  "chat-ia": "text-violet-500",
+  "planos-admin": "text-violet-500",
   comunidades: "text-teal-600",
   projecao: "text-sky-500",
   configuracoes: "text-violet-500",
@@ -12,6 +14,8 @@ export const MORE_MENU_ICON_COLORS = {
 const ICONS = {
   favoritos: StarIcon,
   playlists: PlaylistIcon,
+  "chat-ia": ChatIcon,
+  "planos-admin": PlansIcon,
   "categorias-temas": CollectionIcon,
   comunidades: CommunityIcon,
   projecao: ProjectionIcon,
@@ -42,6 +46,24 @@ function PlaylistIcon() {
     <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       <path d="M4 6h9M4 11h7M4 16h6" />
       <path d="m16 13 5 3-5 3z" />
+    </svg>
+  );
+}
+
+function ChatIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M5 16.5 3.5 20.5 8 18.2A8 8 0 1 0 5 16.5Z" />
+      <path d="M8.5 10.5h7M8.5 14h4" />
+    </svg>
+  );
+}
+
+function PlansIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M8 9h8M8 12.5h8M8 16h5" />
     </svg>
   );
 }

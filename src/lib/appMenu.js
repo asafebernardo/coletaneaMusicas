@@ -12,11 +12,30 @@ export const MORE_MENU = [
     to: "/category-themes",
   },
   {
-    id: "comunidades",
-    label: "Comunidades",
-    description: "Conectadas, minhas comunidades e configurações",
-    readerDescription: "Código, QR Code e trocar de comunidade",
-    to: "/communities",
+    id: "playlists",
+    label: "Playlists",
+    description: "Ouça as músicas e suas melodias",
+    to: "/previews",
+  },
+  {
+    id: "chat-ia",
+    label: "Chat IA",
+    description: "Converse com o assistente musical do Cantavi",
+    to: "/chat-ia",
+  },
+  {
+    id: "fd-prototype",
+    label: "Protótipo FD",
+    description: "Acesso ao protótipo FD em homologação",
+    to: "/fd-prototype",
+    homologationOnly: true,
+  },
+  {
+    id: "planos-admin",
+    label: "Planos",
+    description: "Visualizar os planos como cliente ou conferir seus limites administrativos",
+    to: "/admin/plans",
+    adminOnly: true,
   },
   {
     id: "sobre-comunidade",
@@ -49,12 +68,18 @@ export const MORE_MENU_SECTIONS = [
   {
     id: "repertorio",
     title: "Repertório",
-    itemIds: ["favoritos", "categorias-temas"],
+    itemIds: ["favoritos", "categorias-temas", "playlists"],
   },
   {
-    id: "comunidade",
-    title: "Comunidade",
-    itemIds: ["comunidades"],
+    id: "ferramentas",
+    title: "Ferramentas",
+    itemIds: ["chat-ia", "fd-prototype"],
+  },
+  {
+    id: "administracao",
+    title: "Administração",
+    itemIds: ["planos-admin"],
+    adminOnly: true,
   },
   {
     id: "apresentacao",
@@ -73,6 +98,19 @@ export function moreMenuDescription(option, { readOnlyCommunity = false } = {}) 
   return option.description;
 }
 
+export function isHomologationEnvironment() {
+  const env = import.meta.env || {};
+  const configuredEnvironment = String(
+    env.VITE_APP_ENV || env.VITE_ENVIRONMENT || env.MODE || "",
+  ).trim().toLowerCase();
+  if (["homolog", "homologacao", "homologation", "staging", "stage", "uat"].includes(configuredEnvironment)) {
+    return true;
+  }
+  const hostname = String(globalThis.location?.hostname || "").toLowerCase();
+  if (["localhost", "127.0.0.1", "::1"].includes(hostname)) return true;
+  return /(^|[.-])(homolog|homologacao|homologation|staging|stage|uat)([.-]|$)/.test(hostname);
+}
+
 export function moreMenuItems({
   showVersions,
   showProjection = false,
@@ -89,6 +127,7 @@ export function moreMenuItems({
   return base.filter(
     (option) =>
       !option.hiddenFromMenu &&
+      (!option.homologationOnly || isHomologationEnvironment()) &&
       (!option.adminOnly || showAdmin),
   );
 }

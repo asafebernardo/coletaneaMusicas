@@ -9,8 +9,8 @@ export default function CommunitiesSettingsPage() {
       <PageHeader
         title="Configurações da comunidade"
         subtitle={t("Ajustes da comunidade aberta")}
-        backTo="/communities"
-        backLabel="Voltar para Comunidades"
+        backTo="/catalog"
+        backLabel="Voltar para Músicas"
       />
       <div className="space-y-5 px-4 py-4">
         <CommunitySettingsPanel />

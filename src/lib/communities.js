@@ -361,6 +361,27 @@ export function rememberServerCommunity(community, storage) {
   return entry;
 }
 
+/** Guarda os limites de leitura e o plano retornados pelo servidor para este dispositivo membro. */
+export function rememberCommunityAccess(communityId, access, storage) {
+  if (!communityId || !access) return null;
+  const custom = readCustom(storage);
+  const index = custom.findIndex((item) => item.id === communityId);
+  if (index < 0) return null;
+  const current = custom[index];
+  const updated = {
+    ...current,
+    accessRole: String(access.role || current.accessRole || ""),
+    planId: String(access.planId || current.planId || "essential"),
+    canViewLyrics: access.canViewLyrics !== false,
+    canViewChords: Boolean(access.canViewChords),
+    canViewProjection: Boolean(access.canViewProjection),
+  };
+  custom[index] = updated;
+  writeCustom(custom, storage);
+  emit();
+  return decorateCommunity(updated);
+}
+
 export function isBuiltInCommunity(community) {
   return !community || community.id === DEFAULT_COMMUNITY_ID;
 }

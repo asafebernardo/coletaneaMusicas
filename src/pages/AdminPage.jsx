@@ -73,7 +73,7 @@ export const ADMIN_OPTIONS = [
 ];
 
 export default function AdminPage() {
-  return <Navigate to="/communities" replace />;
+  return <Navigate to="/communities/mine" replace />;
 }
 
 function CollectionIcon() {

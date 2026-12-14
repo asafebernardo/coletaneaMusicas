@@ -160,10 +160,10 @@ const TABS = [
   { id: "projecao", label: "Projeção", Icon: ProjectionTabIcon },
 ];
 
-export function SongFormTabs({ tab, onTabChange, className = "" }) {
+export function SongFormTabs({ tab, onTabChange, className = "", showProjection = true }) {
   return (
     <div className={`flex items-end gap-1 ${className}`} role="tablist" aria-label="Conteúdo da música">
-      {TABS.map(({ id, label, Icon }) => {
+      {TABS.filter(({ id }) => showProjection || id !== "projecao").map(({ id, label, Icon }) => {
         const selected = tab === id;
         return (
           <button
@@ -240,7 +240,7 @@ function ProjectionTabIcon() {
   );
 }
 
-export default function SongFormFields({ form, setForm, setError, readOnly = false, tab, onTabChange, showTabs = true }) {
+export default function SongFormFields({ form, setForm, setError, readOnly = false, tab, onTabChange, showTabs = true, showProjection = true }) {
   const [localTab, setLocalTab] = useState("info");
   const contentTab = tab ?? localTab;
   const setContentTab = onTabChange ?? setLocalTab;
@@ -350,7 +350,7 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
 
   return (
     <div className={contentTab === "projecao" ? "flex min-h-0 flex-1 flex-col" : contentTab === "info" ? "space-y-4 lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:space-y-0" : "space-y-4"}>
-      {showTabs ? <SongFormTabs tab={contentTab} onTabChange={setContentTab} /> : null}
+      {showTabs ? <SongFormTabs tab={contentTab} onTabChange={setContentTab} showProjection={showProjection} /> : null}
 
       {contentTab === "letra" ? (
         <div className="grid items-start gap-4 lg:grid-cols-2">
@@ -450,7 +450,7 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
             />
           </div>
         </div>
-      ) : contentTab === "projecao" ? (
+      ) : contentTab === "projecao" && showProjection ? (
         <SongProjection form={form} backgroundFile={form.fundoSlide || ""} backgroundCredit={form.fundoCredito || ""} />
       ) : (
         <InfoFields

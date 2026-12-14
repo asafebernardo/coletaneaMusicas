@@ -49,8 +49,8 @@ export default function AdminServiceThemesPage() {
       <PageHeader
         title="Cadastro de temas"
         subtitle="Dia e horário do tema restrito"
-        backTo="/communities"
-        backLabel="Voltar para Comunidades"
+        backTo="/catalog"
+        backLabel="Voltar para M?sicas"
       />
       {error ? <p role="alert" className="px-4 py-2 text-sm text-danger">{error}</p> : null}
       <form onSubmit={submit} className="space-y-4 p-4">

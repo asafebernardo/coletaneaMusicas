@@ -16,6 +16,7 @@ import { useShowsAdminUi } from "@/lib/adminUiPreview.js";
 import { getSongLyricAuthor } from "@/lib/songs.js";
 import { getActiveCommunity } from "@/lib/communities.js";
 import { readDraftSong } from "@/lib/communityVersions.js";
+import { useCustomerPlan } from "@/lib/customerPlan.js";
 
 function formsEqual(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
@@ -26,6 +27,7 @@ const inputClass =
 
 export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const canManage = useShowsAdminUi();
+  const { canUseProjection } = useCustomerPlan();
   const viewMode = canManage && mode === "edicao" ? "edicao" : "leitura";
   const navigate = useNavigate();
   const { pathname } = useLocation();
@@ -50,6 +52,10 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const committedRef = useRef(0);
   const pendingRef = useRef(null);
   const undoTimerRef = useRef(0);
+
+  useEffect(() => {
+    if (!canUseProjection && tab === "projecao") setTab("info");
+  }, [canUseProjection, tab]);
 
   const selected = songs.find((song) => Number(song.id) === Number(selectedId)) || null;
   const baseline = screen === "create" || !selected ? emptySongForm : songFieldsFrom(selected);
@@ -335,7 +341,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
       ) : screen === "read" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <MobileChromeContext.Provider value={true}>
-            <SongPage songId={selectedId} projectionStage />
+            <SongPage songId={selectedId} />
           </MobileChromeContext.Provider>
         </div>
       ) : (
@@ -366,7 +372,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
                 </p>
               ) : null}
             </div>
-            <SongFormTabs tab={tab} onTabChange={setTab} className="shrink-0 self-end pt-2" />
+            <SongFormTabs tab={tab} onTabChange={setTab} className="shrink-0 self-end pt-2" showProjection={canUseProjection} />
           </header>
           <div className={tab === "projecao" ? "flex min-h-0 flex-1 flex-col overflow-hidden p-3" : tab === "info" ? "flex min-h-0 flex-1 flex-col overflow-hidden px-4 py-4" : "min-h-0 flex-1 space-y-3 overflow-y-auto px-4 py-4"}>
             {error ? (
@@ -382,6 +388,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
               tab={tab}
               onTabChange={setTab}
               showTabs={false}
+              showProjection={canUseProjection}
             />
           </div>
           {editable ? (

@@ -19,26 +19,29 @@ const GROUPS = [
   },
 ];
 
-export default function VersionsPage() {
+export default function VersionsPage({ appOnly = false }) {
   const { t } = useI18n();
+  const groups = appOnly ? [GROUPS[0]] : GROUPS;
   return (
     <>
       <PageHeader
         title="Versões"
-        subtitle="Adições ao app e à comunidade, em grupos separados"
+        subtitle={appOnly ? "Histórico de versões do Cantavi" : "Adições ao app e à comunidade, em grupos separados"}
         backTo="/more"
         backLabel="Voltar para Mais+"
       />
 
       <div className="mx-auto w-full max-w-3xl space-y-8 p-4">
         <p className="text-sm leading-relaxed text-ink-soft">
-          {t("Histórico das versões publicadas do Cantavi. Cada nota fica no grupo do que ela mudou: o aplicativo ou o conteúdo da Coletânea de Louvor. Quando uma versão trouxe os dois, o mesmo número e a mesma data aparecem nos dois grupos.")}
+          {appOnly
+            ? t("Histórico das versões publicadas do Cantavi.")
+            : t("Histórico das versões publicadas do Cantavi. Cada nota fica no grupo do que ela mudou: o aplicativo ou o conteúdo da Coletânea de Louvor. Quando uma versão trouxe os dois, o mesmo número e a mesma data aparecem nos dois grupos.")}
           {" "}
-          {t("O versionamento de cada comunidade continua em Admin → Versionamento.")}
+          {appOnly ? null : t("O versionamento de cada comunidade continua em Admin → Versionamento.")}
         </p>
 
         <nav aria-label={t("Grupos de notas")} className="flex flex-wrap gap-2">
-          {GROUPS.map((group) => (
+          {groups.map((group) => (
             <a
               key={group.id}
               href={`#${group.id}`}
@@ -49,7 +52,7 @@ export default function VersionsPage() {
           ))}
         </nav>
 
-        {GROUPS.map((group) => {
+        {groups.map((group) => {
           const releases = RELEASES.filter((release) => Array.isArray(release[group.field]) && release[group.field].length);
           return (
             <section key={group.id} id={group.id} aria-labelledby={`${group.id}-titulo`} className="scroll-mt-16 space-y-3">

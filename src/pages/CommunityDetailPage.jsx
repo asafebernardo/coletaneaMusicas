@@ -36,7 +36,7 @@ export default function CommunityDetailPage() {
       <>
         <PageHeader
           title="Ver comunidade"
-          backTo="/communities/minhas"
+          backTo="/communities/mine"
           backLabel="Voltar para Minhas comunidades"
         />
         <p className="px-4 py-4 text-sm text-ink-soft">{t("Comunidade não encontrada.")}</p>
@@ -54,7 +54,7 @@ export default function CommunityDetailPage() {
       <PageHeader
         title={community.nome}
         subtitle={t("Código {code}", { code: community.codigo })}
-        backTo="/communities/minhas"
+        backTo="/communities/mine"
         backLabel="Voltar para Minhas comunidades"
       />
 

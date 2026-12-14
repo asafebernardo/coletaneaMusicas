@@ -61,7 +61,7 @@ export default function CommunityCreatePage() {
   const goBack = () => {
     setFormError("");
     if (step === 0) {
-      navigate("/communities/minhas");
+      navigate("/communities/mine");
       return;
     }
     setStep((value) => value - 1);
@@ -93,7 +93,7 @@ export default function CommunityCreatePage() {
   };
 
   const onCancel = () => {
-    navigate("/communities/minhas");
+    navigate("/communities/mine");
   };
 
   const onSave = () => {
@@ -107,7 +107,7 @@ export default function CommunityCreatePage() {
         const community = createCommunity({ nome, sigla, sobre });
         if (logo) writeCommunityLogo(community.id, logo);
       }
-      navigate("/communities/minhas", { replace: true });
+      navigate("/communities/mine", { replace: true });
     } catch (error) {
       setFormError(messageForCommunityError(error));
     }
@@ -118,7 +118,7 @@ export default function CommunityCreatePage() {
       <>
         <PageHeader
           title="Editar comunidade"
-          backTo="/communities/minhas"
+          backTo="/communities/mine"
           backLabel="Voltar para Minhas comunidades"
         />
         <p className="px-4 py-4 text-sm text-ink-soft">{t("Comunidade não encontrada.")}</p>
@@ -131,7 +131,7 @@ export default function CommunityCreatePage() {
       <PageHeader
         title={editing ? "Editar comunidade" : "Criar comunidade"}
         subtitle={t("Passo {current} de {total}", { current: step + 1, total: steps.length })}
-        backTo={step === 0 ? "/communities/minhas" : undefined}
+        backTo={step === 0 ? "/communities/mine" : undefined}
         onBack={step === 0 ? undefined : goBack}
         backLabel={step === 0 ? "Voltar para Minhas comunidades" : "Passo anterior"}
       />

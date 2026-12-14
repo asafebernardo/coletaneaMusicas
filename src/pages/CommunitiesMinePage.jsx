@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/i18n.js";
 import { deleteCommunity, ensureCatalogCommunityReady } from "@/lib/communities.js";
 import { useCommunitySwitcher } from "@/lib/useCommunitySwitcher.js";
 
-export default function CommunitiesMinePage() {
+export default function CommunitiesMinePage({ embedded = false }) {
   const { t } = useI18n();
   const iconButtonClass = useHeaderIconButtonClass();
   const {
@@ -42,24 +42,29 @@ export default function CommunitiesMinePage() {
 
   return (
     <>
-      <PageHeader
+      {embedded ? null : <PageHeader
         title="Minhas comunidades"
         subtitle="Criar e gerenciar comunidades neste aparelho"
-        backTo="/communities"
-        backLabel="Voltar para Comunidades"
+        backTo="/catalog"
+        backLabel="Voltar para Músicas"
         actions={(
           <Link
-            to="/communities/minhas/nova"
+            to="/communities/mine/new"
             aria-label={t("Criar comunidade")}
             className={iconButtonClass()}
           >
             <PlusIcon />
           </Link>
         )}
-      />
+      />}
       <CommunityUpdateNotice />
       <CommunityDownloadBanner download={download} onCancel={cancelDownload} />
       {downloadError ? <p role="alert" className="px-4 py-2 text-sm text-danger">{downloadError}</p> : null}
+      {embedded ? (
+        <div className="flex justify-end border-b border-line px-4 py-3">
+          <Link to="/communities/mine/new" className="inline-flex h-9 items-center rounded-full bg-pine px-4 text-xs font-semibold text-white hover:bg-pine-dark">Criar comunidade</Link>
+        </div>
+      ) : null}
 
       <section className="px-4 py-4">
         <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">Salvas neste aparelho</h2>
@@ -86,7 +91,7 @@ export default function CommunitiesMinePage() {
                     </span>
                     <div className="flex shrink-0 items-center">
                       <Link
-                        to={`/communities/minhas/${encodeURIComponent(community.id)}`}
+                        to={`/communities/mine/${encodeURIComponent(community.id)}`}
                         aria-label={t("Ver {name}", { name: community.nome })}
                         title={t("Ver comunidade")}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full text-teal-500 hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
@@ -94,7 +99,7 @@ export default function CommunitiesMinePage() {
                         <EyeIcon />
                       </Link>
                       <Link
-                        to={`/communities/minhas/${encodeURIComponent(community.id)}/editar`}
+                        to={`/communities/mine/${encodeURIComponent(community.id)}/edit`}
                         aria-label={t("Editar {name}", { name: community.nome })}
                         title={t("Editar")}
                         className="inline-flex h-10 w-10 items-center justify-center rounded-full text-pine hover:bg-paper hover:text-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"

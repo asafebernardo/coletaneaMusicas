@@ -35,8 +35,8 @@ export default function CommunitiesConnectedPage() {
       <PageHeader
         title="Conectadas"
         subtitle="Buscar por código, QR Code e trocar de comunidade"
-        backTo="/communities"
-        backLabel="Voltar para Comunidades"
+        backTo="/catalog"
+        backLabel="Voltar para Músicas"
         actions={(
           <CommunityQrScanButton
             disabled={Boolean(download) || scanning}
