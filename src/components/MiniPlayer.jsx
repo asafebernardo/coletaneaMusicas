@@ -4,7 +4,7 @@ import { getSongPerformer } from "@/lib/songs.js";
 
 const appLogo = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
-export default function MiniPlayer({ song, isPlaying, currentTime, duration, onPlay, onSeek, playbackError, showArtist, className = "", disabled = false }) {
+export default function MiniPlayer({ song, isPlaying, currentTime, duration, onPlay, onSeek, playbackError, showArtist, className = "" }) {
   const artist = showArtist ? getSongPerformer(song) : "";
 
   return (
@@ -28,8 +28,7 @@ export default function MiniPlayer({ song, isPlaying, currentTime, duration, onP
         <button
           type="button"
           onClick={onPlay}
-          disabled={disabled}
-          aria-label={disabled ? "Reprodução bloqueada neste horário" : isPlaying ? "Pausar música" : "Reproduzir música"}
+          aria-label={isPlaying ? "Pausar música" : "Reproduzir música"}
           aria-pressed={isPlaying}
           className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-pine text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
         >
@@ -43,7 +42,7 @@ export default function MiniPlayer({ song, isPlaying, currentTime, duration, onP
         step="0.1"
         value={Math.min(currentTime, duration || 0)}
         onChange={(event) => onSeek(Number(event.target.value))}
-        disabled={disabled || !duration}
+        disabled={!duration}
         aria-label={`Progresso de ${song.titulo}`}
         className="mt-1 h-4 w-full accent-pine disabled:opacity-50"
       />

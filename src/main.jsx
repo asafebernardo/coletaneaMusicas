@@ -2,7 +2,6 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-import ServicePlaybackLock from "@/components/ServicePlaybackLock.jsx";
 import { MusicPlayerProvider } from "@/lib/musicPlayer.jsx";
 import { initPwa, registerOfflineSupport } from "@/lib/pwa.js";
 import { initSongCatalog } from "@/api/songs.js";
@@ -23,7 +22,6 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter basename={basename}>
       <MusicPlayerProvider>
-        <ServicePlaybackLock />
         <App />
       </MusicPlayerProvider>
     </BrowserRouter>

@@ -16,7 +16,6 @@ import {
 } from "@/lib/chords.js";
 import {
   fontLimits,
-  canManageSongs,
   getSongLyricAuthor,
   readDefaultSongView,
   readFontSize,
@@ -25,7 +24,6 @@ import {
 } from "@/lib/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
-import { serviceThemeSchedule, songAllowedInService, useServiceThemes } from "@/lib/serviceThemes.js";
 import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { songHasVoices } from "@/lib/voices.js";
 
@@ -55,9 +53,6 @@ export default function SongPage({ songId, projectionStage = false }) {
   const presentRef = useRef(null);
   const songMenuRef = useRef(null);
   const { songs } = useSongCatalog();
-  const canManage = canManageSongs();
-  const serviceWindow = useServiceThemes();
-  const songBlocked = Boolean(song) && !songAllowedInService(serviceWindow, song.id);
   const originalAuthor = String(song?.autor ?? "").trim();
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { currentSong, playbackError } = useMusicPlayer();
@@ -213,7 +208,7 @@ export default function SongPage({ songId, projectionStage = false }) {
               <p className={`text-sm font-medium ${projectionStage ? "text-ink" : "text-white"}`}>Coletânea</p>
             )}
           </div>
-          {projectionStage && song && !songBlocked ? (
+          {projectionStage && song ? (
             <button
               type="button"
               onClick={() => presentRef.current?.()}
@@ -223,7 +218,7 @@ export default function SongPage({ songId, projectionStage = false }) {
               Apresentar
             </button>
           ) : null}
-          {songBlocked ? null : <SongPreviewToggle song={song} surface={projectionStage ? "paper" : "pine"} />}
+          <SongPreviewToggle song={song} surface={projectionStage ? "paper" : "pine"} />
           {song ? (
             <FavoriteButton
               variant="header"
@@ -298,33 +293,6 @@ export default function SongPage({ songId, projectionStage = false }) {
                     <VoicesIcon />
                     {hasVoices ? "Vozes" : "Vozes indisponíveis"}
                   </button>
-                  {canManage ? serviceWindow.themes.map((theme) => {
-                    const included = theme.songIds.includes(Number(song.id));
-                    const action = included ? "Remover do tema" : "Adicionar ao tema";
-                    const schedule = serviceThemeSchedule(theme);
-                    return (
-                      <button
-                        key={theme.id}
-                        type="button"
-                        role="menuitem"
-                        className="flex min-h-10 w-full items-center gap-2.5 rounded-xl px-2.5 py-1.5 text-sm hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                        aria-label={`${action}, ${schedule}`}
-                        title={`${action}, ${schedule}`}
-                        onClick={() => serviceWindow.save({
-                          ...theme,
-                          songIds: included
-                            ? theme.songIds.filter((id) => id !== Number(song.id))
-                            : [...theme.songIds, Number(song.id)],
-                        })}
-                      >
-                        <ThemeSongIcon included={included} />
-                        <span className="min-w-0 flex-1 text-left">
-                          <span className="block truncate">{action}</span>
-                          <span className="block truncate text-xs text-ink-soft">{schedule}</span>
-                        </span>
-                      </button>
-                    );
-                  }) : null}
                 </div>
               ) : null}
             </div>
@@ -332,7 +300,7 @@ export default function SongPage({ songId, projectionStage = false }) {
         </div>
       </header>
 
-      {songBlocked ? null : <SongPreview song={song} />}
+      <SongPreview song={song} />
 
       {projectionStage && status === "ready" && song ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
@@ -370,13 +338,6 @@ export default function SongPage({ songId, projectionStage = false }) {
           </div>
         ) : status === "error" ? (
           <p className="px-4 py-10 text-center text-sm text-ink-soft">{error}</p>
-        ) : songBlocked ? (
-          <div className="px-6 py-16 text-center">
-            <p className="text-base font-medium">Música indisponível neste horário</p>
-            <p className="mx-auto mt-2 max-w-xs text-sm text-ink-soft">
-              Ela volta a aparecer quando o tema terminar.
-            </p>
-          </div>
         ) : (
           <Lyrics
             titulo={song.titulo}
@@ -478,15 +439,6 @@ function FontLargerIcon() {
       <path d="M6.2 14.5h7.1" />
       <path d="M18 10v8" />
       <path d="M14 14h8" />
-    </svg>
-  );
-}
-
-function ThemeSongIcon({ included }) {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="12" cy="12" r="9" />
-      {included ? <path d="m8 12 2.5 2.5L16 9" /> : <path d="M12 8v8M8 12h8" />}
     </svg>
   );
 }

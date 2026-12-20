@@ -9,7 +9,6 @@ import { formatTime } from "@/lib/formatTime.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
-import { useServiceThemes } from "@/lib/serviceThemes.js";
 import {
   isStandaloneMode,
   syncOfflineAudio,
@@ -39,7 +38,6 @@ export default function PreviewsPage() {
   } = useMusicPlayer();
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { visible: showCredits, error: creditsError } = useCreditsPreference();
-  const { blockPlayback } = useServiceThemes();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const [showMiniPlayer, setShowMiniPlayer] = useState(false);
@@ -167,7 +165,6 @@ export default function PreviewsPage() {
             currentTime={currentTime}
             duration={duration}
             onPlay={playCurrent}
-            disabled={blockPlayback}
             onSeek={seek}
             playbackError={playbackError}
             showArtist={showCredits}
@@ -241,7 +238,7 @@ export default function PreviewsPage() {
             <button
               type="button"
               onClick={playPrevious}
-              disabled={blockPlayback || currentIndex <= 0}
+              disabled={currentIndex <= 0}
               aria-label="Música anterior"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-paper hover:text-ink disabled:opacity-35"
             >
@@ -250,8 +247,7 @@ export default function PreviewsPage() {
             <button
               type="button"
               onClick={playCurrent}
-              disabled={blockPlayback}
-              aria-label={blockPlayback ? "Reprodução bloqueada neste horário" : isPlaying ? "Pausar música" : "Reproduzir música"}
+              aria-label={isPlaying ? "Pausar música" : "Reproduzir música"}
               aria-pressed={isPlaying}
               className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-pine text-white shadow-md hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
             >
@@ -260,7 +256,7 @@ export default function PreviewsPage() {
             <button
               type="button"
               onClick={playNext}
-              disabled={blockPlayback || currentIndex < 0 || currentIndex >= queue.length - 1}
+              disabled={currentIndex < 0 || currentIndex >= queue.length - 1}
               aria-label="Próxima música"
               className="inline-flex h-11 w-11 items-center justify-center rounded-full text-ink-soft hover:bg-paper hover:text-ink disabled:opacity-35"
             >
@@ -270,11 +266,6 @@ export default function PreviewsPage() {
           <p className="mt-2 text-center text-xs text-ink-soft">
             {currentIndex >= 0 ? `${currentIndex + 1} de ${queue.length}` : ""}
           </p>
-          {blockPlayback ? (
-            <p className="mt-2 text-center text-sm text-ink-soft">
-              Reproduzir, avançar e voltar estão bloqueados neste horário.
-            </p>
-          ) : null}
           {playbackError ? (
             <p role="alert" className="mt-2 text-center text-sm text-danger">
               {playbackError}
@@ -337,12 +328,10 @@ export default function PreviewsPage() {
                     <button
                       type="button"
                       onClick={() => playTrack(previewSongs, previewIndex)}
-                      disabled={pending || blockPlayback}
-                      aria-label={blockPlayback
-                        ? `Reprodução bloqueada para ${song.titulo}`
-                        : pending
-                          ? `Prévia pendente para ${song.titulo}`
-                          : `${active && isPlaying ? "Pausar" : "Reproduzir"} ${song.titulo}`}
+                      disabled={pending}
+                      aria-label={pending
+                        ? `Prévia pendente para ${song.titulo}`
+                        : `${active && isPlaying ? "Pausar" : "Reproduzir"} ${song.titulo}`}
                       aria-pressed={pending ? undefined : active && isPlaying}
                       className="flex min-w-0 flex-1 items-stretch gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:cursor-not-allowed"
                     >

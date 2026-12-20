@@ -11,13 +11,6 @@ const ADMIN_OPTIONS = [
     icon: CollectionIcon,
   },
   {
-    id: "temas",
-    label: "Período de restrição",
-    description: "Período e horário de restrição de músicas",
-    to: "/admin/temas",
-    icon: CalendarIcon,
-  },
-  {
     id: "categorias",
     label: "Cadastro de categorias",
     description: "Autores, álbuns e anos",
@@ -144,25 +137,6 @@ function PendingAudioIcon() {
       <circle cx="6" cy="18" r="3" />
       <circle cx="18" cy="16" r="3" />
       <path d="M12 8v4m-2-2h4" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2" />
-      <path d="M8 3.5v3M16 3.5v3M3.5 10h17" />
-      <path d="M12 13.5v3M10.5 15h3" />
     </svg>
   );
 }

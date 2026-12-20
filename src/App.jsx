@@ -21,7 +21,6 @@ import LandingPage from "@/pages/LandingPage.jsx";
 import MissingPreviewsPage from "@/pages/MissingPreviewsPage.jsx";
 import PreviewsPage from "@/pages/PreviewsPage.jsx";
 import ProjectionPage from "@/pages/ProjectionPage.jsx";
-import AdminServiceThemesPage from "@/pages/AdminServiceThemesPage.jsx";
 import AdminSettingsPage from "@/pages/AdminSettingsPage.jsx";
 import SettingsPage, { AdminGeneralPage } from "@/pages/SettingsPage.jsx";
 import SongFormPage from "@/pages/SongFormPage.jsx";
@@ -111,10 +110,6 @@ export default function App() {
           <Route
             path="/admin/previews"
             element={canManage ? <MissingPreviewsPage /> : <Navigate to="/mais" replace />}
-          />
-          <Route
-            path="/admin/temas"
-            element={canManage ? <AdminServiceThemesPage /> : <Navigate to="/mais" replace />}
           />
           <Route
             path="/admin/geral"

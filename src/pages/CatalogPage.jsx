@@ -7,7 +7,6 @@ import MarqueeText from "@/components/MarqueeText.jsx";
 import { useFavorites } from "@/lib/favorites.js";
 import { useCreditsPreference } from "@/lib/creditsPreference.js";
 import { filterExperimentalSongs } from "@/lib/experimentalHome.js";
-import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import {
   canManageSongs,
   filterSongs,
@@ -20,16 +19,15 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const { songs, status, error } = useSongCatalog();
-  const serviceWindow = useServiceThemes();
   const searchInputRef = useRef(null);
   const shareDialogRef = useRef(null);
   const { favoriteIds, favoriteError, toggleFavorite } = useFavorites();
   const { visible: showCredits, error: creditsError } = useCreditsPreference();
 
   const filtered = useMemo(() => {
-    const matches = filterServiceSongs(filterSongs(songs, query), serviceWindow);
+    const matches = filterSongs(songs, query);
     return mode ? filterExperimentalSongs(matches, mode) : matches;
-  }, [serviceWindow, songs, query, mode]);
+  }, [songs, query, mode]);
 
   useEffect(() => {
     if (showSearch) {
@@ -161,11 +159,9 @@ export default function CatalogPage({ mode, preferenceError = "" }) {
           <p className="text-base font-medium">
             {songs.length === 0
               ? "Nenhuma música ainda"
-              : serviceWindow.active && filtered.length === 0 && !query
-                ? "Nenhuma música neste horário"
-                : mode && !query
-                  ? "Nenhuma música disponível"
-                  : "Nenhum resultado"}
+              : mode && !query
+                ? "Nenhuma música disponível"
+                : "Nenhum resultado"}
           </p>
           <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
             {songs.length === 0

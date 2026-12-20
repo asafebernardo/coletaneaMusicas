@@ -5,12 +5,10 @@ import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.js
 import MarqueeText from "@/components/MarqueeText.jsx";
 import { useSongCatalog } from "@/api/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
-import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import { filterSongs } from "@/lib/songs.js";
 
 export default function FavoritesPage() {
   const { songs, status, error } = useSongCatalog();
-  const serviceWindow = useServiceThemes();
   const [query, setQuery] = useState("");
   const [showSearch, setShowSearch] = useState(false);
   const searchInputRef = useRef(null);
@@ -18,12 +16,12 @@ export default function FavoritesPage() {
   const iconButtonClass = useHeaderIconButtonClass();
   const allFavoriteSongs = useMemo(() => {
     const ids = new Set(favoriteIds);
-    return filterServiceSongs(songs, serviceWindow).filter((song) => ids.has(Number(song.id)));
-  }, [favoriteIds, serviceWindow, songs]);
+    return songs.filter((song) => ids.has(Number(song.id)));
+  }, [favoriteIds, songs]);
   const favoriteSongs = useMemo(() => {
     const ids = new Set(favoriteIds);
-    return filterServiceSongs(filterSongs(songs, query), serviceWindow).filter((song) => ids.has(Number(song.id)));
-  }, [favoriteIds, query, serviceWindow, songs]);
+    return filterSongs(songs, query).filter((song) => ids.has(Number(song.id)));
+  }, [favoriteIds, query, songs]);
 
   useEffect(() => {
     if (showSearch) searchInputRef.current?.focus();

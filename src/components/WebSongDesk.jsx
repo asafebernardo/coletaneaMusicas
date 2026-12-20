@@ -10,7 +10,6 @@ import {
   useSongCatalog,
 } from "@/api/songs.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
-import { filterServiceSongs, useServiceThemes } from "@/lib/serviceThemes.js";
 import { canManageSongs, getSongLyricAuthor } from "@/lib/songs.js";
 
 function formsEqual(left, right) {
@@ -31,8 +30,6 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   };
   const { openPreview } = usePhonePreview();
   const { songs, status, error: catalogError } = useSongCatalog();
-  const serviceWindow = useServiceThemes();
-  const listedSongs = filterServiceSongs(songs, serviceWindow);
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState(null);
   const [screen, setScreen] = useState("list");
@@ -54,10 +51,10 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const canUndo = undoCount > 0;
   const folded = query.trim().toLocaleLowerCase("pt-BR");
   const visibleSongs = folded
-    ? listedSongs.filter((song) =>
+    ? songs.filter((song) =>
         `${song.numero} ${song.titulo} ${getSongLyricAuthor(song)}`.toLocaleLowerCase("pt-BR").includes(folded),
       )
-    : listedSongs;
+    : songs;
 
   useEffect(() => {
     if (!confirmDelete) return undefined;

@@ -11,6 +11,18 @@
  */
 export const RELEASES = [
   {
+    versao: "1.13.0",
+    data: "2026-12-20",
+    titulo: "Removido o período de restrição de músicas",
+    commit: "",
+    notas: [
+      "Removida a funcionalidade de período de restrição (temas por dia e horário).",
+      "Todas as músicas ficam visíveis no catálogo, favoritos e busca em qualquer horário.",
+      "Reprodução de prévias e playlists liberada a qualquer momento.",
+      "Cache do app atualizado para a nova versão.",
+    ],
+  },
+  {
     versao: "1.12.0",
     data: "2026-12-10",
     titulo: "Prévias: autor da música e fundo padrão do app",
