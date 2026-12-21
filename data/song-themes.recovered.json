@@ -1,0 +1,51 @@
+[
+  {
+    "id": "1797852814468-ylmg4wyb3w",
+    "name": "Evangelização",
+    "description": "Músicas de convite, arrependimento, salvação e anúncio do Evangelho.",
+    "color": null,
+    "songIds": [59, 58, 76, 115, 32, 116, 124, 48, 148, 27, 78, 61, 35, 46, 141, 39, 28]
+  },
+  {
+    "id": "1797852835571-qrte2kjydx",
+    "name": "Corinhos",
+    "description": "Cânticos curtos, fáceis de cantar e memorizar e com temas variados.",
+    "color": null,
+    "songIds": [82, 73, 94, 42, 137, 80, 3, 72, 60, 69, 33, 75, 78, 70, 61, 68, 12, 113, 11, 74, 62, 83, 64, 56, 135]
+  },
+  {
+    "id": "1797852843659-ecy6m8hcexk",
+    "name": "Louvor & Adoração",
+    "description": "Louvor direto a Deus, celebrando quem Ele é, sua grandeza e santidade.",
+    "color": null,
+    "songIds": [20, 138, 38, 37, 58, 105, 43, 50, 92, 154, 119, 32, 23, 3, 99, 131, 180, 152, 60, 71, 69, 157, 168, 163, 16, 160, 53, 52, 109, 17, 111, 70, 123, 112, 12, 57, 107, 146, 35, 65, 88, 125, 117, 97, 98, 51, 11, 100, 101, 118, 49, 66, 74, 145, 39, 26, 31, 63, 28, 34, 142, 96, 108, 102, 62, 7, 153, 29, 24, 143, 122, 103, 64, 120, 56, 79]
+  },
+  {
+    "id": "1797852870763-z5rzrp8oy3g",
+    "name": "Ceia do Senhor",
+    "description": "Hinos e cânticos sobre o sacrifício de Jesus Cristo, a cruz e o memorial.",
+    "color": null,
+    "songIds": [85, 23, 180, 71, 111, 95, 35, 97, 51, 39, 102, 7, 29, 143]
+  },
+  {
+    "id": "1797853234122-riftjndxazb",
+    "name": "Escatologia",
+    "description": "Segunda vinda de Jesus, Apocalipse, arrebatamento e eternidade.",
+    "color": null,
+    "songIds": [37, 184, 92, 90, 91, 127, 86, 57, 88, 113, 100, 36]
+  },
+  {
+    "id": "1797855610628-pwvshzu12th",
+    "name": "Oração",
+    "description": "Músicas contendo letra de uma oração, seja com própósito de adoração, confissão e súplicas.",
+    "color": null,
+    "songIds": [81, 82, 22, 116, 77, 137, 21, 33, 157, 148, 75, 68, 95, 146, 144, 145, 62, 135, 79]
+  },
+  {
+    "id": "1797856594828-ioonyi2je3b",
+    "name": "Ocasiões especiais",
+    "description": "Natal, páscoa, comunhão, palavra de Deus.",
+    "color": null,
+    "songIds": [87, 26, 31, 83, 36]
+  }
+]
