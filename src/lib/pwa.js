@@ -162,8 +162,29 @@ export function initPwa() {
     detectInstalledApp();
   };
   if (document.readyState === "complete") detect();
-  else window.addEventListener("load", detect);
+  else   window.addEventListener("load", detect);
   window.setTimeout(detect, 1500);
+
+  if ("serviceWorker" in navigator) {
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController) return;
+      window.location.reload();
+    });
+  }
+}
+
+export async function forceAppUpdate() {
+  if (!("serviceWorker" in navigator)) return { status: "unsupported" };
+  const registration = await navigator.serviceWorker.ready;
+  const worker = registration.waiting || registration.active;
+  if (worker) {
+    try {
+      worker.postMessage({ type: "SKIP_WAITING" });
+    } catch {}
+  }
+  await registration.update();
+  return { status: "updated" };
 }
 
 function subscribe(listener) {

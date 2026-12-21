@@ -2,6 +2,16 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.15.1 — 21/12/2026
+
+**Correção de temas e atualização do aplicativo**
+
+- Temas antigos de “Categoria padrão” migrados para o menu Temas (descrição e cor opcionais)
+- Botão Publicar no menu Temas envia os temas para todos os dispositivos; em sites estáticos, baixa song-themes.json para substituir no repositório
+- Catálogo e temas carregados da rede primeiro, com fallback off-line; cache do app atualizado (v16)
+- Botão Atualizar aplicativo na tela Versões para forçar a atualização do cache
+- O app recarrega automaticamente ao atualizar o cache
+
 ## 1.15.0 — 21/12/2026
 
 **Temas unificados, com descrição, cor e várias músicas**

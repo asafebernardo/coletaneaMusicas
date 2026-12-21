@@ -4,6 +4,7 @@ import { createCatalogStore } from "./catalogStore.js";
 import { normalizeThemeColor } from "./themeAppearance.js";
 
 export const SONG_THEMES_KEY = "coletanea-song-themes";
+const STANDARD_THEMES_KEY = "coletanea-standard-themes";
 const SONG_THEMES_EVENT = "coletanea-song-themes-changed";
 const basePrefix = (import.meta.env?.BASE_URL || "/").replace(/\/$/, "");
 
@@ -44,11 +45,73 @@ function normalizeSongThemes(parsed) {
   });
 }
 
+function readLegacyStandardThemes() {
+  try {
+    const stored = localStorage.getItem(STANDARD_THEMES_KEY);
+    if (stored == null) return null;
+    return normalizeSongThemes(JSON.parse(stored));
+  } catch {
+    return null;
+  }
+}
+
+function persistSongThemes(themes) {
+  try {
+    localStorage.setItem(SONG_THEMES_KEY, JSON.stringify(themes));
+  } catch {}
+}
+
+function mergeThemes(current, legacy) {
+  const byId = new Map();
+  const result = [];
+  for (const theme of current) {
+    byId.set(theme.id, theme);
+    result.push(theme);
+  }
+  const byName = new Map(result.map((theme) => [theme.name.toLocaleLowerCase("pt-BR"), theme]));
+  let changed = false;
+  for (const theme of legacy) {
+    const existingById = byId.get(theme.id);
+    if (existingById) {
+      const songIds = [...new Set([...existingById.songIds, ...theme.songIds])];
+      if (songIds.length !== existingById.songIds.length) {
+        existingById.songIds = songIds;
+        changed = true;
+      }
+      continue;
+    }
+    const existingByName = byName.get(theme.name.toLocaleLowerCase("pt-BR"));
+    if (existingByName) {
+      const songIds = [...new Set([...existingByName.songIds, ...theme.songIds])];
+      if (songIds.length !== existingByName.songIds.length) {
+        existingByName.songIds = songIds;
+        changed = true;
+      }
+      continue;
+    }
+    byId.set(theme.id, theme);
+    byName.set(theme.name.toLocaleLowerCase("pt-BR"), theme);
+    result.push(theme);
+    changed = true;
+  }
+  if (!changed) return current;
+  return result;
+}
+
 export function readSongThemes() {
   try {
     const stored = localStorage.getItem(SONG_THEMES_KEY);
-    if (stored == null) return [];
-    return normalizeSongThemes(JSON.parse(stored));
+    const current = stored == null ? [] : normalizeSongThemes(JSON.parse(stored));
+    const legacy = readLegacyStandardThemes();
+    if (!legacy) return current;
+    const merged = mergeThemes(current, legacy);
+    if (merged !== current) {
+      persistSongThemes(merged);
+      try {
+        localStorage.removeItem(STANDARD_THEMES_KEY);
+      } catch {}
+    }
+    return merged;
   } catch (error) {
     if (error?.message === "theme_storage_invalid") throw error;
     throw new Error("theme_storage_read");
@@ -296,6 +359,25 @@ export function readPublishedSongThemes() {
   return publishedThemesStore.ensureLoaded().then(() => getPublishedSongThemes());
 }
 
+export async function publishSongThemes(themes) {
+  const response = await fetch(`${basePrefix}/api/themes`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(themes),
+  });
+  if (!response.ok) {
+    if (response.status === 404) throw new Error("theme_publish_unavailable");
+    throw new Error("theme_publish_failed");
+  }
+  const data = await response.json().catch(() => null);
+  if (!Array.isArray(data)) throw new Error("theme_publish_failed");
+  return data;
+}
+
+export function refreshPublishedSongThemes() {
+  return publishedThemesStore.refresh();
+}
+
 export function useSongThemes() {
   const canManage = canManageSongThemes();
   const published = useSyncExternalStore(
@@ -309,6 +391,17 @@ export function useSongThemes() {
 
   useEffect(() => {
     if (!canManage) publishedThemesStore.ensureLoaded();
+  }, [canManage]);
+
+  useEffect(() => {
+    if (canManage) return undefined;
+    const refreshPublished = () => publishedThemesStore.refresh();
+    window.addEventListener("visibilitychange", refreshPublished);
+    window.addEventListener("online", refreshPublished);
+    return () => {
+      window.removeEventListener("visibilitychange", refreshPublished);
+      window.removeEventListener("online", refreshPublished);
+    };
   }, [canManage]);
 
   const refresh = useCallback(() => {

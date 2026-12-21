@@ -1,4 +1,4 @@
-const CACHE_NAME = "coletanea-louvor-v15";
+const CACHE_NAME = "coletanea-louvor-v16";
 const AUDIO_CACHE = "coletanea-louvor-audios-v1";
 const BASE_URL = new URL("./", self.registration.scope);
 const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;
@@ -170,7 +170,13 @@ async function syncAudio(port) {
   });
 }
 
-self.addEventListener("message", (event) => {
+self.addEventListener("message", async (event) => {
+  if (event.data?.type === "SKIP_WAITING") {
+    try {
+      await self.skipWaiting();
+    } catch {}
+    return;
+  }
   if (event.data?.type !== "SYNC_AUDIO" || !event.ports[0]) return;
   const port = event.ports[0];
   event.waitUntil(syncAudio(port).catch((error) => {
@@ -226,18 +232,16 @@ self.addEventListener("fetch", (event) => {
   if (dataUrl || request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_NAME);
-      const fallback = dataUrl
-        ? await cache.match(dataUrl, { ignoreVary: true })
-        : await cache.match(new URL("index.html", BASE_URL).href, { ignoreVary: true });
+      const target = dataUrl ? dataUrl : new URL("index.html", BASE_URL).href;
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, { cache: "no-cache" });
         if (response.ok) {
-          await cache.put(dataUrl || request, response.clone());
+          await cache.put(target, response.clone());
         }
-        if (fallback) return fallback;
         return response;
       } catch (error) {
-        if (fallback) return fallback;
+        const cached = await cache.match(target, { ignoreVary: true });
+        if (cached) return cached;
         throw error;
       }
     })());

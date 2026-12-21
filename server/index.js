@@ -16,6 +16,7 @@ import {
   streamProjectionImage,
   updateSong,
 } from "./songs-store.js";
+import { readSongThemesData, writeSongThemesData } from "./themes-store.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const distDir = path.join(root, "dist");
@@ -171,9 +172,25 @@ app.delete("/api/songs/:id", async (req, res, next) => {
       sendResult(res, result);
       return;
     }
-    res.status(204).end();
+      res.status(204).end();
+    } catch (error) {
+      res.status(500).json({ error: "erro_interno" });
+    }
+  });
+
+app.get("/api/themes", async (_req, res) => {
+  try {
+    res.json(await readSongThemesData());
   } catch (error) {
-    next(error);
+    res.status(500).json({ error: "erro_interno" });
+  }
+});
+
+app.put("/api/themes", async (req, res) => {
+  try {
+    res.json(await writeSongThemesData(req.body || []));
+  } catch (error) {
+    res.status(400).json({ error: error.message || "erro_interno" });
   }
 });
 

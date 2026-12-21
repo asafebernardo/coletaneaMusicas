@@ -17,6 +17,10 @@ import {
   streamProjectionImage,
   updateSong,
 } from "./server/songs-store.js";
+import {
+  readSongThemesData,
+  writeSongThemesData,
+} from "./server/themes-store.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 
@@ -125,6 +129,18 @@ function localSongsApiPlugin() {
               return;
             }
             sendJson(res, 201, result);
+            return;
+          }
+          if (req.method === "GET" && url.pathname === "/api/themes") {
+            sendJson(res, 200, await readSongThemesData());
+            return;
+          }
+          if (req.method === "PUT" && url.pathname === "/api/themes") {
+            try {
+              sendJson(res, 200, await writeSongThemesData(await readJsonBody(req)));
+            } catch (error) {
+              sendJson(res, 400, { error: error.message || "erro_interno" });
+            }
             return;
           }
           if (req.method === "GET" && url.pathname === "/api/songs") {

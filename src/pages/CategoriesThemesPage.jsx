@@ -3,7 +3,12 @@ import { Link } from "react-router-dom";
 
 import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
 import ThemeAppearancePicker from "@/components/ThemeAppearancePicker.jsx";
-import { useSongThemes } from "@/lib/songThemes.js";
+import {
+  publishSongThemes,
+  refreshPublishedSongThemes,
+  songThemeErrorMessage,
+  useSongThemes,
+} from "@/lib/songThemes.js";
 import { resolveThemeColors, themeColorClass } from "@/lib/themeAppearance.js";
 
 export default function CategoriesThemesPage() {
@@ -11,8 +16,17 @@ export default function CategoriesThemesPage() {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [color, setColor] = useState("laranja");
+  const [publishStatus, setPublishStatus] = useState("");
+  const [publishMessage, setPublishMessage] = useState("");
+  const [publishError, setPublishError] = useState("");
   const nameInputRef = useRef(null);
-  const { themes, error, isReady, canManage, createTheme } = useSongThemes();
+  const {
+    themes,
+    error,
+    isReady,
+    canManage,
+    createTheme,
+  } = useSongThemes();
   const themeColors = resolveThemeColors(themes);
   const usedColors = [...themeColors.values()];
   const iconButtonClass = useHeaderIconButtonClass();
@@ -23,11 +37,51 @@ export default function CategoriesThemesPage() {
 
   const submitTheme = (event) => {
     event.preventDefault();
-    if (createTheme(name, description, color)) {
-      setName("");
-      setDescription("");
-      setColor("laranja");
-      setShowCreate(false);
+      if (createTheme(name, description, color)) {
+        setName("");
+        setDescription("");
+        setColor("laranja");
+        setShowCreate(false);
+      }
+  };
+
+  const handlePublish = async () => {
+    setPublishStatus("saving");
+    setPublishMessage("");
+    setPublishError("");
+    try {
+      await publishSongThemes(themes);
+      await refreshPublishedSongThemes();
+      setPublishStatus("ok");
+      setPublishMessage(
+        "Temas publicados. Abra o aplicativo em todos os dispositivos.",
+      );
+    } catch (error) {
+      if (error.message === "theme_publish_unavailable") {
+        try {
+          const blob = new Blob([JSON.stringify(themes, null, 2)], {
+            type: "application/json",
+          });
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement("a");
+          anchor.href = url;
+          anchor.download = "song-themes.json";
+          document.body.appendChild(anchor);
+          anchor.click();
+          document.body.removeChild(anchor);
+          URL.revokeObjectURL(url);
+          setPublishStatus("ok");
+          setPublishMessage(
+            "Este site é estático. Substitua data/song-themes.json no repositório e publique para distribuir aos usuários.",
+          );
+        } catch {
+          setPublishStatus("error");
+          setPublishError("Não foi possível publicar os temas.");
+        }
+      } else {
+        setPublishStatus("error");
+        setPublishError(songThemeErrorMessage(error) || String(error));
+      }
     }
   };
 
@@ -166,7 +220,47 @@ export default function CategoriesThemesPage() {
           })}
         </ul>
       )}
+      {canManage && themes.length > 0 && (
+        <section className="px-4 py-3 border-t border-line/60 bg-paper/40">
+          <button
+            type="button"
+            disabled={publishStatus === "saving"}
+            onClick={handlePublish}
+            className={`inline-flex items-center gap-2 rounded-xl border border-line bg-paper px-3 py-2 text-sm font-medium text-ink hover:bg-paper/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine disabled:opacity-60 ${publishStatus === "saving" ? "opacity-70 cursor-not-allowed" : ""}`}
+          >
+            <PublishIcon />
+            {publishStatus === "saving" ? "Publicando..." : "Publicar temas para todos os dispositivos"}
+          </button>
+          {publishStatus === "ok" && publishMessage ? (
+            <p role="status" className="mt-2 px-3 py-2 rounded-xl border border-pine/20 bg-pine/10 text-sm text-pine text-pine/90">
+              {publishMessage}
+            </p>
+          ) : null}
+          {publishError ? (
+            <p role="alert" className="mt-2 px-3 py-2 rounded-xl border border-danger/30 bg-danger-soft text-sm text-danger text-danger/90">
+              {publishError}
+            </p>
+          ) : null}
+        </section>
+      )}
     </>
+  );
+}
+
+function PublishIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M2 11h20M4 3.5v3a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-3M5 19.5v-13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v13M3 17v2a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-2M3 17l2 2m0 0 2-2m-2 2 2 2" />
+    </svg>
   );
 }
 

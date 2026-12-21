@@ -11,6 +11,19 @@
  */
 export const RELEASES = [
   {
+    versao: "1.15.1",
+    data: "2026-12-21",
+    titulo: "Correção de temas e atualização do aplicativo",
+    commit: "",
+    notas: [
+      "Temas antigos de 'Categoria padrão' migrados para o menu Temas (descrição e cor opcionais).",
+      "Botão Publicar no menu Temas envia os temas para todos os dispositivos; em sites estáticos, baixa song-themes.json para substituir no repositório.",
+      "Catálogo e temas carregados da rede primeiro, com fallback off-line; cache do aplicativo atualizado (v16).",
+      "Botão Atualizar aplicativo na tela Versões para forçar a atualização do cache.",
+      "O aplicativo recarrega automaticamente ao atualizar o cache.",
+    ],
+  },
+  {
     versao: "1.15.0",
     data: "2026-12-21",
     titulo: "Temas unificados com descrição, cor e várias músicas",
