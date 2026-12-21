@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { canManageSongs } from "@/lib/songs.js";
 import { createSong, getSong, messageForSongError, updateSong } from "@/api/songs.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
+import { readPublishedSongThemes, readSongThemes, setSongThemes, songThemeErrorMessage, songThemesFor } from "@/lib/songThemes.js";
 
 const VALID_TABS = new Set(["letra", "arranjo", "cifra", "info"]);
 
@@ -32,10 +34,19 @@ export default function SongFormPage() {
     }
     setStatus("loading");
     let active = true;
-    getSong(numericId)
-      .then((song) => {
+    Promise.all([
+      getSong(numericId),
+      canManageSongs() ? readSongThemes() : readPublishedSongThemes().catch(() => []),
+    ])
+      .then(([song, publishedThemes]) => {
         if (!active) return;
-        setForm(songFieldsFrom(song));
+        let songThemes = [];
+        try {
+          songThemes = songThemesFor(song.id, publishedThemes).map((theme) => theme.id);
+        } catch {
+          songThemes = [];
+        }
+        setForm({ ...songFieldsFrom(song), temaIds: songThemes });
         setStatus("ready");
       })
       .catch((err) => {
@@ -61,6 +72,15 @@ export default function SongFormPage() {
       const saved = editing
         ? await updateSong(numericId, songPayloadFrom(form))
         : await createSong(songPayloadFrom(form));
+      if (canManageSongs() && typeof saved?.id === "number") {
+        try {
+          setSongThemes(saved.id, form.temaIds);
+        } catch (themeError) {
+          setError(songThemeErrorMessage(themeError));
+          setSaving(false);
+          return;
+        }
+      }
       navigate(returnTo || `/musicas/${saved.id}`, { replace: true });
     } catch (err) {
       setError(messageForSongError(err));

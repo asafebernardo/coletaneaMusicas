@@ -10,7 +10,7 @@ export function createCatalogStore({ loadCached, loadFresh, normalize, messageFo
   }
 
   async function load(version) {
-    if (loadCached && snapshot.status !== "ready") {
+    if (loadCached) {
       try {
         const cached = await loadCached();
         if (cached && revision === version) {

@@ -185,6 +185,14 @@ function localSongsApiPlugin() {
         path.join(distDataDir, "songs.json"),
       );
       try {
+        await copyFile(
+          path.join(root, "data", "song-themes.json"),
+          path.join(distDataDir, "song-themes.json"),
+        );
+      } catch {
+        /* data/song-themes.json may not exist yet */
+      }
+      try {
         await cp(
           path.join(root, "data", "audios"),
           path.join(distDataDir, "audios"),

@@ -4,20 +4,6 @@ import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 
 const ADMIN_OPTIONS = [
   {
-    id: "explorar-categorias",
-    label: "Categorias",
-    description: "Músicas por autor, álbum e ano",
-    to: "/categorias",
-    icon: CollectionIcon,
-  },
-  {
-    id: "categorias",
-    label: "Cadastro de categorias",
-    description: "Autores, álbuns e anos",
-    to: "/admin/categorias",
-    icon: SettingsIcon,
-  },
-  {
     id: "previews",
     label: "Áudios pendentes",
     description: "Adicionar áudio às músicas sem prévia",
@@ -31,13 +17,7 @@ const ADMIN_OPTIONS = [
     to: "/admin/geral",
     icon: GeneralIcon,
   },
-  {
-    id: "importers",
-    label: "Importers",
-    description: "Importadores de músicas e cifras",
-    to: "/admin/importers",
-    icon: ImportIcon,
-  },
+
   {
     id: "download",
     label: "Download",
@@ -101,25 +81,7 @@ export default function AdminPage() {
   );
 }
 
-function CollectionIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
-      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
-      <circle cx="7" cy="12" r="1" fill="currentColor" />
-      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
-    </svg>
-  );
-}
+
 
 function PendingAudioIcon() {
   return (
@@ -197,24 +159,7 @@ function ChordIcon() {
   );
 }
 
-function ImportIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden
-      className="h-5 w-5 shrink-0"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
+
 
 function ChatIcon() {
   return (

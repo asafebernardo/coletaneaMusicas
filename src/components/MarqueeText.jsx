@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 const GAP = 48;
 const SPEED = 36;
 
-export default function MarqueeText({ text, className = "" }) {
+export default function MarqueeText({ text, className = "", repeat = true }) {
   const boxRef = useRef(null);
   const sampleRef = useRef(null);
   const [motion, setMotion] = useState(null);
@@ -19,7 +19,11 @@ export default function MarqueeText({ text, className = "" }) {
       const overflow = !reduce && width > box.clientWidth + 1;
       setMotion(
         overflow
-          ? { duration: Math.max(8, (width + GAP) / SPEED) }
+          ? {
+              duration: Math.max(repeat ? 8 : 3, (width + GAP) / SPEED),
+              distance: width + GAP,
+              shift: Math.max(0, width - box.clientWidth) + GAP,
+            }
           : null,
       );
     };
@@ -28,7 +32,7 @@ export default function MarqueeText({ text, className = "" }) {
     const observer = new ResizeObserver(measure);
     observer.observe(box);
     return () => observer.disconnect();
-  }, [text]);
+  }, [text, repeat]);
 
   return (
     <span ref={boxRef} className={`relative block min-w-0 flex-1 overflow-hidden ${className}`}>
@@ -36,11 +40,19 @@ export default function MarqueeText({ text, className = "" }) {
         {text}
       </span>
       {motion ? (
-        <span className="marquee-track" style={{ animationDuration: `${motion.duration}s` }}>
+        <span
+          className={repeat ? "marquee-track" : "marquee-track marquee-track-once"}
+          style={{
+            animationDuration: `${motion.duration}s`,
+            ...(repeat ? {} : { "--marquee-distance": `${motion.shift}px` }),
+          }}
+        >
           <span className="marquee-item">{text}</span>
-          <span className="marquee-item" aria-hidden>
-            {text}
-          </span>
+          {repeat ? (
+            <span className="marquee-item" aria-hidden>
+              {text}
+            </span>
+          ) : null}
         </span>
       ) : (
         <span className="block truncate">{text}</span>

@@ -184,9 +184,9 @@ export default function PreviewsPage() {
         <section
           aria-label="Player de música"
           ref={playerRef}
-          className="px-4 pb-5 pt-6"
+          className="px-4 pb-4 pt-4"
         >
-          <div className="relative mx-auto w-full max-w-[240px] overflow-hidden rounded-2xl shadow-lg">
+          <div className="relative mx-auto w-full max-w-[200px] overflow-hidden rounded-2xl shadow-lg">
             <AlbumCover
               src={currentSong.capaArquivo ? getCoverUrl(currentSong.capaArquivo) : appLogo}
               title={currentSong.titulo}
@@ -197,11 +197,11 @@ export default function PreviewsPage() {
               {isPlaying ? "Tocando agora" : "Player"}
             </p>
           </div>
-          <div className="mt-4 text-center">
+          <div className="mt-3 text-center">
             <p className="mt-1 text-xs font-medium tabular-nums text-ink-soft">
               {String(currentSong.numero ?? "").padStart(3, "0")}
             </p>
-            <h2 className="mt-1 truncate text-lg font-semibold text-ink">
+            <h2 className="mt-1 truncate text-base font-semibold text-ink">
               {currentSong.titulo}
             </h2>
             {currentArtist ? (
@@ -214,7 +214,7 @@ export default function PreviewsPage() {
             ) : null}
           </div>
 
-          <div className="mt-4 flex items-center gap-2 text-xs text-ink-soft">
+          <div className="mt-3 flex items-center gap-2 text-xs text-ink-soft">
             <span className="w-9 shrink-0 text-right font-mono tabular-nums">
               {formatTime(currentTime)}
             </span>
@@ -234,7 +234,7 @@ export default function PreviewsPage() {
             </span>
           </div>
 
-          <div className="mt-2 flex items-center justify-center gap-3">
+          <div className="mt-1.5 flex items-center justify-center gap-3">
             <button
               type="button"
               onClick={playPrevious}
@@ -249,7 +249,7 @@ export default function PreviewsPage() {
               onClick={playCurrent}
               aria-label={isPlaying ? "Pausar música" : "Reproduzir música"}
               aria-pressed={isPlaying}
-              className="inline-flex h-14 w-14 items-center justify-center rounded-full bg-pine text-white shadow-md hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-pine text-white shadow-md hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {isPlaying ? <PauseIcon /> : <PlayIcon />}
             </button>

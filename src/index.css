@@ -181,9 +181,22 @@ textarea {
   animation: marquee-title linear infinite;
 }
 
+.marquee-track-once {
+  animation: marquee-description linear both;
+}
+
 .marquee-item {
   padding-right: 3rem;
   white-space: nowrap;
+}
+
+@keyframes marquee-description {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(calc(var(--marquee-distance, 0px) * -1));
+  }
 }
 
 @keyframes marquee-title {
@@ -360,5 +373,21 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .theme-description-marquee {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .theme-description-marquee .marquee-track {
+    width: max-content;
+    max-width: none;
+  }
+
+  .theme-description-marquee .marquee-track-once {
+    animation: marquee-description linear infinite;
   }
 }

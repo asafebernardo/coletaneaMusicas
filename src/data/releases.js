@@ -11,6 +11,21 @@
  */
 export const RELEASES = [
   {
+    versao: "1.15.0",
+    data: "2026-12-21",
+    titulo: "Temas unificados com descrição, cor e várias músicas",
+    commit: "",
+    notas: [
+      "Categorias personalizadas e categorias padrão agora aparecem como um único menu, Temas, com atalho na barra inferior e na lateral da versão web.",
+      "Cada tema pode ter uma descrição de até 300 caracteres e uma das oito cores disponíveis; o app evita repetir a mesma cor entre temas.",
+      "Uma música pode estar em vários temas; ao editar a música, na aba Informações, marque ou desmarque os temas.",
+      "Os temas podem ser publicados em data/song-themes.json com npm run themes:publish e ficam disponíveis offline.",
+      "Catálogo atualizado: todas as músicas ganham o texto completo das vozes da letra e do refrão e o nome da capa.",
+      "Menu Admin deixou de listar Categorias e Importers; as rotas continuam acessíveis diretamente.",
+      "Cache do app atualizado para incluir a lista de temas e a nova versão do catálogo.",
+    ],
+  },
+  {
     versao: "1.14.0",
     data: "2026-12-20",
     titulo: "Projetor somente em localhost e leitura web estilo mobile",

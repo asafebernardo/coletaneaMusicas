@@ -1,13 +1,14 @@
 {
   "name": "coletanea-louvor",
   "private": true,
-  "version": "1.14.0",
+  "version": "1.15.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "dev:server": "node --watch server/index.js",
     "dev:all": "concurrently -n server,vite -c bgMagenta.bold,bgCyan.bold --prefix \"[{name}]\" \"npm run dev:server\" \"npm run dev\"",
     "build": "vite build",
+    "themes:publish": "node scripts/sync-song-themes.mjs",
     "start": "node server/index.js",
     "preview": "vite preview"
   },

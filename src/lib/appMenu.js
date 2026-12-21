@@ -18,12 +18,7 @@ export const MORE_MENU = [
     description: "Músicas que você marcou como favoritas",
     to: "/favoritos",
   },
-  {
-    id: "categorias-temas",
-    label: "Categorias",
-    description: "Temas personalizados e temas padrão",
-    to: "/categorias-temas",
-  },
+
   {
     id: "configuracoes",
     label: "Configurações",

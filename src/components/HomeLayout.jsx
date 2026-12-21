@@ -17,9 +17,6 @@ const MORE_PATHS = new Set([
   "/sobre",
   "/versoes",
   "/configuracoes",
-  "/temas",
-  "/categorias-temas",
-  "/temas-padrao",
   "/admin",
   "/admin/previews",
   "/admin/configuracoes",
@@ -51,8 +48,9 @@ export default function HomeLayout() {
   const activeColor = getAccentHex(theme, accent);
   const web = useIsWebLayout() && !useMobileChrome();
   const isPlaylistActive = pathname === "/previsualizacao";
+  const isTemasActive = pathname === "/categorias-temas" || pathname.startsWith("/temas/");
   const isMoreActive = MORE_PATHS.has(pathname) ||
-    pathname.startsWith("/temas/") || pathname.startsWith("/configuracoes/") ||
+    pathname.startsWith("/configuracoes/") ||
     pathname.startsWith("/admin/") || pathname.startsWith("/categorias/");
 
   return (
@@ -66,7 +64,7 @@ export default function HomeLayout() {
         <nav
           aria-label="Navegação principal"
           data-accent={accent}
-          className="grid shrink-0 grid-cols-3 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
+          className="grid shrink-0 grid-cols-4 border-t border-line bg-card pb-[env(safe-area-inset-bottom)]"
         >
           <NavLink
             to="/"
@@ -86,6 +84,15 @@ export default function HomeLayout() {
           >
             <PlaylistIcon />
             Playlists
+          </NavLink>
+          <NavLink
+            to="/categorias-temas"
+            className={() => `${barItem} ${isTemasActive ? barOn : barOff}`}
+            style={() => (isTemasActive ? { color: activeColor } : undefined)}
+            aria-label="Temas"
+          >
+            <ThemesIcon />
+            Temas
           </NavLink>
           <NavLink
             to="/mais"
@@ -138,6 +145,26 @@ function MoreIcon() {
       <rect x="3" y="14" width="7" height="7" rx="1.5" />
       <path d="M17.5 14v7" />
       <path d="M14 17.5h7" />
+    </svg>
+  );
+}
+
+function ThemesIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className="h-5 w-5 shrink-0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M4 5.5h16M4 12h16M4 18.5h16" />
+      <circle cx="7" cy="5.5" r="1" fill="currentColor" />
+      <circle cx="7" cy="12" r="1" fill="currentColor" />
+      <circle cx="7" cy="18.5" r="1" fill="currentColor" />
     </svg>
   );
 }

@@ -10,6 +10,7 @@ import VocalArrangementEditor from "@/components/VocalArrangementEditor.jsx";
 import { packChordLines, syncChordLines } from "@/lib/chords.js";
 import { isLocalhost } from "@/lib/localhost.js";
 import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
+import { useSongThemes } from "@/lib/songThemes.js";
 import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 import { buildFullSongLyrics, hasMarkedVoices, packLyrics, packVoiceColumns } from "@/lib/voices.js";
 
@@ -21,6 +22,7 @@ export const emptySongForm = {
   ano: "",
   anoPrevia: "",
   observacoes: "",
+  temaIds: [],
   audioArquivo: "",
   audioNome: "",
   audioDataUrl: "",
@@ -249,6 +251,7 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
   const audioInputRef = useRef(null);
   const coverInputRef = useRef(null);
   const { songs } = useSongCatalog();
+  const { themes: songThemes, canManage: canManageThemes } = useSongThemes();
   const savedCovers = useMemo(() => {
     const byFile = new Map();
     for (const song of songs) {
@@ -263,6 +266,15 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
   }, [songs]);
 
   const patch = (updates) => setForm((current) => ({ ...current, ...updates }));
+  const toggleTheme = (themeId) => {
+    setForm((current) => {
+      const selected = Array.isArray(current.temaIds) ? current.temaIds : [];
+      const temaIds = selected.includes(themeId)
+        ? selected.filter((id) => id !== themeId)
+        : [...selected, themeId];
+      return { ...current, temaIds };
+    });
+  };
 
   const handleAudioChange = (event) => {
     const file = event.target.files?.[0];
@@ -468,6 +480,9 @@ export default function SongFormFields({ form, setForm, setError, readOnly = fal
           savedCovers={savedCovers}
           currentCoverFile={!form.removeCapa && !form.capaDataUrl ? form.capaArquivo : ""}
           onChooseSavedCover={chooseSavedCover}
+          songThemes={songThemes}
+          canManageThemes={canManageThemes}
+          onToggleTheme={toggleTheme}
         />
       )}
     </div>
@@ -487,11 +502,16 @@ function InfoFields({
   savedCovers,
   currentCoverFile,
   onChooseSavedCover,
+  songThemes,
+  canManageThemes,
+  onToggleTheme,
 }) {
   const [coverPickerOpen, setCoverPickerOpen] = useState(false);
   const yearInputRef = useDigitInput(true);
   const hasCover = Boolean(form.capaDataUrl || (form.capaArquivo && !form.removeCapa));
   const hasAudio = Boolean(form.audioDataUrl || (form.audioArquivo && !form.removeAudio));
+  const selectedThemeIds = Array.isArray(form.temaIds) ? form.temaIds : [];
+  const themes = Array.isArray(songThemes) ? songThemes : [];
   return (
     <div className="grid gap-4 lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:overflow-hidden">
       <div className="min-w-0 space-y-4 lg:min-h-0 lg:overflow-y-auto">
@@ -631,6 +651,42 @@ function InfoFields({
           <span className="text-xs font-medium text-ink-soft">Observações</span>
           <WrapField multiline className="min-h-20" placeholder="Anotações sobre a música" value={form.observacoes} onChange={onField("observacoes")} maxLength={1000} readOnly={readOnly} />
         </label>
+        <fieldset className="space-y-2 rounded-xl border border-line p-3">
+          <legend className="w-fit px-1">
+            <FieldName hint="Escolha os temas personalizados em que esta música aparece. Ela pode estar em mais de um tema.">
+              Temas personalizados
+            </FieldName>
+          </legend>
+          {themes.length === 0 ? (
+            <p className="text-sm text-ink-soft">
+              {readOnly
+                ? "Nenhum tema personalizado criado."
+                : "Nenhum tema personalizado criado. Crie temas em Temas."}
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {themes.map((theme) => {
+                const selected = selectedThemeIds.includes(theme.id);
+                const editable = !readOnly && canManageThemes;
+                return (
+                  <label
+                    key={theme.id}
+                    className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${selected ? "border-pine bg-pine/10 text-ink" : "border-line bg-paper text-ink-soft hover:border-pine/50 hover:text-ink"} ${editable ? "cursor-pointer" : "cursor-default opacity-70"}`}
+                  >
+                    <input
+                      type="checkbox"
+                      className="h-3.5 w-3.5 accent-pine"
+                      checked={selected}
+                      disabled={!editable}
+                      onChange={() => onToggleTheme(theme.id)}
+                    />
+                    <span>{theme.name}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
+        </fieldset>
       </div>
     </div>
   );

@@ -31,7 +31,7 @@ export default function SongPage({ songId }) {
   const navigate = useNavigate();
   const returnPath = location.state?.categoryReturn;
   const categoryReturn = typeof returnPath === "string" &&
-    (returnPath.startsWith("/categorias/") || ["/catalogo/letras", "/catalogo/vozes"].includes(returnPath))
+    (returnPath.startsWith("/categorias/") || returnPath.startsWith("/temas/") || ["/catalogo/letras", "/catalogo/vozes"].includes(returnPath))
     ? returnPath : "/";
   const requestedView = ["letra", "vozes"].includes(location.state?.viewMode) ? location.state.viewMode : null;
   const numericId = Number(id);

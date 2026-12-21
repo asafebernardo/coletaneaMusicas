@@ -11,6 +11,7 @@ import {
 } from "@/api/songs.js";
 import SongFormFields, { emptySongForm, songFieldsFrom, songPayloadFrom, SongFormTabs } from "@/components/SongFormFields.jsx";
 import { canManageSongs, getSongLyricAuthor } from "@/lib/songs.js";
+import { readSongThemes, setSongThemes, songThemeErrorMessage, songThemesFor } from "@/lib/songThemes.js";
 
 function formsEqual(left, right) {
   return JSON.stringify(left) === JSON.stringify(right);
@@ -45,7 +46,15 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
   const undoTimerRef = useRef(0);
 
   const selected = songs.find((song) => Number(song.id) === Number(selectedId)) || null;
-  const baseline = screen === "create" || !selected ? emptySongForm : songFieldsFrom(selected);
+  const withThemes = (fields, songId) => {
+    if (songId == null) return { ...fields, temaIds: [] };
+    try {
+      return { ...fields, temaIds: songThemesFor(songId, readSongThemes()).map((theme) => theme.id) };
+    } catch {
+      return { ...fields, temaIds: [] };
+    }
+  };
+  const baseline = screen === "create" || !selected ? emptySongForm : withThemes(songFieldsFrom(selected), selected.id);
   const dirty = !formsEqual(form, baseline);
   const editable = canManage && (screen === "create" || screen === "view");
   const canUndo = undoCount > 0;
@@ -118,7 +127,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setError("");
     setConfirmDelete(false);
     setSelectedId(song.id);
-    setForm(songFieldsFrom(song));
+    setForm(withThemes(songFieldsFrom(song), song.id));
     setTab("info");
     setScreen(viewMode === "leitura" ? "read" : "view");
   }, [pathname, songs, selectedId, screen, viewMode]);
@@ -134,7 +143,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setError("");
     setConfirmDelete(false);
     setSelectedId(song.id);
-    setForm(songFieldsFrom(song));
+    setForm(withThemes(songFieldsFrom(song), song.id));
     setTab("info");
     setScreen(viewMode === "leitura" ? "read" : "view");
     navigate(`/musicas/${song.id}`);
@@ -186,10 +195,11 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     setSaving(true);
     try {
       const saved = await updateSong(selected.id, songPayloadFrom(previous));
-      setForm(songFieldsFrom(saved));
+      setSongThemes(saved.id, previous.temaIds);
+      setForm(withThemes(songFieldsFrom(saved), saved.id));
       markSaved();
     } catch (err) {
-      setError(messageForSongError(err));
+      setError(err?.message?.startsWith("theme_") ? songThemeErrorMessage(err) : messageForSongError(err));
     } finally {
       setSaving(false);
     }
@@ -207,19 +217,21 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
     try {
       if (screen === "create") {
         const saved = await createSong(songPayloadFrom(form));
+        if (typeof saved?.id === "number") setSongThemes(saved.id, form.temaIds);
         setSelectedId(saved.id);
-        setForm(songFieldsFrom(saved));
+        setForm(withThemes(songFieldsFrom(saved), saved.id));
         setScreen("view");
         markSaved();
         navigate(`/musicas/${saved.id}`);
       } else if (selected) {
         const saved = await updateSong(selected.id, songPayloadFrom(form));
-        setForm(songFieldsFrom(saved));
+        setSongThemes(saved.id, form.temaIds);
+        setForm(withThemes(songFieldsFrom(saved), saved.id));
         markSaved();
         navigate(`/musicas/${selected.id}`, { replace: true });
       }
     } catch (err) {
-      setError(messageForSongError(err));
+      setError(err?.message?.startsWith("theme_") ? songThemeErrorMessage(err) : messageForSongError(err));
     } finally {
       setSaving(false);
     }

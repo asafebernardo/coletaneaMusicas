@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import MarqueeText from "@/components/MarqueeText.jsx";
 import PageHeader, { useHeaderIconButtonClass } from "@/components/PageHeader.jsx";
+import ThemeAppearancePicker from "@/components/ThemeAppearancePicker.jsx";
 import { listSongs, messageForSongError } from "@/api/songs.js";
 import { filterSongs } from "@/lib/songs.js";
 import { useSongThemes } from "@/lib/songThemes.js";
+import { resolveThemeColors } from "@/lib/themeAppearance.js";
 
 export default function SongThemePage() {
   const { themeId } = useParams();
@@ -13,7 +15,8 @@ export default function SongThemePage() {
     themes,
     error: themeError,
     isReady,
-    renameTheme,
+    canManage,
+    updateTheme,
     deleteTheme,
     removeSong,
   } = useSongThemes();
@@ -22,10 +25,18 @@ export default function SongThemePage() {
   const [error, setError] = useState("");
   const [showEdit, setShowEdit] = useState(false);
   const [editedName, setEditedName] = useState("");
+  const [editedDescription, setEditedDescription] = useState("");
+  const [editedColor, setEditedColor] = useState("laranja");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const editInputRef = useRef(null);
   const iconButtonClass = useHeaderIconButtonClass();
-  const theme = themes.find((item) => item.id === themeId);
+  const themeIndex = themes.findIndex((item) => item.id === themeId);
+  const theme = themeIndex >= 0 ? themes[themeIndex] : null;
+  const themeColors = resolveThemeColors(themes);
+  const currentThemeColor = theme ? themeColors.get(theme.id) || "laranja" : "laranja";
+  const unavailableColors = [...themeColors.entries()]
+    .filter(([id]) => id !== theme?.id)
+    .map(([, color]) => color);
   const themeSongIds = theme?.songIds || [];
   const includedIds = useMemo(() => new Set(themeSongIds), [themeSongIds]);
   const themeSongs = useMemo(
@@ -53,7 +64,7 @@ export default function SongThemePage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [canManage]);
 
   const removeSongFromCurrentTheme = (songId) => {
     if (theme) removeSong(theme.id, songId);
@@ -61,31 +72,33 @@ export default function SongThemePage() {
 
   const saveThemeName = (event) => {
     event.preventDefault();
-    if (theme && renameTheme(theme.id, editedName)) setShowEdit(false);
+    if (theme && updateTheme(theme.id, editedName, editedDescription, editedColor)) setShowEdit(false);
   };
 
   const removeCurrentTheme = () => {
-    if (theme && deleteTheme(theme.id)) navigate("/temas", { replace: true });
+    if (theme && deleteTheme(theme.id)) navigate("/categorias-temas", { replace: true });
   };
 
   return (
     <>
       <PageHeader
         title={theme?.name || "Tema"}
-        subtitle="Músicas deste tema"
+        subtitle={theme?.description || "Músicas deste tema"}
         backTo="/categorias-temas"
-        backLabel="Voltar para Categorias"
-        actions={theme ? (
+        backLabel="Voltar para Temas"
+        actions={theme && canManage ? (
           <>
             <button
               type="button"
               onClick={() => {
                 setEditedName(theme.name);
+                setEditedDescription(theme.description || "");
+                setEditedColor(currentThemeColor);
                 setConfirmDelete(false);
                 setShowEdit((current) => !current);
               }}
-              aria-label="Editar nome do tema"
-              title="Editar nome"
+              aria-label="Editar tema"
+              title="Editar tema"
               className={iconButtonClass(showEdit)}
             >
               <EditIcon />
@@ -114,7 +127,7 @@ export default function SongThemePage() {
         ) : null}
       />
 
-      {theme && showEdit ? (
+      {theme && canManage && showEdit ? (
         <form onSubmit={saveThemeName} className="drop-in space-y-3 border-b border-line bg-card p-4">
           <label htmlFor="edit-theme-name" className="block text-sm font-medium text-ink">
             Nome do tema
@@ -126,6 +139,23 @@ export default function SongThemePage() {
             onChange={(event) => setEditedName(event.target.value)}
             maxLength={80}
             className="h-10 w-full rounded-xl border border-line bg-paper px-3 text-sm text-ink outline-none ring-pine focus:ring-2"
+          />
+          <label htmlFor="edit-theme-description" className="block text-sm font-medium text-ink">
+            Descrição do tema
+          </label>
+          <textarea
+            id="edit-theme-description"
+            value={editedDescription}
+            onChange={(event) => setEditedDescription(event.target.value)}
+            maxLength={300}
+            rows={3}
+            className="w-full resize-y rounded-xl border border-line bg-paper px-3 py-2.5 text-sm leading-snug text-ink placeholder:text-ink-soft outline-none ring-pine focus:ring-2"
+            placeholder="Descreva o objetivo ou o momento de uso deste tema"
+          />
+          <ThemeAppearancePicker
+            color={editedColor}
+            onColorChange={setEditedColor}
+            unavailableColors={unavailableColors}
           />
           <div className="flex justify-end gap-2">
             <button
@@ -146,7 +176,7 @@ export default function SongThemePage() {
         </form>
       ) : null}
 
-      {theme && confirmDelete ? (
+      {theme && canManage && confirmDelete ? (
         <section
           aria-label="Confirmar remoção do tema"
           className="drop-in border-b border-line bg-card px-4 py-3"
@@ -188,7 +218,7 @@ export default function SongThemePage() {
       ) : !theme ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Tema não encontrado</p>
-          <Link to="/temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
+          <Link to="/categorias-temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
             Voltar para Temas
           </Link>
         </div>
@@ -208,7 +238,9 @@ export default function SongThemePage() {
             <div className="px-6 py-16 text-center">
               <p className="text-base font-medium">Nenhuma música neste tema</p>
               <p className="mx-auto mt-1 max-w-xs text-sm text-ink-soft">
-                Toque em + para adicionar músicas. Uma música pode estar em vários temas.
+                {canManage
+                  ? "Toque em + para adicionar músicas. Uma música pode estar em vários temas."
+                  : "Nenhuma música disponível neste tema no momento."}
               </p>
             </div>
           ) : (
@@ -220,6 +252,7 @@ export default function SongThemePage() {
                 >
                   <Link
                     to={`/musicas/${song.id}`}
+                    state={{ categoryReturn: `/temas/${encodeURIComponent(theme.id)}` }}
                     className="flex min-h-14 min-w-0 flex-1 items-stretch gap-3 px-2 py-3 hover:bg-paper"
                   >
                     <span className="flex w-[3ch] shrink-0 items-center justify-end self-center text-[0.9375rem] font-medium tabular-nums">
@@ -230,15 +263,17 @@ export default function SongThemePage() {
                       <MarqueeText text={song.titulo} className="text-[0.9375rem] font-medium" />
                     </span>
                   </Link>
-                  <button
-                    type="button"
-                    onClick={() => removeSongFromCurrentTheme(song.id)}
-                    aria-label={`Remover ${song.titulo} do tema ${theme.name}`}
-                    title="Remover do tema"
-                    className="inline-flex min-h-14 shrink-0 items-center justify-center px-3 text-ink-soft hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-                  >
-                    <RemoveIcon />
-                  </button>
+                  {canManage ? (
+                    <button
+                      type="button"
+                      onClick={() => removeSongFromCurrentTheme(song.id)}
+                      aria-label={`Remover ${song.titulo} do tema ${theme.name}`}
+                      title="Remover do tema"
+                      className="inline-flex min-h-14 shrink-0 items-center justify-center px-3 text-ink-soft hover:bg-danger-soft hover:text-danger focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
+                    >
+                      <RemoveIcon />
+                    </button>
+                  ) : null}
                 </li>
               ))}
             </ul>

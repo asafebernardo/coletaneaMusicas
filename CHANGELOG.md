@@ -2,6 +2,36 @@
 
 O que mudou em cada versão da Coletânea de Louvor. Também disponível no app em Mais+ > Versões.
 
+## 1.15.0 — 21/12/2026
+
+**Temas unificados, com descrição, cor e várias músicas**
+
+- Categorias personalizadas e categorias padrão agora aparecem como um único menu, Temas, com atalho na barra inferior e na lateral da versão web
+- Cada tema pode ter descrição (até 300 caracteres) e cor; o app evita repetir a mesma cor entre temas
+- Uma música pode estar em vários temas; na aba Informações do editor, marque ou desmarque os temas
+- Temas publicados em data/song-themes.json com npm run themes:publish e disponíveis offline
+- Catálogo atualizado com texto completo das vozes da letra e do refrão e nome da capa em todas as músicas
+- Menu Admin deixou de listar Categorias e Importers; as rotas continuam acessíveis diretamente
+- Cache do app atualizado para incluir a lista de temas e o novo catálogo
+
+## 1.14.0 — 20/12/2026
+
+**Projetor somente em localhost e leitura web estilo mobile**
+
+- Funcionalidade de projeção ocultada na versão publicada; disponível somente em ambiente local (localhost)
+- Mesa de leitura web exibe a letra da música como no celular, aproveitando a largura da tela web
+- Botão Apresentar e aba Projeção do formulário removidos fora do ambiente local
+- Cache do app atualizado para a nova versão
+
+## 1.13.0 — 20/12/2026
+
+**Removido o período de restrição de músicas**
+
+- Removida a funcionalidade de período de restrição (temas por dia e horário)
+- Todas as músicas ficam visíveis no catálogo, favoritos e busca em qualquer horário
+- Reprodução de prévias e playlists liberada a qualquer momento
+- Cache do app atualizado para a nova versão
+
 ## 1.12.0 — 08/12/2026
 
 **Adicionado menu Importers no Admin**

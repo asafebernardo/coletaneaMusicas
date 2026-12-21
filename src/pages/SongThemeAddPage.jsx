@@ -9,7 +9,7 @@ import { useSongThemes } from "@/lib/songThemes.js";
 
 export default function SongThemeAddPage() {
   const { themeId } = useParams();
-  const { themes, error: themeError, isReady, addSong, removeSong } = useSongThemes();
+  const { themes, error: themeError, isReady, canManage, addSong, removeSong } = useSongThemes();
   const [songs, setSongs] = useState([]);
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState("loading");
@@ -38,7 +38,7 @@ export default function SongThemeAddPage() {
   }, []);
 
   const toggleSong = (song) => {
-    if (!theme) return;
+    if (!canManage || !theme) return;
     if (includedIds.has(Number(song.id))) {
       removeSong(theme.id, song.id);
     } else {
@@ -74,7 +74,7 @@ export default function SongThemeAddPage() {
       ) : !theme ? (
         <div className="px-6 py-16 text-center">
           <p className="text-base font-medium">Tema não encontrado</p>
-          <Link to="/temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
+          <Link to="/categorias-temas" className="mt-3 inline-block text-sm font-medium text-pine underline">
             Voltar para Temas
           </Link>
         </div>
@@ -147,24 +147,26 @@ export default function SongThemeAddPage() {
                         />
                       </div>
                     ) : null}
-                    <button
-                      type="button"
-                      onClick={() => toggleSong(song)}
-                      aria-pressed={isAdded}
-                      aria-label={
-                        isAdded
-                          ? `Remover ${song.titulo} do tema ${theme.name}`
-                          : `Adicionar ${song.titulo} ao tema ${theme.name}`
-                      }
-                      title={isAdded ? "Remover do tema" : "Adicionar ao tema"}
-                      className={`inline-flex min-h-14 w-12 shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
-                        isAdded
-                          ? "text-pine hover:bg-danger-soft hover:text-danger"
-                          : "text-ink-soft hover:bg-paper hover:text-pine"
-                      }`}
-                    >
-                      {isAdded ? <AddedIcon /> : <PlusIcon />}
-                    </button>
+                    {canManage ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleSong(song)}
+                        aria-pressed={isAdded}
+                        aria-label={
+                          isAdded
+                            ? `Remover ${song.titulo} do tema ${theme.name}`
+                            : `Adicionar ${song.titulo} ao tema ${theme.name}`
+                        }
+                        title={isAdded ? "Remover do tema" : "Adicionar ao tema"}
+                        className={`inline-flex min-h-14 w-12 shrink-0 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine ${
+                          isAdded
+                            ? "text-pine hover:bg-danger-soft hover:text-danger"
+                            : "text-ink-soft hover:bg-paper hover:text-pine"
+                        }`}
+                      >
+                        {isAdded ? <AddedIcon /> : <PlusIcon />}
+                      </button>
+                    ) : null}
                   </li>
                 );
               })}

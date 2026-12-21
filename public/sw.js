@@ -1,7 +1,8 @@
-const CACHE_NAME = "coletanea-louvor-v12";
+const CACHE_NAME = "coletanea-louvor-v15";
 const AUDIO_CACHE = "coletanea-louvor-audios-v1";
 const BASE_URL = new URL("./", self.registration.scope);
 const CATALOG_URL = new URL("data/songs.json", BASE_URL).href;
+const SONG_THEMES_URL = new URL("data/song-themes.json", BASE_URL).href;
 const PRECACHE_URLS = [
   "./",
   "./index.html",
@@ -11,17 +12,65 @@ const PRECACHE_URLS = [
   "./icon-512.png",
 ];
 
+function extractAppAssets(html, baseUrl) {
+  const assets = new Set();
+  for (const match of html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)) {
+    const url = new URL(match[1], baseUrl);
+    if (url.origin === self.location.origin) assets.add(url.href);
+  }
+  for (const match of html.matchAll(/from\s*["']([^"']+\.(?:js|css))["']/g)) {
+    const url = new URL(match[1], baseUrl);
+    if (url.origin === self.location.origin) assets.add(url.href);
+  }
+  return [...assets];
+}
+
+async function precache(cache) {
+  await cache.addAll(PRECACHE_URLS);
+  const index = await cache.match(new URL("index.html", BASE_URL).href);
+  if (!index) return;
+  const html = await index.text();
+  const assets = extractAppAssets(html, BASE_URL);
+  const pending = [...assets];
+  const seen = new Set(assets);
+  while (pending.length) {
+    const url = pending.shift();
+    let response;
+    try {
+      response = await cache.match(url);
+      if (!response) {
+        response = await fetch(url, { cache: "no-cache" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        await cache.put(url, response.clone());
+      }
+    } catch (error) {
+      console.error("Falha ao pré-carregar arquivo do app:", url, error);
+      continue;
+    }
+    if (!response || !/\.m?js(?:\?|$)/i.test(new URL(url).pathname)) continue;
+    const text = await response.clone().text();
+    const references = [...text.matchAll(/(?:from\s*|import\s*\(\s*|new URL\(\s*)["']([^"']+\.m?js)["']/g)];
+    for (const match of references) {
+      const next = new URL(match[1], url).href;
+      if (seen.has(next) || new URL(next).origin !== self.location.origin) continue;
+      seen.add(next);
+      pending.push(next);
+    }
+  }
+}
+
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
-    await cache.addAll(PRECACHE_URLS);
-    const index = await cache.match(new URL("index.html", BASE_URL).href);
-    const html = await index.text();
-    const assets = [...html.matchAll(/(?:src|href)="([^"]+\.(?:js|css))"/g)]
-      .map((match) => new URL(match[1], BASE_URL))
-      .filter((url) => url.origin === self.location.origin)
-      .map((url) => url.href);
-    await cache.addAll(assets);
+    await precache(cache);
+    for (const url of [CATALOG_URL, SONG_THEMES_URL]) {
+      try {
+        const response = await fetch(url, { cache: "no-cache" });
+        if (response.ok) await cache.put(url, response.clone());
+      } catch (error) {
+        console.error("Falha ao pré-carregar dados offline:", url, error);
+      }
+    }
     await self.skipWaiting();
   })());
 });
@@ -169,22 +218,42 @@ self.addEventListener("fetch", (event) => {
   if (url.pathname.startsWith("/@") || url.pathname.startsWith("/src/") ||
       url.pathname.startsWith("/node_modules/") || request.headers.has("range")) return;
 
-  if (url.pathname.includes("/api/") || url.pathname.endsWith("/data/songs.json") || request.mode === "navigate") {
+  const dataUrl = url.pathname.endsWith("/data/songs.json")
+    ? CATALOG_URL
+    : url.pathname.endsWith("/data/song-themes.json")
+      ? SONG_THEMES_URL
+      : null;
+  if (dataUrl || request.mode === "navigate") {
     event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const fallback = dataUrl
+        ? await cache.match(dataUrl, { ignoreVary: true })
+        : await cache.match(new URL("index.html", BASE_URL).href, { ignoreVary: true });
       try {
         const response = await fetch(request);
         if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
+          await cache.put(dataUrl || request, response.clone());
         }
+        if (fallback) return fallback;
         return response;
       } catch (error) {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        if (request.mode === "navigate") {
-          const index = await caches.match(new URL("index.html", BASE_URL).href);
-          if (index) return index;
-        }
+        if (fallback) return fallback;
+        throw error;
+      }
+    })());
+    return;
+  }
+
+  if (url.pathname.includes("/api/")) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const fallback = await cache.match(request, { ignoreVary: true });
+      try {
+        const response = await fetch(request);
+        if (response.ok) await cache.put(request, response.clone());
+        return response.ok || !fallback ? response : fallback;
+      } catch (error) {
+        if (fallback) return fallback;
         throw error;
       }
     })());

@@ -5,6 +5,7 @@ import App from "./App.jsx";
 import { MusicPlayerProvider } from "@/lib/musicPlayer.jsx";
 import { initPwa, registerOfflineSupport } from "@/lib/pwa.js";
 import { initSongCatalog } from "@/api/songs.js";
+import { initSongThemes } from "@/lib/songThemes.js";
 import { initTheme } from "@/lib/theme.js";
 import { initMenuSize } from "@/lib/menuSize.js";
 import "./index.css";
@@ -13,6 +14,7 @@ initTheme();
 initMenuSize();
 initPwa();
 initSongCatalog();
+initSongThemes();
 
 const rawBase = import.meta.env.BASE_URL || "/";
 const normalizedBase = rawBase === "./" || rawBase === "." ? "/" : rawBase;

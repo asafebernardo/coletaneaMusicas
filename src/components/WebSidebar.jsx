@@ -49,6 +49,13 @@ export default function WebSidebar() {
             activeColor={activeColor}
             icon={<PlaylistIcon />}
           />
+          <SidebarLink
+            to="/categorias-temas"
+            label="Temas"
+            active={pathname === "/categorias-temas" || pathname.startsWith("/temas/")}
+            activeColor={activeColor}
+            icon={<CollectionIcon />}
+          />
         </div>
 
         <div>
@@ -93,7 +100,7 @@ function MoreItemIcon({ id }) {
   if (id === "configuracoes") return <SettingsIcon />;
   if (id === "favoritos") return <StarIcon />;
   if (id === "informacoes") return <InfoIcon />;
-  if (id === "categorias-temas") return <CollectionIcon />;
+
   if (id === "versoes") return <VersionIcon />;
   return <CollectionIcon />;
 }

@@ -30,11 +30,7 @@ import AdminCategoriesPage from "@/pages/AdminCategoriesPage.jsx";
 import SongInfoPage from "@/pages/SongInfoPage.jsx";
 import SongThemeAddPage from "@/pages/SongThemeAddPage.jsx";
 import SongThemePage from "@/pages/SongThemePage.jsx";
-import SongThemesPage from "@/pages/SongThemesPage.jsx";
 import CategoriesThemesPage from "@/pages/CategoriesThemesPage.jsx";
-import StandardThemesPage from "@/pages/StandardThemesPage.jsx";
-import StandardThemePage from "@/pages/StandardThemePage.jsx";
-import StandardThemeAddPage from "@/pages/StandardThemeAddPage.jsx";
 import ImportersPage from "@/pages/ImportersPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
@@ -203,13 +199,16 @@ export default function App() {
           <Route path="/configuracoes" element={<SettingsPage />} />
           <Route path="/configuracoes/geral" element={<Navigate to="/admin/geral" replace />} />
           <Route path="/configuracoes/:section" element={<Navigate to="/configuracoes" replace />} />
-          <Route path="/temas" element={<SongThemesPage />} />
-          <Route path="/temas/:themeId/adicionar" element={<SongThemeAddPage />} />
-          <Route path="/temas/:themeId" element={<SongThemePage />} />
           <Route path="/categorias-temas" element={<CategoriesThemesPage />} />
-          <Route path="/temas-padrao" element={<StandardThemesPage />} />
-          <Route path="/temas-padrao/:themeId/adicionar" element={<StandardThemeAddPage />} />
-          <Route path="/temas-padrao/:themeId" element={<StandardThemePage />} />
+          <Route path="/temas" element={<Navigate to="/categorias-temas" replace />} />
+          <Route
+            path="/temas/:themeId/adicionar"
+            element={canManage ? <SongThemeAddPage /> : <Navigate to="/categorias-temas" replace />}
+          />
+          <Route path="/temas/:themeId" element={<SongThemePage />} />
+          <Route path="/temas-padrao" element={<Navigate to="/categorias-temas" replace />} />
+          <Route path="/temas-padrao/:themeId" element={<Navigate to="/categorias-temas" replace />} />
+          <Route path="/temas-padrao/:themeId/adicionar" element={<Navigate to="/categorias-temas" replace />} />
           <Route path="*" element={<CatalogPage />} />
         </Route>
         <Route
