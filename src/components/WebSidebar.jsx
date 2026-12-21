@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { moreMenuItems } from "@/lib/appMenu.js";
+import { isLocalhost } from "@/lib/localhost.js";
 import { canManageSongs } from "@/lib/songs.js";
 import { getAccentHex, useAccent, useTheme } from "@/lib/theme.js";
 
@@ -12,7 +13,7 @@ export default function WebSidebar() {
   const theme = useTheme();
   const accent = useAccent();
   const activeColor = getAccentHex(theme, accent);
-  const more = moreMenuItems({ canManage, showAll: true });
+  const more = moreMenuItems({ canManage, showAll: true, showProjection: isLocalhost() });
   const logoSrc = `${import.meta.env.BASE_URL || "/"}logo.jpeg`;
 
   return (

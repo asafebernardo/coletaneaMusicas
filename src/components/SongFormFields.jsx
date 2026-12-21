@@ -8,6 +8,7 @@ import LyricEditor from "@/components/LyricEditor.jsx";
 import SongProjection from "@/components/SongProjection.jsx";
 import VocalArrangementEditor from "@/components/VocalArrangementEditor.jsx";
 import { packChordLines, syncChordLines } from "@/lib/chords.js";
+import { isLocalhost } from "@/lib/localhost.js";
 import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { getSongLyricAuthor, getSongPerformer } from "@/lib/songs.js";
 import { buildFullSongLyrics, hasMarkedVoices, packLyrics, packVoiceColumns } from "@/lib/voices.js";
@@ -161,9 +162,10 @@ const TABS = [
 ];
 
 export function SongFormTabs({ tab, onTabChange, className = "" }) {
+  const visibleTabs = isLocalhost() ? TABS : TABS.filter(({ id }) => id !== "projecao");
   return (
     <div className={`flex items-end gap-1 ${className}`} role="tablist" aria-label="Conteúdo da música">
-      {TABS.map(({ id, label, Icon }) => {
+      {visibleTabs.map(({ id, label, Icon }) => {
         const selected = tab === id;
         return (
           <button

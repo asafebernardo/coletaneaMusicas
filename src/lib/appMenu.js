@@ -45,12 +45,10 @@ export const MORE_MENU = [
 ];
 
 export function moreMenuItems({ canManage, showVersions, showProjection = false, showAll = false }) {
-  const available = showAll
-    ? MORE_MENU
-    : MORE_MENU.filter(
-        (option) =>
-          (option.id !== "versoes" || showVersions) &&
-          (option.id !== "projecao" || showProjection),
-      );
+  const available = MORE_MENU.filter(
+    (option) =>
+      (option.id !== "versoes" || showVersions || showAll) &&
+      (option.id !== "projecao" || showProjection),
+  );
   return canManage ? [...available, ADMIN_MENU] : available;
 }

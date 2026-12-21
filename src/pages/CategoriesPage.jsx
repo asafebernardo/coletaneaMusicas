@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import PageHeader from "@/components/PageHeader.jsx";
 import { moreMenuItems } from "@/lib/appMenu.js";
 import { canManageSongs } from "@/lib/songs.js";
+import { isLocalhost } from "@/lib/localhost.js";
 import { useMobileChrome, useWebApp } from "@/lib/webLayout.js";
 import { useVersionsPreference } from "@/lib/versionsPreference.js";
 
@@ -33,7 +34,7 @@ export default function CategoriesPage() {
   const availableOptions = moreMenuItems({
     canManage,
     showVersions,
-    showProjection: useWebApp(),
+    showProjection: useWebApp() && isLocalhost(),
   });
 
   return (

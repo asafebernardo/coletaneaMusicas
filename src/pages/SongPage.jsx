@@ -3,9 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getSong, messageForSongError, useSongCatalog } from "@/api/songs.js";
 import FavoriteButton from "@/components/FavoriteButton.jsx";
 import Lyrics from "@/components/Lyrics.jsx";
-import MarqueeText from "@/components/MarqueeText.jsx";
 import SongPreview, { SongPreviewToggle } from "@/components/SongPreview.jsx";
-import SongProjection from "@/components/SongProjection.jsx";
 import SongScroll from "@/components/SongScroll.jsx";
 import TransposeBar from "@/components/TransposeBar.jsx";
 import {
@@ -24,10 +22,9 @@ import {
 } from "@/lib/songs.js";
 import { useFavorites } from "@/lib/favorites.js";
 import { useMusicPlayer } from "@/lib/musicPlayer.jsx";
-import { slideBackgroundFor } from "@/lib/slideBackgrounds.js";
 import { songHasVoices } from "@/lib/voices.js";
 
-export default function SongPage({ songId, projectionStage = false }) {
+export default function SongPage({ songId }) {
   const { id: routeId } = useParams();
   const id = songId != null ? String(songId) : routeId;
   const location = useLocation();
@@ -50,7 +47,6 @@ export default function SongPage({ songId, projectionStage = false }) {
   const [selectedKey, setSelectedKey] = useState("");
   const [leaving, setLeaving] = useState(false);
   const [songMenuOpen, setSongMenuOpen] = useState(false);
-  const presentRef = useRef(null);
   const songMenuRef = useRef(null);
   const { songs } = useSongCatalog();
   const originalAuthor = String(song?.autor ?? "").trim();
@@ -155,29 +151,19 @@ export default function SongPage({ songId, projectionStage = false }) {
     });
   };
 
-  const headerIcon = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 landscape-mobile:h-8 landscape-mobile:w-8 ${
-    projectionStage
-      ? "text-ink-soft hover:bg-card hover:text-ink focus-visible:ring-pine"
-      : "text-white/90 hover:bg-white/15 hover:text-white focus-visible:ring-white"
-  }`;
+  const headerIcon = `inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-none focus-visible:ring-2 landscape-mobile:h-8 landscape-mobile:w-8 text-white/90 hover:bg-white/15 hover:text-white focus-visible:ring-white`;
 
   return (
     <div
       className={`${leaving ? "song-leave" : "song-enter"} relative flex h-full min-h-0 flex-1 flex-col overflow-hidden`}
     >
-      <header className={projectionStage
-        ? "relative z-20 flex shrink-0 items-center gap-3 border-b border-line bg-paper pl-2 pr-3"
-        : "relative z-20 flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11"}>
-        <div className={`flex min-w-0 flex-1 items-center gap-1 ${projectionStage ? "py-2" : "w-full"}`}>
+      <header className="relative z-20 flex h-14 shrink-0 items-center border-b border-pine-dark bg-pine px-2 text-white shadow-sm landscape-mobile:h-11">
+        <div className="flex min-w-0 flex-1 items-center gap-1 w-full">
           <Link
             to={categoryReturn}
             state={{ fromSong: true }}
             onClick={goBack}
-            className={`inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 ${
-              projectionStage
-                ? "text-ink hover:bg-card focus-visible:ring-pine"
-                : "text-white/85 hover:bg-white/15 hover:text-white focus-visible:ring-white"
-            }`}
+            className="inline-flex h-10 w-10 landscape-mobile:h-8 landscape-mobile:w-8 shrink-0 items-center justify-center rounded-full focus-visible:outline-none focus-visible:ring-2 text-white/85 hover:bg-white/15 hover:text-white focus-visible:ring-white"
             aria-label="Voltar à lista"
           >
             <span aria-hidden className="text-xl leading-none">
@@ -185,44 +171,19 @@ export default function SongPage({ songId, projectionStage = false }) {
             </span>
           </Link>
           <div className="min-w-0 flex-1 px-1">
-            {song && projectionStage ? (
-              <h1 className="flex min-h-6 min-w-0 items-stretch gap-3 text-ink">
-                <span className="flex w-[3ch] shrink-0 items-center justify-end text-base font-semibold tabular-nums leading-tight">
-                  {String(song.numero).padStart(3, "0")}
-                </span>
-                <span aria-hidden className="w-px shrink-0 self-stretch bg-line" />
-                <span className="flex min-w-0 flex-1 flex-col justify-center">
-                  <MarqueeText text={song.titulo} className="text-base font-semibold leading-tight" />
-                  {getSongLyricAuthor(song) || (originalAuthor && song.ano) ? (
-                    <span className="mt-0.5 truncate text-[0.625rem] leading-tight text-ink-soft">
-                      {[getSongLyricAuthor(song), originalAuthor ? song.ano : ""].filter(Boolean).join(" · ")}
-                    </span>
-                  ) : null}
-                </span>
-              </h1>
-            ) : song ? (
+            {song ? (
               <p className="text-base font-semibold tabular-nums leading-tight text-white">
                 {String(song.numero).padStart(3, "0")}
               </p>
             ) : (
-              <p className={`text-sm font-medium ${projectionStage ? "text-ink" : "text-white"}`}>Coletânea</p>
+              <p className="text-sm font-medium text-white">Coletânea</p>
             )}
           </div>
-          {projectionStage && song ? (
-            <button
-              type="button"
-              onClick={() => presentRef.current?.()}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-pine px-3 text-xs font-semibold text-white hover:bg-pine-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pine"
-            >
-              <ProjectorIcon />
-              Apresentar
-            </button>
-          ) : null}
-          <SongPreviewToggle song={song} surface={projectionStage ? "paper" : "pine"} />
+          <SongPreviewToggle song={song} surface="pine" />
           {song ? (
             <FavoriteButton
               variant="header"
-              surface={projectionStage ? "paper" : "pine"}
+              surface="pine"
               favorite={isFavorite}
               onToggle={() => toggleFavorite(song.id)}
             />
@@ -302,27 +263,6 @@ export default function SongPage({ songId, projectionStage = false }) {
 
       <SongPreview song={song} />
 
-      {projectionStage && status === "ready" && song ? (
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden p-3">
-          <SongProjection
-            key={`${song.id}-${activeVoices ? "vozes" : "letra"}`}
-            readOnly
-            presentRef={presentRef}
-            backgroundFile={slideBackgroundFor(song.id)?.file || ""}
-            backgroundCredit={slideBackgroundFor(song.id)?.photographer || ""}
-            form={{
-              titulo: song.titulo || "",
-              grupo: song.grupo || "",
-              autor: song.autor || "",
-              letra: activeVoices && String(song.letraVozes || "").trim() ? song.letraVozes : (song.letra || ""),
-              refrao: activeVoices && String(song.letraVozes || "").trim() ? "" : (song.refrao || ""),
-              letraVozes: song.letraVozes || "",
-              cronologica: Boolean(song.cronologica),
-              refraoPrimeiro: Boolean(song.refraoPrimeiro),
-            }}
-          />
-        </div>
-      ) : (
       <SongScroll>
         {status === "loading" ? (
           <div className="space-y-3 p-5" aria-hidden>
@@ -371,9 +311,8 @@ export default function SongPage({ songId, projectionStage = false }) {
           <p role="alert" className="px-4 pb-4 text-sm text-danger">{playbackError}</p>
         ) : null}
       </SongScroll>
-      )}
 
-      {projectionStage ? null : <div className="relative shrink-0">
+      <div className="relative shrink-0">
       {song && showChords && hasChords ? (
         <TransposeBar
           cifraLetra={song.cifraLetra}
@@ -386,19 +325,9 @@ export default function SongPage({ songId, projectionStage = false }) {
           }}
         />
       ) : null}
-      </div>}
+      </div>
 
     </div>
-  );
-}
-
-function ProjectorIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden className="h-3.5 w-3.5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="3" y="4" width="18" height="11" rx="1.5" />
-      <path d="M12 15v3.5" />
-      <path d="M8 18.5h8" />
-    </svg>
   );
 }
 

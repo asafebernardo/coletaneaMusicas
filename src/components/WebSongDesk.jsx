@@ -327,7 +327,7 @@ export default function WebSongDesk({ mode = "leitura", onModeChange }) {
       ) : screen === "read" ? (
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <MobileChromeContext.Provider value={true}>
-            <SongPage songId={selectedId} projectionStage />
+            <SongPage songId={selectedId} />
           </MobileChromeContext.Provider>
         </div>
       ) : (

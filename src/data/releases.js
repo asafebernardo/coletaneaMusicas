@@ -11,6 +11,18 @@
  */
 export const RELEASES = [
   {
+    versao: "1.14.0",
+    data: "2026-12-20",
+    titulo: "Projetor somente em localhost e leitura web estilo mobile",
+    commit: "",
+    notas: [
+      "Funcionalidade de projeção ocultada na versão publicada; disponível somente em ambiente local (localhost).",
+      "Mesa de leitura web exibe a letra da música como no celular, aproveitando a largura da tela web.",
+      "Botão Apresentar e aba Projeção do formulário removidos fora do ambiente local.",
+      "Cache do app atualizado para a nova versão.",
+    ],
+  },
+  {
     versao: "1.13.0",
     data: "2026-12-20",
     titulo: "Removido o período de restrição de músicas",

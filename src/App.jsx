@@ -5,6 +5,7 @@ import HomeLayout from "@/components/HomeLayout.jsx";
 import WebSidebar from "@/components/WebSidebar.jsx";
 import { useIsWebLayout, useMobileChrome, useWebApp } from "@/lib/webLayout.js";
 import { isStandaloneMode } from "@/lib/pwa.js";
+import { isLocalhost } from "@/lib/localhost.js";
 import { canManageSongs } from "@/lib/songs.js";
 import { ADMIN_PLACEHOLDER_FEATURES } from "@/lib/betaFeatures.js";
 import { useExperimentalHome } from "@/lib/experimentalHome.js";
@@ -228,7 +229,7 @@ export default function App() {
 
 function ProjectionRoute() {
   const web = useWebApp();
-  if (!web) return <Navigate to="/mais" replace />;
+  if (!web || !isLocalhost()) return <Navigate to="/mais" replace />;
   return <ProjectionPage />;
 }
 
