@@ -8,6 +8,7 @@ import { initSongCatalog } from "@/api/songs.js";
 import { initSongThemes } from "@/lib/songThemes.js";
 import { initTheme } from "@/lib/theme.js";
 import { initMenuSize } from "@/lib/menuSize.js";
+import { initPwaAnalytics } from "@/analytics/pwaAnalytics.js";
 import "./index.css";
 
 initTheme();
@@ -15,6 +16,7 @@ initMenuSize();
 initPwa();
 initSongCatalog();
 initSongThemes();
+initPwaAnalytics();
 
 const rawBase = import.meta.env.BASE_URL || "/";
 const normalizedBase = rawBase === "./" || rawBase === "." ? "/" : rawBase;

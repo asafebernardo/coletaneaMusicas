@@ -1,5 +1,5 @@
-import { lazy, Suspense, useState } from "react";
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router-dom";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Navigate, Route, Routes, useLocation, useNavigate, useParams } from "react-router-dom";
 import AppFrame from "@/components/AppFrame.jsx";
 import HomeLayout from "@/components/HomeLayout.jsx";
 import WebSidebar from "@/components/WebSidebar.jsx";
@@ -34,6 +34,7 @@ import CategoriesThemesPage from "@/pages/CategoriesThemesPage.jsx";
 import ImportersPage from "@/pages/ImportersPage.jsx";
 import SongPage from "@/pages/SongPage.jsx";
 import VersionsPage from "@/pages/VersionsPage.jsx";
+import { trackPageView } from "@/analytics/pwaAnalytics.js";
 
 const WEB_MODE_KEY = "coletanea-web-mode";
 const DownloadPage = lazy(() => import("@/pages/DownloadPage.jsx"));
@@ -52,6 +53,11 @@ export default function App() {
   const web = useIsWebLayout();
   const [enteredWeb, setEnteredWeb] = useState(readEnteredWeb);
   const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    trackPageView(location.pathname + location.search);
+  }, [location.pathname, location.search]);
 
   const enterWebApp = () => {
     try {
